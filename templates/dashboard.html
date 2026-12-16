@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Dashboard') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Dashboard'), 'Your analysis and plans from this session.') }}
+
+{% if not analysis %}
+  {{ ui.empty_state('person-bounding-box', 'No face analysis yet', 'Upload a photo or use the webcam to see your facial regions and measurements.', url_for('upload'), t('Start analysis')) }}
+{% else %}
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <h3>{{ t('Image quality') }}</h3>
+        <p class="fs-4 fw-bold mb-1 text-brand"><i class="bi bi-check-circle"></i> Passed</p>
+        <p class="small text-muted">Sharpness {{ analysis.quality.sharpness }} · Brightness {{ analysis.quality.brightness }}</p>
+        <a class="btn btn-sm btn-outline-primary mt-auto" href="{{ url_for('results') }}">View full results</a>
+      </div>
+    </div>
+    <div class="col-md-4">{{ ui.prediction(t('Skin type'), analysis.skin_type, skin_performance()) }}</div>
+    <div class="col-md-4">{{ ui.prediction(t('Acne severity'), analysis.acne, acne_performance()) }}</div>
+  </div>
+{% endif %}
+
+<h2 class="mt-4 mb-3">Your plans</h2>
+<div class="row g-3">
+  {% set cards = [
+    ('skincare_page', 'Skincare', 'droplet',
+      ('Routine ready (skin type: ' ~ routine.skin_type ~ ')') if routine and routine.skin_type != 'unknown' else 'Add your skin details'),
+    ('diet_page', 'Diet plan', 'egg-fried', '7-day plan ready' if diet_plan and diet_plan.days else 'Answer the diet questions'),
+    ('exercise_page', 'Exercise', 'bicycle', (exercise_plan.total_minutes ~ ' minutes planned this week') if exercise_plan else 'Answer the fitness questions'),
+    ('lifestyle_page', 'Lifestyle', 'heart', 'Daily habits and checklist'),
+    ('bmi_page', 'BMI calculator', 'calculator', 'Optional, from height and weight'),
+    ('report_page', 'Report', 'file-earmark-pdf', 'Download a PDF summary')] %}
+  {% for endpoint, title, icon, text in cards %}
+  <div class="col-sm-6 col-xl-4">
+    <a class="card card-hover p-3 h-100 d-flex flex-row gap-3" href="{{ url_for(endpoint) }}">
+      <span class="icon-badge"><i class="bi bi-{{ icon }}"></i></span>
+      <span><span class="d-block fw-semibold">{{ t(title) }}</span><span class="small text-muted">{{ text }}</span></span>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h3>Module availability</h3>
+      {% for name, ready in models.items() %}
+        <div class="d-flex justify-content-between py-1">
+          <span>{{ name }}</span>
+          <span class="{{ 'text-success' if ready else 'text-warning-emphasis' }}"><i class="bi bi-{{ 'check-circle-fill' if ready else 'dash-circle' }}"></i> {{ 'Ready' if ready else 'Not available' }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h3>Your data</h3>
+      <p class="small text-muted">Photos and answers are held in memory only and expire automatically.</p>
+      <form method="post" action="{{ url_for('delete_data') }}">
+        {{ ui.csrf() }}
+        <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash"></i> {{ t('Delete my data') }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{
+  "total": {
+    "images": 1037,
+    "groups": 1036,
+    "per_class": {
+      "dry": 306,
+      "normal": 425,
+      "oily": 306
+    },
+    "imbalance_ratio": 1.39,
+    "imbalanced": false,
+    "missing_classes": []
+  },
+  "splits": {
+    "train": {
+      "images": 725,
+      "groups": 724,
+      "per_class": {
+        "dry": 214,
+        "normal": 297,
+        "oily": 214
+      },
+      "imbalance_ratio": 1.39,
+      "imbalanced": false,
+      "missing_classes": []
+    },
+    "validation": {
+      "images": 156,
+      "groups": 156,
+      "per_class": {
+        "dry": 46,
+        "normal": 64,
+        "oily": 46
+      },
+      "imbalance_ratio": 1.39,
+      "imbalanced": false,
+      "missing_classes": []
+    },
+    "test": {
+      "images": 156,
+      "groups": 156,
+      "per_class": {
+        "dry": 46,
+        "normal": 64,
+        "oily": 46
+      },
+      "imbalance_ratio": 1.39,
+      "imbalanced": false,
+      "missing_classes": []
+    }
+  },
+  "checks": {
+    "damaged": 0,
+    "duplicates": 0,
+    "conflicts": 0,
+    "ignored_folders": 0,
+    "small_images": 0,
+    "near_duplicate_groups": 1,
+    "has_subject_ids": false
+  },
+  "examples": {}
+}

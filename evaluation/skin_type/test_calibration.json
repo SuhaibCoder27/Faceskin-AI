@@ -1,0 +1,66 @@
+{
+  "temperature": 5.0,
+  "images": 156,
+  "before": {
+    "expected_calibration_error": 0.09330725727173,
+    "log_loss": 1.138383612511819,
+    "bins": [
+      {
+        "confidence": 0.377033542645605,
+        "accuracy": 0.3684210526315789,
+        "images": 19
+      },
+      {
+        "confidence": 0.4471822705338983,
+        "accuracy": 0.4117647058823529,
+        "images": 68
+      },
+      {
+        "confidence": 0.5403049829843882,
+        "accuracy": 0.32432432432432434,
+        "images": 37
+      },
+      {
+        "confidence": 0.6390120793472637,
+        "accuracy": 0.5454545454545454,
+        "images": 22
+      },
+      {
+        "confidence": 0.7226011380553246,
+        "accuracy": 0.625,
+        "images": 8
+      },
+      {
+        "confidence": 0.8024101853370667,
+        "accuracy": 1.0,
+        "images": 1
+      },
+      {
+        "confidence": 0.9559513926506042,
+        "accuracy": 0.0,
+        "images": 1
+      }
+    ]
+  },
+  "after": {
+    "expected_calibration_error": 0.05440910332027167,
+    "log_loss": 1.0870818757879073,
+    "bins": [
+      {
+        "confidence": 0.36424962023774554,
+        "accuracy": 0.3986013986013986,
+        "images": 143
+      },
+      {
+        "confidence": 0.4117444545516425,
+        "accuracy": 0.6666666666666666,
+        "images": 12
+      },
+      {
+        "confidence": 0.516449266579704,
+        "accuracy": 0.0,
+        "images": 1
+      }
+    ]
+  }
+}

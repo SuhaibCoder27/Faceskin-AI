@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+{{ ui.empty_state('exclamation-triangle', 'Error ' ~ code, message, url_for('dashboard'), t('Open dashboard')) }}
+{% endblock %}

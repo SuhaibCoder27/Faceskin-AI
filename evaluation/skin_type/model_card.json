@@ -1,0 +1,37 @@
+{
+  "classes": [
+    "dry",
+    "normal",
+    "oily"
+  ],
+  "image_size": 224,
+  "backbone": "mobilenet",
+  "face_crop": true,
+  "preprocessing": {
+    "colour_order": "RGB",
+    "resize": "cv2.INTER_AREA, whole picture squeezed to a square (no padding)",
+    "dtype": "float32 in the range 0-255 (pixel scaling is a layer inside the model)",
+    "image_size": 224
+  },
+  "temperature": 5.0,
+  "confidence_threshold": 0.6,
+  "notes": [
+    "Skin type from one photo is an estimate; oiliness and dryness change during the day and with lighting.",
+    "Experimental: learned from a public dataset with undocumented labels. A result means agreement with those labels, not a clinical skin type."
+  ],
+  "dataset": "Oily, Dry and Normal Skin Types Dataset (Kaggle, shakyadissanayake), version 1, cleaned with scripts/inspect_skin_type_dataset.py; undocumented labels, experimental only",
+  "subject_split": false,
+  "seed": 42,
+  "images": {
+    "train": 725,
+    "validation": 156,
+    "test": 156
+  },
+  "test_accuracy": 0.4166666666666667,
+  "test_macro_f1": 0.413710757761081,
+  "versions": {
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "python": "3.13.18"
+  }
+}

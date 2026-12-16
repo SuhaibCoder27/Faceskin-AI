@@ -1,0 +1,19 @@
+{
+  "note": "Allergen and diet tags are derived from recipe ingredient names using these keyword rules. They are not laboratory tested. 'exceptions' are phrases removed before matching.",
+  "allergens": {
+    "dairy": {"label": "Milk / dairy", "words": ["milk", "curd", "curds", "yogurt", "yoghurt", "dahi", "paneer", "ghee", "butter", "cream", "cheese", "khoa", "khoya", "whey", "lassi", "malai", "chhena", "buttermilk", "ice cream", "white sauce", "margarine", "chocolate", "custard"], "exceptions": ["coconut milk", "coconut cream", "almond milk", "soy milk", "soya milk", "peanut butter", "butter beans", "cream of tartar", "bean curd", "custard apple"]},
+    "gluten": {"label": "Wheat / gluten", "words": ["wheat", "atta", "maida", "semolina", "suji", "sooji", "rava", "bread", "breadcrumbs", "bun", "buns", "pasta", "macaroni", "spaghetti", "noodle", "noodles", "vermicelli", "semiya", "seviyan", "barley", "rye", "oat", "oats", "biscuit", "biscuits", "pizza", "couscous", "daliya", "dalia", "all purpose flour", "refined flour", "plain flour", "soy sauce", "soya sauce", "asafoetida", "hing", "wafers", "yeast extract"], "exceptions": ["buckwheat", "rice noodles", "rice vermicelli"]},
+    "peanut": {"label": "Peanut", "words": ["peanut", "peanuts", "groundnut", "groundnuts", "ground nut", "ground nuts", "moongfali"], "exceptions": []},
+    "tree_nut": {"label": "Tree nuts", "words": ["almond", "almonds", "cashew", "cashews", "cashewnut", "cashewnuts", "walnut", "walnuts", "pistachio", "pistachios", "hazelnut", "hazelnuts", "pecan", "pecans", "pine seed", "mixed nuts", "nuts", "badam", "kaju", "akhrot", "pista", "nut"], "exceptions": ["ground nuts", "ground nut", "coconut water"]},
+    "soy": {"label": "Soy", "words": ["soy", "soya", "tofu", "nutrinugget", "nutrela", "miso"], "exceptions": []},
+    "egg": {"label": "Egg", "words": ["egg", "eggs", "mayonnaise", "meringue", "custard", "anda", "omelette", "omlet"], "exceptions": ["mayonnaise without eggs", "eggless", "eggplant", "egg plant"]},
+    "fish": {"label": "Fish", "words": ["fish", "mackerel", "pomfret", "rohu", "tuna", "salmon", "sardine", "anchovy", "worcestershire", "machli"], "exceptions": []},
+    "shellfish": {"label": "Shellfish", "words": ["prawn", "prawns", "shrimp", "shrimps", "crab", "lobster", "jhinga"], "exceptions": []},
+    "sesame": {"label": "Sesame", "words": ["sesame", "gingelly", "til", "tahini"], "exceptions": []},
+    "mustard": {"label": "Mustard", "words": ["mustard"], "exceptions": []},
+    "coconut": {"label": "Coconut", "words": ["coconut", "nariyal"], "exceptions": []}
+  },
+  "meat_words": ["chicken", "mutton", "lamb", "keema", "ham", "bacon", "salami", "sausage", "sausages", "pork", "beef", "meat", "gelatine", "gelatin"],
+  "fish_words": ["fish", "mackerel", "pomfret", "rohu", "tuna", "salmon", "sardine", "anchovy", "worcestershire", "machli", "prawn", "prawns", "shrimp", "crab", "lobster", "jhinga"],
+  "unknown_ingredients": ["sauces, indian cook in", "stock cube", "stock cubes", "chocolate", "custard powder", "breakfast cereal", "dressing", "biscuit", "baking powder", "sausages", "salami", "yeast extract", "chilli sauce", "mustard sauce", "tomato sauce", "tomato ketchup", "pickle", "margarine", "wafers", "pizza base", "buns", "ice cream", "curry powder", "energy drink", "drinking chocolate", "gumballs"]
+}

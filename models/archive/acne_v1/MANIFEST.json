@@ -1,0 +1,26 @@
+{
+  "version": "acne-v1",
+  "name": "Acne Model V1 (baseline)",
+  "description": "EfficientNetB0 transfer learning on ACNE04 official fold 0, trained on Colab.",
+  "frozen_on": "2026-12-15",
+  "status": "Colab-reported results independently re-scored (scripts/rescore_acne_model.py): identical.",
+  "files": {
+    "class_labels.json": "3ecf46f785ddb76cd0eeb99171e25e22dd64f21ef898622f0c28f4f3858b52f5",
+    "evaluation/accuracy_curve.png": "49658d2cd744359ba68957e4eb4c875f1ffb019a977029b9769518120a82a44c",
+    "evaluation/class_distribution.png": "f632bba7c8e496c9fc3ef448130c8420f41736bf30a397e1a480f3195cce7e51",
+    "evaluation/dataset_stats.json": "d98d648712b59fb3695dcae92a4668f88758989ae396d3dbe58f988bf15aff7f",
+    "evaluation/history.json": "92c88792a385ec542e12866bd88ed2596e53a5225778db231f093ace9e07c7b0",
+    "evaluation/loss_curve.png": "4c997ded3f0a4881fa9300ed11bf8d5fb7687c4448e7ba1040289b6f49db39b6",
+    "evaluation/model_card.json": "4ad30083901b22ce352f9a3823809745670e6997f92a067aa5c0c9b9eda256d7",
+    "evaluation/rescore_report.json": "a52cefa1d18dcfdfc35a60e5f4edc0582faea3f40313fa20574397db24c22911",
+    "evaluation/split.csv": "498f0712454ea448114a1a42e6b84266620305b4f4b54b44a016ac8aea682376",
+    "evaluation/test_confusion_matrix.png": "c24bb30668de4090195a3162e7a929a0883fdd787d68323a1535637b5d3d6802",
+    "evaluation/test_metrics.json": "4216eb4d88d9ddc3699989654ac3a1804d158388b73bf1e1327451bb4f043112",
+    "evaluation/test_predictions.csv": "48795c91e4d161e1eb6ba53d9465e15530cb00cb2dfebe197cc10c443ddf1e4b",
+    "evaluation/test_report.txt": "77ebfd3444c74170af9974fb9cd7213279e5145cbcb9771d49b085d8aafe7170",
+    "evaluation/training_log.csv": "6b0e6eb2f1fff5d87f5d3aece708f42f5732ab87a49dbab3b4698488e871ae20",
+    "metadata.json": "4ad30083901b22ce352f9a3823809745670e6997f92a067aa5c0c9b9eda256d7",
+    "model.keras": "c5b151a016ac29856890438350fa0e76c263722026afb479cdd4efb4febe671d",
+    "preprocessing.json": "0f1ccfdbbd760c8577c2c098281e1d50f35a4c06788213f694e7cbb3da4242da"
+  }
+}

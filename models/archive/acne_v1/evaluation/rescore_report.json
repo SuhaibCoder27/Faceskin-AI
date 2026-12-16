@@ -1,0 +1,124 @@
+{
+  "scope": "classifier only, ACNE04 official fold-0 test images; NOT an application test",
+  "integrity_and_split_checks": {
+    "model_sha256": "c5b151a016ac29856890438350fa0e76c263722026afb479cdd4efb4febe671d",
+    "model_bytes": 17079407,
+    "labels_match_metadata": true,
+    "saved_preprocessing_matches_app": true,
+    "class_order": [
+      "mild",
+      "moderate",
+      "severe",
+      "very_severe"
+    ],
+    "class_order_is_ascending_severity": true,
+    "split_sizes": {
+      "train": 941,
+      "validation": 163,
+      "test": 284
+    },
+    "official_list_sizes": {
+      "test": 292,
+      "trainval": 1165
+    },
+    "overlap_train_test": 0,
+    "overlap_val_test": 0,
+    "overlap_train_val": 0,
+    "test_not_in_official_test_list": [],
+    "train_val_in_official_test_list": [],
+    "official_test_images_dropped": [
+      "levle0_133.jpg",
+      "levle1_133.jpg",
+      "levle1_16.jpg",
+      "levle1_20.jpg",
+      "levle1_23.jpg",
+      "levle1_486.jpg",
+      "levle1_610.jpg",
+      "levle2_152.jpg"
+    ],
+    "test_label_vs_official_list_mismatches": [],
+    "test_filename_level_vs_list_level_mismatches": [
+      "levle1_344.jpg",
+      "levle1_413.jpg",
+      "levle1_159.jpg",
+      "levle1_360.jpg",
+      "levle2_86.jpg",
+      "levle3_38.jpg",
+      "levle3_21.jpg",
+      "levle1_30.jpg",
+      "levle3_39.jpg"
+    ],
+    "raw_probabilities_sum_to_one_max_error": 1.1920928955078125e-07
+  },
+  "rescored_metrics": {
+    "images": 284,
+    "accuracy": 0.5704225352112676,
+    "macro_precision": 0.5608333333333333,
+    "macro_recall": 0.5968535920407578,
+    "macro_f1": 0.5628070341877394,
+    "per_class_f1": {
+      "mild": 0.7029702970297029,
+      "moderate": 0.526829268292683,
+      "severe": 0.34285714285714286,
+      "very_severe": 0.6785714285714286
+    },
+    "confusion_matrix": [
+      [
+        71,
+        21,
+        10,
+        0
+      ],
+      [
+        27,
+        54,
+        36,
+        4
+      ],
+      [
+        2,
+        8,
+        18,
+        7
+      ],
+      [
+        0,
+        1,
+        6,
+        19
+      ]
+    ],
+    "within_one_grade": 0.9401408450704225
+  },
+  "comparison_with_colab": {
+    "colab_rows": 284,
+    "my_rows": 284,
+    "same_true_labels_in_same_order": true,
+    "prediction_disagreements": 0,
+    "disagreeing_rows": [],
+    "max_abs_confidence_difference": 0.000499678611755372,
+    "mean_abs_confidence_difference": 0.0002412460622653102,
+    "accuracy": {
+      "colab": 0.5704225352112676,
+      "rescore": 0.5704225352112676,
+      "difference": 0.0
+    },
+    "macro_precision": {
+      "colab": 0.5608333333333333,
+      "rescore": 0.5608333333333333,
+      "difference": 0.0
+    },
+    "macro_recall": {
+      "colab": 0.5968535920407578,
+      "rescore": 0.5968535920407578,
+      "difference": 0.0
+    },
+    "macro_f1": {
+      "colab": 0.5628070341877394,
+      "rescore": 0.5628070341877394,
+      "difference": 0.0
+    },
+    "confusion_matrix_identical": true
+  },
+  "problems": []
+}

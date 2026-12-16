@@ -1,0 +1,47 @@
+{
+  "images": 156,
+  "accuracy": 0.4166666666666667,
+  "macro_precision": 0.4150326797385621,
+  "macro_recall": 0.41598731884057977,
+  "macro_f1": 0.413710757761081,
+  "per_class": {
+    "dry": {
+      "precision": 0.4117647058823529,
+      "recall": 0.45652173913043476,
+      "f1-score": 0.4329896907216495,
+      "support": 46.0
+    },
+    "normal": {
+      "precision": 0.5,
+      "recall": 0.421875,
+      "f1-score": 0.4576271186440678,
+      "support": 64.0
+    },
+    "oily": {
+      "precision": 0.3333333333333333,
+      "recall": 0.3695652173913043,
+      "f1-score": 0.35051546391752575,
+      "support": 46.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      21,
+      12,
+      13
+    ],
+    [
+      16,
+      27,
+      21
+    ],
+    [
+      14,
+      15,
+      17
+    ]
+  ],
+  "confidence_threshold": 0.6,
+  "share_shown_as_certain": 0.0,
+  "accuracy_when_certain": null
+}

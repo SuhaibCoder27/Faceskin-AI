@@ -1,0 +1,41 @@
+{
+  "images_on_disk": 1457,
+  "images_in_lists": 1457,
+  "names_with_more_than_one_label_across_folds": 114,
+  "label_checks": {
+    "list_level_matches_lesion_count": 1457,
+    "filename_prefix_matches_list_level": 1415
+  },
+  "height_range": [
+    155,
+    3456
+  ],
+  "width_range": [
+    143,
+    5184
+  ],
+  "median_size_hw": [
+    3456,
+    3112
+  ],
+  "portrait_images": 1243,
+  "landscape_images": 214,
+  "lesion_count_range_per_class": {
+    "mild": [
+      1,
+      5
+    ],
+    "moderate": [
+      6,
+      20
+    ],
+    "severe": [
+      21,
+      42
+    ],
+    "very_severe": [
+      51,
+      65
+    ]
+  }
+}

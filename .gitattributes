@@ -1,0 +1,2 @@
+# Store every file byte for byte, so SHA-256 manifests still match after a clone.
+* -text

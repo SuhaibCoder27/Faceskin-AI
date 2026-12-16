@@ -1,0 +1,34 @@
+{
+  "original": {
+    "photos": 1,
+    "accepted": 1
+  },
+  "darker": {
+    "photos": 1,
+    "accepted": 1
+  },
+  "very_dark": {
+    "photos": 1,
+    "accepted": 1
+  },
+  "brighter": {
+    "photos": 1,
+    "accepted": 1
+  },
+  "very_bright": {
+    "photos": 1,
+    "accepted": 0
+  },
+  "warm_light": {
+    "photos": 1,
+    "accepted": 1
+  },
+  "side_shadow": {
+    "photos": 1,
+    "accepted": 1
+  },
+  "blurred": {
+    "photos": 1,
+    "accepted": 1
+  }
+}

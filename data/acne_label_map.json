@@ -1,0 +1,16 @@
+{
+  "note": "ACNE04 (Wu et al., ICCV 2019) labels each image with one of four Hayashi grades by lesion count: 0 mild (1-5), 1 moderate (6-20), 2 severe (21-50), 3 very severe (more than 50). The four grades are kept as they are. ACNE04 has no 'no acne' images, so a model trained on it cannot report clear skin. Add a 'none' folder only with properly labelled clear-skin photos taken in the same way; otherwise the model may learn the photo source instead of acne. DermNet is organised by disease name, not severity, and must not be used here.",
+  "classes": ["none", "mild", "moderate", "severe", "very_severe"],
+  "folders": {
+    "none": "none",
+    "mild": "mild",
+    "moderate": "moderate",
+    "severe": "severe",
+    "very_severe": "very_severe",
+    "level0": "mild",
+    "level1": "moderate",
+    "level2": "severe",
+    "level3": "very_severe"
+  },
+  "acne04_levels": {"0": "mild", "1": "moderate", "2": "severe", "3": "very_severe"}
+}

@@ -1,0 +1,40 @@
+{
+  "classes": [
+    "mild",
+    "moderate",
+    "severe",
+    "very_severe"
+  ],
+  "image_size": 224,
+  "backbone": "efficientnet",
+  "face_crop": false,
+  "preprocessing": {
+    "colour_order": "RGB",
+    "resize": "cv2.INTER_AREA, whole picture squeezed to a square (no padding)",
+    "dtype": "float32 in the range 0-255 (pixel scaling is a layer inside the model)",
+    "image_size": 224
+  },
+  "temperature": 1.1,
+  "confidence_threshold": 0.6,
+  "notes": [
+    "Trained on ACNE04-style close-up photos taken from a side angle; a front selfie may be graded less accurately.",
+    "This model has never seen clear skin, so it cannot report 'no acne'."
+  ],
+  "dataset": "ACNE04 (Wu et al., ICCV 2019), official Classification.tar, official fold 0",
+  "subject_split": false,
+  "seed": 42,
+  "images": {
+    "train": 941,
+    "validation": 163,
+    "test": 284
+  },
+  "test_accuracy": 0.5704225352112676,
+  "test_macro_f1": 0.5628070341877394,
+  "versions": {
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "python": "3.13.18"
+  },
+  "model_version": "acne-v1",
+  "model_name": "Acne Model V1 (baseline)"
+}

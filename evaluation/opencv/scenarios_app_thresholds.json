@@ -1,0 +1,160 @@
+{
+  "base_photo": "astronaut.png",
+  "relaxed_diagnostic": false,
+  "upscale_factor": 2.53,
+  "thresholds": {
+    "MIN_FACE_WIDTH": 180,
+    "BLUR_THRESHOLD": 45.0,
+    "MAX_YAW_RATIO": 0.35
+  },
+  "scenarios": [
+    {
+      "scenario": "baseline (upscaled so the face is large enough)",
+      "faces_detected": 1,
+      "face_width_px": 231,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "small face: whole picture reduced to 40%",
+      "faces_detected": 1,
+      "face_width_px": 93,
+      "accepted": false,
+      "reasons": [
+        "The face is too small: it is 93 px wide and at least 180 px is needed to measure skin detail. Move closer to the camera, or upload the original (full-resolution) photo instead of a reduced copy."
+      ]
+    },
+    {
+      "scenario": "small face: portrait inside a large frame",
+      "faces_detected": 1,
+      "face_width_px": 235,
+      "accepted": false,
+      "reasons": [
+        "The face is too small: it is 77 px wide and at least 180 px is needed to measure skin detail. Move closer to the camera, or upload the original (full-resolution) photo instead of a reduced copy."
+      ]
+    },
+    {
+      "scenario": "two faces side by side",
+      "faces_detected": 2,
+      "face_width_px": 226,
+      "accepted": false,
+      "reasons": [
+        "2 faces were detected. Only one person should be in the photo."
+      ]
+    },
+    {
+      "scenario": "lighting: dark (gamma 1.8)",
+      "faces_detected": 1,
+      "face_width_px": 228,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "lighting: very dark (gamma 3.5)",
+      "faces_detected": 1,
+      "face_width_px": 223,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "lighting: bright (gamma 0.6)",
+      "faces_detected": 1,
+      "face_width_px": 231,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "lighting: strong side shadow",
+      "faces_detected": 1,
+      "face_width_px": 234,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "lighting: warm colour cast",
+      "faces_detected": 1,
+      "face_width_px": 228,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "blur: mild",
+      "faces_detected": 1,
+      "face_width_px": 225,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "blur: heavy",
+      "faces_detected": 1,
+      "face_width_px": 203,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "webcam-like: half resolution + noise",
+      "faces_detected": 1,
+      "face_width_px": 114,
+      "accepted": false,
+      "reasons": [
+        "The face is too small: it is 114 px wide and at least 180 px is needed to measure skin detail. Move closer to the camera, or upload the original (full-resolution) photo instead of a reduced copy."
+      ]
+    },
+    {
+      "scenario": "occlusion: dark drawn glasses over the eyes",
+      "faces_detected": 1,
+      "face_width_px": 224,
+      "accepted": true,
+      "warnings": [],
+      "acne_available": false,
+      "acne_withheld": true
+    },
+    {
+      "scenario": "occlusion: drawn face mask over nose and mouth",
+      "faces_detected": 1,
+      "face_width_px": 235,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    },
+    {
+      "scenario": "occlusion: hand-sized patch over one cheek",
+      "faces_detected": 1,
+      "face_width_px": 219,
+      "accepted": true,
+      "warnings": [
+        "Forehead: the colour differs from the rest of your skin. Hair, a mask, glasses or coloured light may be covering it.",
+        "Right cheek: the colour differs from the rest of your skin. Hair, a mask, glasses or coloured light may be covering it.",
+        "Light falls mostly on one side of the face. Do not compare the left and right values; retake facing the light."
+      ],
+      "acne_available": false,
+      "acne_withheld": true
+    },
+    {
+      "scenario": "darker-skin-like colour edit (NOT real skin)",
+      "faces_detected": 1,
+      "face_width_px": 230,
+      "accepted": false,
+      "reasons": [
+        "The photo is blurry. Hold the camera steady and clean the lens."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "total": {
+    "images": 1388,
+    "groups": 1368,
+    "per_class": {
+      "mild": 490,
+      "moderate": 597,
+      "severe": 173,
+      "very_severe": 128
+    },
+    "imbalance_ratio": 4.66,
+    "imbalanced": true,
+    "missing_classes": []
+  },
+  "splits": {
+    "train": {
+      "images": 941,
+      "groups": 925,
+      "per_class": {
+        "mild": 331,
+        "moderate": 406,
+        "severe": 118,
+        "very_severe": 86
+      },
+      "imbalance_ratio": 4.72,
+      "imbalanced": true,
+      "missing_classes": []
+    },
+    "validation": {
+      "images": 163,
+      "groups": 162,
+      "per_class": {
+        "mild": 57,
+        "moderate": 70,
+        "severe": 20,
+        "very_severe": 16
+      },
+      "imbalance_ratio": 4.38,
+      "imbalanced": true,
+      "missing_classes": []
+    },
+    "test": {
+      "images": 284,
+      "groups": 281,
+      "per_class": {
+        "mild": 102,
+        "moderate": 121,
+        "severe": 35,
+        "very_severe": 26
+      },
+      "imbalance_ratio": 4.65,
+      "imbalanced": true,
+      "missing_classes": []
+    }
+  },
+  "checks": {
+    "damaged": 0,
+    "duplicates": 30,
+    "conflicts": 8,
+    "ignored_folders": 0,
+    "small_images": 2,
+    "near_duplicate_groups": 28,
+    "has_subject_ids": false,
+    "official_fold": 0,
+    "missing_files": 0,
+    "name_label_mismatch": 42,
+    "removed_from_training_as_near_test": 23
+  },
+  "examples": {
+    "duplicates": [
+      "/content/faceskin/data/Classification/JPEGImages/levle0_133.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle1_610.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle1_133.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle0_123.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle0_207.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle0_23.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle0_24.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle0_265.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle0_94.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle0_95.jpg"
+    ],
+    "conflicts": [
+      "/content/faceskin/data/Classification/JPEGImages/levle0_120.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle1_22.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle1_283.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle1_286.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle1_504.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle2_150.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle2_151.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle2_153.jpg"
+    ],
+    "small_images": [
+      "/content/faceskin/data/Classification/JPEGImages/levle2_93.jpg",
+      "/content/faceskin/data/Classification/JPEGImages/levle3_37.jpg"
+    ],
+    "name_label_mismatch": [
+      "levle1_151.jpg",
+      "levle1_181.jpg",
+      "levle1_198.jpg",
+      "levle1_278.jpg",
+      "levle1_279.jpg",
+      "levle1_343.jpg",
+      "levle1_368.jpg",
+      "levle1_379.jpg",
+      "levle1_402.jpg",
+      "levle1_457.jpg"
+    ]
+  }
+}

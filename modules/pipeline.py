@@ -1,0 +1,111 @@
+"""The full analysis, from a photo to regions, features and predictions."""
+import base64
+
+import cv2
+import numpy as np
+
+import config
+from modules import (clear_skin_check, face_detection, face_landmarks, face_regions,
+                     feature_extraction, image_quality, preprocessing, reliability)
+from modules.acne_classifier import acne_model
+from modules.image_loader import load_image
+from modules.skin_classifier import skin_type_model
+
+FEATURE_FACE_WIDTH = 512   # every face is scaled to this before measuring
+
+
+class RetakeRequired(ValueError):
+    """The photo cannot be analysed; the reasons are shown to the user."""
+
+    def __init__(self, reasons: list):
+        super().__init__(" ".join(reasons))
+        self.reasons = reasons
+
+
+def analyse(data: bytes, filename: str) -> dict:
+    image = load_image(data, filename)
+
+    # 1. Exactly one face
+    faces = face_detection.detect_faces(image)
+    if not faces:
+        raise RetakeRequired(["No face was detected. Use a clear, front-facing photo."])
+    if len(faces) > 1:
+        raise RetakeRequired([f"{len(faces)} faces were detected. Only one person should be in the photo."])
+    face = faces[0]
+
+    if face.box[2] < config.MIN_FACE_WIDTH:
+        raise RetakeRequired([
+            f"The face is too small: it is {int(face.box[2])} px wide and at least "
+            f"{config.MIN_FACE_WIDTH} px is needed to measure skin detail. Move closer to the "
+            "camera, or upload the original (full-resolution) photo instead of a reduced copy."])
+    if face_detection.yaw_ratio(face) > config.MAX_YAW_RATIO:
+        raise RetakeRequired(["The head is turned. Look straight at the camera."])
+
+    # 2. Quality of the face area (the background does not matter)
+    tight_face, _, _ = face_detection.crop_face(image, face.box, margin=0.0)
+    quality = image_quality.check_quality(tight_face)
+    if quality["problems"]:
+        raise RetakeRequired(quality["problems"])
+
+    # 3. Level the eyes, crop, and scale to a standard size
+    aligned = face_detection.align_face(image, face)
+    aligned_faces = face_detection.detect_faces(aligned)
+    box = aligned_faces[0].box if aligned_faces else face.box
+    crop, _, _ = face_detection.crop_face(aligned, box, margin=0.3)
+    scale = FEATURE_FACE_WIDTH / crop.shape[1]
+    crop = cv2.resize(crop, (FEATURE_FACE_WIDTH, int(crop.shape[0] * scale)),
+                      interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
+
+    # 4. Landmarks, regions and measurements
+    landmarks = face_landmarks.find_landmarks(crop)
+    if landmarks is None:
+        raise RetakeRequired(["Facial landmarks could not be found. Remove masks or hands and retake."])
+    masks, polygons, failed = face_regions.extract_regions(crop, landmarks)
+    if failed:
+        raise RetakeRequired([f"These regions are not clearly visible: {', '.join(failed)}."])
+    corrected = image_quality.correct_lighting(crop)
+    features = feature_extraction.extract_features(crop, masks, corrected)
+
+    # 5. CNN predictions (only if trained models exist)
+    model_face, _, _ = face_detection.crop_face(aligned, box, margin=preprocessing.FACE_MARGIN)
+    skin_type = skin_type_model.predict(model_face)
+    if skin_type.get("available"):
+        # Learned from undocumented labels: advice waits for the person's OK.
+        skin_type = {**skin_type, "needs_confirmation": True}
+    # The acne model has no clear-skin class, so its grade is shown only if a separate,
+    # non-neural spot check also finds acne-like spots (see modules/clear_skin_check.py).
+    acne = clear_skin_check.apply_gate(acne_model.predict(model_face),
+                                       clear_skin_check.spot_evidence(crop, masks))
+    if acne.get("available"):
+        # Experimental and weak: advice that depends on the grade waits for the person's OK.
+        acne = {**acne, "needs_confirmation": True}
+
+    # Face box inside the displayed crop, for drawing the bounding box
+    crop_x = max(0, int(box[0] - box[2] * 0.3))
+    crop_y = max(0, int(box[1] - box[3] * 0.3))
+    display_box = [int((box[0] - crop_x) * scale), int((box[1] - crop_y) * scale),
+                   int(box[2] * scale), int(box[3] * scale)]
+
+    return {
+        "quality": quality,
+        "detector_score": round(face.score * 100, 1),
+        "image_width": crop.shape[1],
+        "image_height": crop.shape[0],
+        "face_box": display_box,
+        "polygons": {name: polygon.tolist() for name, polygon in polygons.items()},
+        "landmarks": np.round(landmarks[:468:3]).astype(int).tolist(),
+        "features": features,
+        "warnings": reliability.region_warnings(crop, masks),
+        "skin_type": skin_type,
+        "acne": acne,
+        "image": _data_url(crop),
+        "corrected_image": _data_url(corrected),
+    }
+
+
+def _data_url(image_bgr: np.ndarray) -> str:
+    """Encode an image so the browser can show it without saving a file."""
+    ok, buffer = cv2.imencode(".jpg", image_bgr, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    if not ok:
+        raise RuntimeError("Image encoding failed")
+    return "data:image/jpeg;base64," + base64.b64encode(buffer).decode("ascii")

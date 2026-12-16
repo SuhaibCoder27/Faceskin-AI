@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Face scanner') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Face scanner'), 'Take a photo with your webcam. Tick consent first, then start the camera.') }}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card p-3 h-100">
+      <div class="camera">
+        <div class="camera-placeholder" id="placeholder"><i class="bi bi-camera-video-off fs-1"></i><span>Camera is off</span></div>
+        <video id="video" class="d-none" playsinline muted></video>
+        <img id="shot" class="d-none" alt="Captured photo">
+        <div class="guide d-none" id="guide"></div>
+      </div>
+      <div class="d-flex justify-content-center gap-2 mt-3">
+        <button class="btn btn-primary" id="start"><i class="bi bi-camera-video"></i> {{ t('Start camera') }}</button>
+        <button class="btn btn-primary d-none" id="capture"><i class="bi bi-camera"></i> {{ t('Take photo') }}</button>
+        <button class="btn btn-outline-primary d-none" id="retake"><i class="bi bi-arrow-repeat"></i> {{ t('Retake') }}</button>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">{% include "partials/capture_side.html" %}</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>{% endblock %}

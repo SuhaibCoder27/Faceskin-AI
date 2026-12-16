@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Results') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Results'), 'Measured values, model predictions and general advice are labelled separately.') }}
+
+{% if not analysis %}
+  {{ ui.empty_state('clipboard2-x', 'No results yet', 'Analyse a photo first. Results expire after a while for your privacy.', url_for('upload'), t('Start analysis')) }}
+{% else %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h2>Face and regions</h2>
+      <div class="face-viewer">
+        <img id="face-image" src="{{ analysis.image }}" data-original="{{ analysis.image }}" data-corrected="{{ analysis.corrected_image }}" alt="Your aligned face">
+        <svg viewBox="0 0 {{ analysis.image_width }} {{ analysis.image_height }}" aria-label="Facial region overlay">
+          <rect class="face-box box-layer" x="{{ analysis.face_box[0] }}" y="{{ analysis.face_box[1] }}" width="{{ analysis.face_box[2] }}" height="{{ analysis.face_box[3] }}"/>
+          {% for name, points in analysis.polygons.items() %}
+            <polygon class="region region-{{ name }} region-layer" data-region="{{ name }}" tabindex="0" role="button"
+              points="{% for p in points %}{{ p[0] }},{{ p[1] }} {% endfor %}"><title>{{ labels[name] }}</title></polygon>
+          {% endfor %}
+          {% for p in analysis.landmarks %}<circle class="landmark landmark-layer layer-hidden" cx="{{ p[0] }}" cy="{{ p[1] }}" r="2"/>{% endfor %}
+        </svg>
+      </div>
+      <div class="d-flex flex-wrap gap-3 justify-content-center mt-3 small">
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="l-region" data-layer="region-layer" checked><label class="form-check-label" for="l-region">Regions</label></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="l-box" data-layer="box-layer" checked><label class="form-check-label" for="l-box">Face box</label></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="l-mark" data-layer="landmark-layer"><label class="form-check-label" for="l-mark">Landmarks</label></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="show-corrected"><label class="form-check-label" for="show-corrected">Lighting corrected</label></div>
+      </div>
+      <p class="small text-muted text-center mb-0">"Left" and "right" mean your own left and right.</p>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="card p-3">
+          <div class="d-flex justify-content-between"><h3>{{ t('Image quality') }}</h3><span class="tag tag-measured">Measured</span></div>
+          <p class="mb-0 small"><i class="bi bi-check-circle text-success"></i> Passed · one face (detector score {{ analysis.detector_score }}%) · sharpness {{ analysis.quality.sharpness }} · brightness {{ analysis.quality.brightness }} / 255 · over-exposed pixels {{ analysis.quality.clipped_percent }}%</p>
+        </div>
+      </div>
+      <div class="col-sm-6">{{ ui.prediction(t('Skin type'), analysis.skin_type, skin_performance()) }}</div>
+      <div class="col-sm-6">{{ ui.prediction(t('Acne severity'), analysis.acne, acne_performance()) }}</div>
+      <div class="col-12">
+        <div class="card p-3">
+          <div class="d-flex justify-content-between"><h3>Selected region</h3><span class="tag tag-measured">Measured</span></div>
+          {% for name, f in analysis.features.items() %}
+            <div class="d-none" data-region-panel="{{ name }}">
+              <p class="fw-semibold mb-1">{{ labels[name] }} <span class="colour-dot" style="background: {{ f.mean_colour }}"></span> <span class="small text-muted">average colour {{ f.mean_colour }}</span></p>
+              <div class="row small">
+                {% for key, label, unit in [('redness','Redness (a*)',''), ('shine','Shine pixels','%'), ('texture','Texture variation',''), ('roughness','Roughness proxy',''), ('brightness','Brightness (L*)',''), ('lbp_uniformity','LBP uniformity','%'), ('hue','Hue','°'), ('saturation','Saturation','%')] %}
+                  <div class="col-6 d-flex justify-content-between border-bottom py-1"><span>{{ label }}</span><strong>{{ f[key] }}{{ unit }}</strong></div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+          <p class="small text-muted mt-2 mb-0">Click a region on the face to switch.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="mt-4">Regional measurements <span class="tag tag-measured">Measured</span></h2>
+<div class="alert alert-secondary small">These are pixel measurements from this one photo, not clinically validated tests. They change with lighting and camera and do not by themselves show any skin condition.</div>
+{% if analysis.warnings %}
+<div class="alert alert-warning small"><strong>Read these with care:</strong>
+  <ul class="mb-0">{% for warning in analysis.warnings %}<li>{{ warning }}</li>{% endfor %}</ul></div>
+{% endif %}
+<div class="row g-3">
+  {% for metric, title in [('redness','Redness'), ('shine','Surface shine'), ('texture','Texture variation'), ('roughness','Roughness proxy'), ('brightness','Brightness'), ('lbp_uniformity','LBP uniformity')] %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card p-3 h-100">
+      <h3>{{ title }}</h3>
+      <div class="chart-box"><canvas data-metric="{{ metric }}" data-label="{{ title }}" role="img" aria-label="{{ title }} by region"></canvas></div>
+      <p class="small text-muted mt-2 mb-0">{{ descriptions[metric] }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="mt-4">Next steps <span class="tag tag-general">General advice</span></h2>
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{{ url_for('skincare_page') }}">{{ t('Skincare') }}</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('diet_page') }}">{{ t('Diet plan') }}</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('exercise_page') }}">{{ t('Exercise') }}</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('lifestyle_page') }}">{{ t('Lifestyle') }}</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('report_page') }}">{{ t('Download PDF') }}</a>
+</div>
+<script type="application/json" id="chart-data">{{ {'features': analysis.features, 'labels': labels}|tojson }}</script>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if analysis %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endif %}
+{% endblock %}

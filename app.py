@@ -1,0 +1,347 @@
+"""FaceSkin AI - Flask web application.
+
+Start with:  python app.py   then open http://127.0.0.1:5000
+"""
+import datetime
+import hmac
+import logging
+import secrets
+import threading
+
+from flask import (Flask, abort, flash, jsonify, redirect, render_template,
+                   request, send_file, session, url_for)
+from werkzeug.exceptions import HTTPException
+
+import config
+from modules import bmi, diet, exercise, lifestyle, pipeline, session_store, skincare
+from modules import face_landmarks, face_regions, feature_extraction
+from modules.acne_classifier import acne_model
+from modules.face_detection import ModelMissingError
+from modules.image_loader import ImageError
+from modules.model_performance import acne_performance, skin_performance
+from modules.report_generator import create_report
+from modules.rules import load_rules
+from modules.skin_classifier import skin_type_model
+from modules.validation import FormError, choice, choices, number, words
+
+app = Flask(__name__)
+app.config.update(
+    SECRET_KEY=config.SECRET_KEY,
+    MAX_CONTENT_LENGTH=(config.MAX_UPLOAD_MB + 1) * 1024 * 1024,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
+app.json.sort_keys = False      # keep facial regions in top-to-bottom order
+log = logging.getLogger("faceskin")
+
+
+# ---------------------------------------------------------------- helpers
+def session_id() -> str:
+    if "sid" not in session:
+        session["sid"] = session_store.new_id()
+    return session["sid"]
+
+
+def current() -> dict:
+    return session_store.get(session_id())
+
+
+def csrf_token() -> str:
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_hex(16)
+    return session["csrf"]
+
+
+def translate(text: str) -> str:
+    if session.get("language") == "ta":
+        return load_rules("translations_ta.json").get(text, text)
+    return text
+
+
+def model_status() -> dict:
+    return {
+        "Face detection (OpenCV DNN)": config.YUNET_MODEL.exists(),
+        "Facial landmarks (MediaPipe)": config.LANDMARK_MODEL.exists(),
+        "Skin type model": skin_type_model.is_available(),
+        "Acne severity model": acne_model.is_available(),
+    }
+
+
+# Globals (not a context processor) so that imported macros can use them too.
+app.jinja_env.globals.update(t=translate, csrf_token=csrf_token,
+                             acne_performance=acne_performance, skin_performance=skin_performance)
+
+
+@app.context_processor
+def template_values():
+    return {"language": session.get("language", "en")}
+
+
+@app.before_request
+def check_csrf():
+    """Every POST must carry the token from our own pages."""
+    if request.method == "POST":
+        sent = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")
+        if not hmac.compare_digest(sent.encode(), session.get("csrf", "").encode()) or not sent:
+            abort(400, "Your page expired. Please reload and try again.")
+
+
+@app.after_request
+def security_headers(response):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; "
+        "style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; "
+        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    if request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"   # results are private
+    return response
+
+
+# ---------------------------------------------------------------- pages
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/dashboard")
+def dashboard():
+    data = current()
+    analysis, profile = data["analysis"], data["profile"]
+    return render_template("dashboard.html", analysis=analysis, profile=profile,
+                           routine=skincare.build_routine(analysis, profile) if analysis or profile else None,
+                           diet_plan=diet.build_plan(profile, analysis),
+                           exercise_plan=exercise.build_plan(profile),
+                           models=model_status())
+
+
+@app.route("/scanner")
+def scanner():
+    return render_template("scanner.html")
+
+
+@app.route("/upload")
+def upload():
+    return render_template("upload.html", max_mb=config.MAX_UPLOAD_MB)
+
+
+@app.route("/analyse", methods=["POST"])
+def analyse():
+    """Receives a photo from the upload page or the webcam."""
+    if request.form.get("consent") != "yes":
+        return jsonify(errors=["Please give consent before your photo is processed."]), 400
+    file = request.files.get("image")
+    if file is None or not file.filename:
+        return jsonify(errors=["Please choose a photo first."]), 400
+    try:
+        result = pipeline.analyse(file.read(), file.filename)
+    except pipeline.RetakeRequired as error:
+        return jsonify(errors=error.reasons, retake=True), 422
+    except ImageError as error:
+        return jsonify(errors=[str(error)]), 400
+    except ModelMissingError as error:
+        return jsonify(errors=[str(error)]), 503
+    except Exception:
+        log.exception("Analysis failed")      # details stay on the server
+        return jsonify(errors=["The photo could not be analysed. Please try another one."]), 500
+    # A new photo means a new prediction, so an earlier accept/reject no longer applies.
+    session_store.update(session_id(), analysis=result, profile={"acne_ai": None, "skin_ai": None})
+    return jsonify(redirect=url_for("results"))
+
+
+@app.route("/results")
+def results():
+    analysis = current()["analysis"]
+    return render_template("results.html", analysis=analysis,
+                           labels=face_regions.LABELS,
+                           descriptions=feature_extraction.DESCRIPTIONS)
+
+
+@app.route("/delete-data", methods=["POST"])
+def delete_data():
+    session_store.delete(session_id())
+    flash("Your photo, results and answers were deleted.", "success")
+    return redirect(url_for("dashboard"))
+
+
+def save_profile(read_form, endpoint: str):
+    """Validate a form, remember the answers and reload the page."""
+    try:
+        session_store.update(session_id(), profile=read_form(request.form))
+        flash("Saved.", "success")
+    except FormError as error:
+        flash(str(error), "danger")
+    return redirect(url_for(endpoint))
+
+
+@app.route("/skincare", methods=["GET", "POST"])
+def skincare_page():
+    if request.method == "POST":
+        return save_profile(lambda form: {
+            "skin_type": choice(form, "skin_type", "Skin type", skincare.SKIN_TYPES, required=False),
+            "acne_level": choice(form, "acne_level", "Acne level", skincare.ACNE_GRADES, required=False),
+            "sensitivity": choice(form, "sensitivity", "Sensitivity", ("yes", "no"), required=False),
+            "acne_ai": choice(form, "acne_ai", "AI acne suggestion", ("accept", "reject"), required=False),
+            "skin_ai": choice(form, "skin_ai", "AI skin type suggestion", ("accept", "reject"), required=False),
+            "skin_preferences": choices(form, "skin_preferences",
+                                        load_rules("skincare_rules.json")["preferences"]),
+        }, "skincare_page")
+    data = current()
+    return render_template("skincare.html", analysis=data["analysis"], profile=data["profile"],
+                           routine=skincare.build_routine(data["analysis"], data["profile"]))
+
+
+@app.route("/diet", methods=["GET", "POST"])
+def diet_page():
+    if request.method == "POST":
+        return save_profile(lambda form: {
+            "age": number(form, "age", "Age", 5, 110, integer=True),
+            "diet_type": choice(form, "diet_type", "Diet preference", diet.DIET_TYPES),
+            "allergies": choices(form, "allergies", diet.allergen_labels()),
+            "other_allergies": words(form, "other_allergies"),
+            "dislikes": words(form, "dislikes"),
+            "likes": words(form, "likes"),
+            "south_indian": form.get("south_indian") == "yes",
+            "diet_goal": choice(form, "diet_goal", "Dietary goal", diet.GOALS, required=False),
+        }, "diet_page")
+    data = current()
+    profile = data["profile"]
+    return render_template("diet.html", profile=profile,
+                           plan=diet.build_plan(profile, data["analysis"]),
+                           diet_types=diet.DIET_TYPES, allergens=diet.allergen_labels(),
+                           goals=diet.GOALS, data_ready=diet.data_available())
+
+
+@app.route("/exercise", methods=["GET", "POST"])
+def exercise_page():
+    rules = load_rules("exercise_rules.json")
+    if request.method == "POST":
+        return save_profile(lambda form: {
+            "age": number(form, "age", "Age", 5, 110, integer=True),
+            "height": number(form, "height", "Height (cm)", *bmi.HEIGHT_RANGE_CM, required=False),
+            "weight": number(form, "weight", "Weight (kg)", *bmi.WEIGHT_RANGE_KG, required=False),
+            "activity_level": choice(form, "activity_level", "Activity level", exercise.ACTIVITY_LEVELS),
+            "fitness_goal": choice(form, "fitness_goal", "Fitness goal", rules["goals"]),
+            "minutes": number(form, "minutes", "Available time (minutes)", 10, 120, integer=True),
+            "experience": choice(form, "experience", "Experience", exercise.EXPERIENCE),
+            "limitations": choices(form, "limitations", rules["limitations"]),
+        }, "exercise_page")
+    profile = current()["profile"]
+    return render_template("exercise.html", profile=profile, plan=exercise.build_plan(profile),
+                           rules=rules, levels=exercise.ACTIVITY_LEVELS,
+                           experience=exercise.EXPERIENCE)
+
+
+@app.route("/lifestyle", methods=["GET", "POST"])
+def lifestyle_page():
+    if request.method == "POST":
+        return save_profile(lambda form: {
+            "sleep_hours": number(form, "sleep_hours", "Sleep hours", 0, 16, required=False),
+            "water_glasses": number(form, "water_glasses", "Glasses of water", 0, 30, required=False),
+            "stress_level": choice(form, "stress_level", "Stress level",
+                                   ("low", "medium", "high"), required=False),
+            "outdoor_hours": number(form, "outdoor_hours", "Hours outdoors", 0, 16, required=False),
+        }, "lifestyle_page")
+    profile = current()["profile"]
+    return render_template("lifestyle.html", profile=profile,
+                           guidance=lifestyle.build_guidance(profile))
+
+
+@app.route("/bmi", methods=["GET", "POST"])
+def bmi_page():
+    result, form = None, {}
+    profile = current()["profile"]
+    if request.method == "POST":
+        form = request.form
+        try:
+            age = number(form, "age", "Age", 5, 110, integer=True)
+            height = number(form, "height", "Height (cm)", *bmi.HEIGHT_RANGE_CM)
+            weight = number(form, "weight", "Weight (kg)", *bmi.WEIGHT_RANGE_KG)
+            result = bmi.calculate_bmi(height, weight, age)
+            session_store.update(session_id(), profile={"age": age, "height": height, "weight": weight})
+        except (FormError, ValueError) as error:
+            flash(str(error), "danger")
+    return render_template("bmi.html", result=result, form=form, profile=profile)
+
+
+@app.route("/report")
+def report_page():
+    data = current()
+    return render_template("report.html", analysis=data["analysis"], profile=data["profile"])
+
+
+@app.route("/report/download", methods=["POST"])
+def report_download():
+    data = current()
+    analysis, profile = data["analysis"], data["profile"]
+    if not analysis and not profile:
+        flash("There is nothing to put in a report yet.", "warning")
+        return redirect(url_for("report_page"))
+    height, weight, age = profile.get("height"), profile.get("weight"), profile.get("age")
+    pdf = create_report(
+        analysis=analysis,
+        routine=skincare.build_routine(analysis, profile),
+        diet_plan=diet.build_plan(profile, analysis),
+        exercise_plan=exercise.build_plan(profile),
+        guidance=lifestyle.build_guidance(profile),
+        bmi_result=bmi.calculate_bmi(height, weight, age) if height and weight and age else None,
+        include_photo=request.form.get("include_photo") == "yes",
+    )
+    name = f"FaceSkin_Report_{datetime.date.today():%Y-%m-%d}.pdf"
+    return send_file(pdf, mimetype="application/pdf", as_attachment=True, download_name=name)
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html", ttl=config.SESSION_TTL_MINUTES)
+
+
+@app.route("/settings", methods=["GET", "POST"])
+def settings():
+    if request.method == "POST":
+        session["language"] = "ta" if request.form.get("language") == "ta" else "en"
+        flash("Language updated.", "success")
+        return redirect(url_for("settings"))
+    return render_template("settings.html", models=model_status())
+
+
+@app.route("/api/status")
+def api_status():
+    return jsonify(models=model_status(), food_data=diet.data_available())
+
+
+# ---------------------------------------------------------------- errors
+@app.errorhandler(HTTPException)
+def http_error(error):
+    message = error.description
+    if error.code == 413:
+        message = f"The file is too large. The limit is {config.MAX_UPLOAD_MB} MB."
+    if request.path == "/analyse":
+        return jsonify(errors=[message]), error.code
+    return render_template("error.html", code=error.code, message=message), error.code
+
+
+@app.errorhandler(Exception)
+def unexpected_error(error):
+    log.exception("Unexpected error")
+    return render_template("error.html", code=500,
+                           message="Something went wrong. Please try again."), 500
+
+
+def warm_up() -> None:
+    try:
+        face_landmarks.warm_up()
+    except Exception:
+        log.warning("Face landmark model could not be preloaded", exc_info=True)
+
+
+if __name__ == "__main__":
+    threading.Thread(target=warm_up, daemon=True).start()
+    app.run(host=config.HOST, port=config.PORT, debug=config.DEBUG)

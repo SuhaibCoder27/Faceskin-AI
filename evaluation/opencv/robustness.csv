@@ -1,0 +1,9 @@
+photo,group,change,accepted,warnings,reason,sharpness,change_in_redness,change_in_shine,change_in_texture,change_in_roughness,change_in_brightness,change_in_lbp_uniformity
+1,,original,True,0,,1661.0,0.0,0.0,0.0,0.0,0.0,0.0
+1,,darker,True,1,,1629.6,6.0,4.25,0.72,5.3,-15.24,0.62
+1,,very_dark,True,3,,1322.9,13.12,0.25,-1.06,-0.96,-35.04,2.15
+1,,brighter,True,0,,1489.4,-3.62,-5.75,-0.82,-5.93,9.52,-0.9
+1,,very_bright,False,,The photo is too bright. Avoid direct flash or strong sunlight.,1776.2,,,,,,
+1,,warm_light,True,0,,1680.3,6.47,-5.75,-0.39,-3.12,1.94,0.08
+1,,side_shadow,True,0,,885.8,-2.4,-5.75,-2.03,-10.22,-20.89,-0.61
+1,,blurred,True,0,,30.5,-0.27,-3.36,-4.61,-21.35,0.79,-1.23

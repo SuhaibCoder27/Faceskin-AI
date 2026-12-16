@@ -1,0 +1,36 @@
+{
+  "validation_status": "Pending expert validation.",
+  "source": "Weekly targets follow the WHO Guidelines on Physical Activity and Sedentary Behaviour (2020). Session plans are simple project rules built around those targets.",
+  "targets": {
+    "child": "WHO guidance for ages 5 to 17: an average of 60 minutes of moderate to vigorous activity per day, with muscle and bone strengthening at least 3 days a week.",
+    "adult": "WHO guidance for adults: 150 to 300 minutes of moderate activity (or 75 to 150 minutes vigorous) per week, plus muscle strengthening on 2 or more days.",
+    "older": "WHO guidance for adults 65 and over: the adult targets, plus balance and strength training on 3 or more days a week."
+  },
+  "warm_up": ["March on the spot for 2 minutes", "Arm circles, 10 in each direction", "Gentle leg swings and ankle rotations"],
+  "cool_down": ["Slow walking for 2 to 3 minutes", "Stretch calves, thighs, back and shoulders, holding 20 seconds each"],
+  "activities": {
+    "walking": {"name": "Brisk walking", "impact": "low", "how": "Walk fast enough that you can talk but not sing."},
+    "jogging": {"name": "Jogging", "impact": "high", "how": "Alternate 2 minutes easy jogging with 1 minute walking."},
+    "yoga": {"name": "Yoga", "impact": "low", "how": "Surya Namaskar at a slow pace, Tadasana, Vrikshasana and Balasana. Do not force any pose."},
+    "stretching": {"name": "Stretching", "impact": "low", "how": "Stretch each major muscle group for 20 to 30 seconds without bouncing."},
+    "breathing": {"name": "Breathing exercise", "impact": "low", "how": "Sit upright. Breathe in for 4 counts and out for 6 counts. Stop if dizzy."},
+    "bodyweight": {"name": "Beginner bodyweight exercises", "impact": "moderate", "how": "2 rounds of 8 to 10 chair squats, wall push-ups, glute bridges and bird dogs."},
+    "balance": {"name": "Balance practice", "impact": "low", "how": "Stand on one leg for up to 20 seconds, holding a chair or wall."}
+  },
+  "goals": {
+    "general": {"label": "General fitness", "week": ["walking", "bodyweight", "yoga", "walking", "bodyweight", "jogging", "rest"]},
+    "active": {"label": "Staying active", "week": ["walking", "stretching", "walking", "bodyweight", "walking", "bodyweight", "rest"]},
+    "flexibility": {"label": "Improving flexibility", "week": ["yoga", "stretching", "walking", "yoga", "bodyweight", "stretching", "rest"]},
+    "stress": {"label": "Stress management", "week": ["walking", "yoga", "breathing", "bodyweight", "yoga", "walking", "rest"]},
+    "endurance": {"label": "Improving endurance", "week": ["walking", "jogging", "bodyweight", "walking", "jogging", "bodyweight", "rest"]}
+  },
+  "limitations": {
+    "knee_or_joint": {"label": "Knee, hip or joint pain", "avoid": ["jogging"], "replace": "walking", "advice": "Avoid jumping and deep squats. Ask a physiotherapist which movements are safe."},
+    "back": {"label": "Back pain", "avoid": ["jogging", "bodyweight"], "replace": "walking", "advice": "Avoid deep forward bends and heavy lifting until a professional has assessed your back."},
+    "heart_or_bp": {"label": "Heart condition or high blood pressure", "avoid": ["jogging", "bodyweight"], "replace": "walking", "advice": "Get a doctor's clearance before starting. Stop at once if you feel chest pain, breathlessness or dizziness.", "clearance": true},
+    "breathing": {"label": "Asthma or breathing difficulty", "avoid": ["jogging"], "replace": "walking", "advice": "Keep your prescribed inhaler nearby and get your doctor's advice about exercise.", "clearance": true},
+    "pregnancy": {"label": "Pregnancy or recent childbirth", "avoid": ["jogging", "bodyweight", "yoga"], "replace": "walking", "advice": "Follow only the activity your doctor or a qualified prenatal instructor approves.", "clearance": true},
+    "other": {"label": "Other injury or medical condition", "avoid": ["jogging", "bodyweight"], "replace": "walking", "advice": "Please get professional guidance before starting this plan.", "clearance": true}
+  },
+  "stop_signs": ["Chest pain or pressure", "Unusual breathlessness", "Fainting or dizziness", "Sharp joint or muscle pain"]
+}

@@ -1,0 +1,223 @@
+{
+  "folder": "FaceSkin_Skin_Dataset",
+  "provenance": {
+    "name": "Oily, Dry and Normal Skin Types Dataset (Kaggle)",
+    "uploader": "Shakya Dissanayake (shakyadissanayake)",
+    "link": "https://www.kaggle.com/datasets/shakyadissanayake/oily-dry-and-normal-skin-types-dataset",
+    "licence": "Apache 2.0, as claimed by the uploader; ownership of the photos is not documented",
+    "not_documented": [
+      "who assigned the labels and how",
+      "where the photos came from",
+      "consent of the people shown",
+      "skin tones, ages, cameras",
+      "subject identifiers"
+    ],
+    "use": "Experimental only. The labels are not clinical ground truth."
+  },
+  "files_found": 3152,
+  "unlabelled": [],
+  "damaged": [],
+  "small": [],
+  "exact_duplicate_groups_same_label": 424,
+  "exact_duplicate_extra_files": 424,
+  "label_conflict_groups_exact": 0,
+  "label_conflict_examples": [],
+  "near_duplicate_groups": 112,
+  "near_duplicate_images": 228,
+  "near_duplicate_groups_with_different_labels": 15,
+  "near_duplicate_label_examples": [
+    [
+      "Oily-Dry-Skin-Types\\test\\normal\\normal_a14cbc3fe88c559bd982_jpg.rf.5f4b1777e2d8ade390df759fd10ead00.jpg",
+      "Oily-Dry-Skin-Types\\valid\\oily\\oily_a14cbc3fe88c559bd982_jpg.rf.a3b535b23286edc2fa38de4c0beacb58.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\test\\normal\\normal_b2602c138a83de4e10b2_jpg.rf.81cc64dbb820a6c1e2b7beef20072baa.jpg",
+      "Oily-Dry-Skin-Types\\valid\\oily\\oily_284ef5e1c4821d5bce92_jpg.rf.4fb6a780c5003e20db29cd7f354cfb8d.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\dry\\dry_0e8ee7ea2431e24b4454_jpg.rf.298f9d5eae800aeff221f0f5413aae5e.jpg",
+      "Oily-Dry-Skin-Types\\train\\normal\\normal_2c92ed4def81458a2a01_jpg.rf.f822914cec0edac3154a785df738d1c2.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\dry\\dry_3ed40aff9b6bf7576f93_jpg.rf.884b421c5072413b619eb8b5fdebca06.jpg",
+      "Oily-Dry-Skin-Types\\train\\normal\\normal_67b2651c435aad478c22_jpg.rf.c034caf2586a9ddecae8ebada0f92604.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\dry\\dry_540615aadfc387dd22c5_jpg.rf.c45bedfe36970edd1c4915270937b084.jpg",
+      "Oily-Dry-Skin-Types\\train\\normal\\normal_98257f981d1e9bd04395_jpg.rf.107c3b264b6ee71dfbe053691ca875e9.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\dry\\dry_a6cce2e40db992d4971b_jpg.rf.45198242e89b6abd18b5c0395d7589c7.jpg",
+      "Oily-Dry-Skin-Types\\train\\oily\\oily_a8cac3505a92ed80a1b3_jpg.rf.0fdab38cbb9a97c8a9a71c72cfde0cfc.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\dry\\dry_d22ed353be0a5d2ca6c9_jpg.rf.113f780924aff6cc3cb661c528cffadd.jpg",
+      "Oily-Dry-Skin-Types\\train\\normal\\normal_2a654e6820c321c2cd61_jpg.rf.eec4be5c8103a26938e3e513037c5a20.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\normal\\normal_5e7f3a2b459834070ba1_jpg.rf.fbc7a8e695c0f79cc14a9e75f90f19df.jpg",
+      "Oily-Dry-Skin-Types\\valid\\dry\\dry_5e7f3a2b459834070ba1_jpg.rf.545d5d81ed7902b2935783f02edba3a5.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\normal\\normal_5efeb50a08ae5e7d889e_jpg.rf.258d9cef5febf172a37034d6d59d1f62.jpg",
+      "Oily-Dry-Skin-Types\\train\\oily\\oily_bd2ce005a0888ff4b390_jpg.rf.4b928fde77f65d1a6bbbb1bda758fe71.jpg"
+    ],
+    [
+      "Oily-Dry-Skin-Types\\train\\normal\\normal_5f2fd3ae2522148d8668_jpg.rf.1a8ed1ea76257f6a82f059307b8eeded.jpg",
+      "Oily-Dry-Skin-Types\\valid\\oily\\oily_96410de6ea0f4491724b_jpg.rf.d9d7da768eb99ea648ce7b48211d16cb.jpg"
+    ]
+  ],
+  "uploader_split_leakage_groups": 11,
+  "exact_duplicates_across_uploader_splits": 33,
+  "uploader_splits_present": [
+    "test",
+    "train",
+    "valid"
+  ],
+  "uploader_split_counts": {
+    "test": {
+      "dry": 35,
+      "normal": 59,
+      "oily": 40
+    },
+    "train": {
+      "dry": 652,
+      "normal": 1104,
+      "oily": 1000
+    },
+    "valid": {
+      "dry": 71,
+      "normal": 111,
+      "oily": 80
+    }
+  },
+  "mirrored_duplicate_pairs": 73,
+  "source_photos_by_file_name": 1127,
+  "source_photos_in_several_uploader_splits": 33,
+  "similar_photo_pairs": 73,
+  "class_counts_raw": {
+    "dry": 758,
+    "normal": 1274,
+    "oily": 1120
+  },
+  "class_counts_after_removing_exact_duplicates_and_conflicts": {
+    "dry": 758,
+    "normal": 1195,
+    "oily": 775
+  },
+  "class_counts_cleaned": {
+    "dry": 306,
+    "normal": 425,
+    "oily": 306
+  },
+  "images_cleaned": 1037,
+  "excluded_by_reason": {
+    "exact_duplicate": 424,
+    "near_duplicate_label_conflict": 30,
+    "mirrored_duplicate": 72,
+    "mirrored_label_conflict": 2,
+    "same_photo_label_conflict": 115,
+    "resized_or_cropped_copy": 70,
+    "augmented_copy": 1402
+  },
+  "imbalance_ratio": 1.39,
+  "subject_identifiers": false,
+  "per_class_statistics": {
+    "dry": {
+      "images": 758,
+      "mean_width": 640,
+      "mean_height": 640,
+      "shortest_side_min_median_max": [
+        640,
+        640,
+        640
+      ],
+      "mean_brightness_0_255": 107.9,
+      "blurred_share": 0.001,
+      "too_dark_share": 0.013,
+      "too_bright_share": 0.004,
+      "face_found_share": 0.697,
+      "several_faces_share": 0.009,
+      "sample_file_names": [
+        "Oily-Dry-Skin-Types\\test\\dry\\dry_10583924a54a7cbcf5d0_jpg.rf.7c4cb0ac9522f3a0faaf230527e1abe9.jpg",
+        "Oily-Dry-Skin-Types\\test\\dry\\dry_1d3b1b41c06745c89fb6_jpg.rf.9fe7b2181a36c2b6f67744be1af2fdd7.jpg",
+        "Oily-Dry-Skin-Types\\test\\dry\\dry_2e2591d4cf31b8e024a6_jpg.rf.e8a8db4db95cd0a0df0275d75fcd87a0.jpg",
+        "Oily-Dry-Skin-Types\\test\\dry\\dry_304ff9ea442145481f67_jpg.rf.26e1ca5ca2eb32f5c89509c670ca967a.jpg",
+        "Oily-Dry-Skin-Types\\test\\dry\\dry_33489ccedfbd77039b4d_jpg.rf.bff22d94ad08b5402f1feb8e304a7368.jpg"
+      ],
+      "cleaned_face_found_share": 0.735
+    },
+    "normal": {
+      "images": 1274,
+      "mean_width": 640,
+      "mean_height": 640,
+      "shortest_side_min_median_max": [
+        640,
+        640,
+        640
+      ],
+      "mean_brightness_0_255": 103.8,
+      "blurred_share": 0.0,
+      "too_dark_share": 0.025,
+      "too_bright_share": 0.002,
+      "face_found_share": 0.771,
+      "several_faces_share": 0.005,
+      "sample_file_names": [
+        "Oily-Dry-Skin-Types\\test\\normal\\normal_0005dc5d1e4f6d3d56e7_jpg.rf.ff8e6e61a5b97e8377c08326ecfa3f32.jpg",
+        "Oily-Dry-Skin-Types\\test\\normal\\normal_017e7a5216e6dff6cdd4_jpg.rf.00de0a968c3d20e84f21afb3455bc79f.jpg",
+        "Oily-Dry-Skin-Types\\test\\normal\\normal_059b3e437854f2087e1c_jpg.rf.c222b7de169d732b9f68b9e0cc464308.jpg",
+        "Oily-Dry-Skin-Types\\test\\normal\\normal_0e19f8a9b2f135ed3acb_jpg.rf.7b0729f4b66cb9504413e06459509e7f.jpg",
+        "Oily-Dry-Skin-Types\\test\\normal\\normal_13b6a628a6c75816b6e8_jpg.rf.ab95b1a08a93086683cf68df5992f295.jpg"
+      ],
+      "cleaned_face_found_share": 0.8
+    },
+    "oily": {
+      "images": 1120,
+      "mean_width": 640,
+      "mean_height": 640,
+      "shortest_side_min_median_max": [
+        640,
+        640,
+        640
+      ],
+      "mean_brightness_0_255": 106.0,
+      "blurred_share": 0.0,
+      "too_dark_share": 0.031,
+      "too_bright_share": 0.003,
+      "face_found_share": 0.726,
+      "several_faces_share": 0.008,
+      "sample_file_names": [
+        "Oily-Dry-Skin-Types\\test\\oily\\oily_05138e4fe4f2a43e40c7_jpg.rf.6622355e822a255810cc22f6b7ea1cdb.jpg",
+        "Oily-Dry-Skin-Types\\test\\oily\\oily_0b5ae8f778cf509578c7_jpg.rf.8db7e81d812839b59fb17cc0ec1bb8f1.jpg",
+        "Oily-Dry-Skin-Types\\test\\oily\\oily_11a9c59d19255e95b2a0_jpg.rf.6b3212fbab99259aeab56ac34ddbfad6.jpg",
+        "Oily-Dry-Skin-Types\\test\\oily\\oily_11bb71885b11b546192c_jpg.rf.a5efa113b92358a074a61d062d5a3282.jpg",
+        "Oily-Dry-Skin-Types\\test\\oily\\oily_22cc7648f72951920dec_jpg.rf.bd8053debc66c01e26e3fb28e432473f.jpg"
+      ],
+      "cleaned_face_found_share": 0.761
+    }
+  },
+  "warnings": [
+    "The download holds several altered versions of the same photos; only one per photo is kept.",
+    "Same or near-identical pictures carry different labels: the labels are noisy.",
+    "The uploader's train/test/valid folders share pictures: do not use their split.",
+    "Faces are not found in many pictures of some class: crops may be inconsistent.",
+    "No subject identifiers: one person may appear in training and test, which can make test results look better than they are."
+  ],
+  "split_counts": {
+    "train": {
+      "dry": 214,
+      "normal": 297,
+      "oily": 214
+    },
+    "validation": {
+      "dry": 46,
+      "normal": 64,
+      "oily": 46
+    },
+    "test": {
+      "dry": 46,
+      "normal": 64,
+      "oily": 46
+    }
+  }
+}

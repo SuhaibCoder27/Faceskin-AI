@@ -1,0 +1,72 @@
+{
+  "raw_images_in_official_lists": 1457,
+  "raw_by_official_split": {
+    "trainval": 1165,
+    "test": 292
+  },
+  "excluded_total": 69,
+  "excluded_by_reason": {
+    "same picture listed under different grades (all copies dropped)": 16,
+    "exact duplicate (another copy kept)": 30,
+    "near-identical to a test image (removed from training)": 23
+  },
+  "final_total": 1388,
+  "reconciles": true,
+  "final_by_split": {
+    "train": 941,
+    "validation": 163,
+    "test": 284
+  },
+  "leakage": {
+    "file_name_overlap": {
+      "train/validation": 0,
+      "train/test": 0,
+      "validation/test": 0
+    },
+    "identical_bytes_overlap": {
+      "train/validation": 0,
+      "train/test": 0,
+      "validation/test": 0
+    },
+    "pipeline_group_overlap": {
+      "train/validation": 0,
+      "train/test": 0,
+      "validation/test": 0
+    },
+    "second_fingerprint_distances": {
+      "train/validation": {
+        "closest_pair_bits": 4,
+        "pairs_within_3_bits": 0,
+        "pairs_within_6_bits": 85
+      },
+      "train/test": {
+        "closest_pair_bits": 4,
+        "pairs_within_3_bits": 0,
+        "pairs_within_6_bits": 194
+      },
+      "validation/test": {
+        "closest_pair_bits": 4,
+        "pairs_within_3_bits": 0,
+        "pairs_within_6_bits": 33
+      }
+    },
+    "excluded_images_present_in_any_split": 0,
+    "conflicting_grade_images_present_in_any_split": 0,
+    "train_files_all_from_official_trainval": true,
+    "test_files_all_from_official_test": true
+  },
+  "class_weights_from_training_images_only": {
+    "train_counts": {
+      "mild": 331,
+      "moderate": 406,
+      "severe": 118,
+      "very_severe": 86
+    },
+    "weights": {
+      "mild": 0.711,
+      "moderate": 0.579,
+      "severe": 1.994,
+      "very_severe": 2.735
+    }
+  }
+}

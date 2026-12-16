@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Home') }}{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-4">
+  <span class="tag tag-general mb-3">AI and OpenCV · Skin and wellness awareness</span>
+  <h1 class="mb-3">{{ t('Analyse Your Skin. Personalize Your Wellness.') }}</h1>
+  <p class="text-muted col-lg-8">FaceSkin AI checks a face photo with OpenCV, measures colour and texture in five facial regions, and builds general skincare, diet, exercise and lifestyle guidance from your answers.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('upload') }}"><i class="bi bi-cloud-arrow-up"></i> {{ t('Start analysis') }}</a>
+    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('dashboard') }}">{{ t('Open dashboard') }}</a>
+  </div>
+</section>
+
+<h2 class="mb-3">How it works</h2>
+<div class="row g-3 mb-4">
+  {% for icon, title, text in [
+    ('camera', '1. Capture', 'Upload a front-facing photo or use your webcam. Blur and lighting are checked first.'),
+    ('bounding-box', '2. Detect', 'OpenCV finds the face; landmarks mark the forehead, cheeks, nose and chin.'),
+    ('bar-chart', '3. Measure', 'Colour and texture are measured in each region. Trained CNNs predict skin type and acne grade when available.'),
+    ('clipboard2-check', '4. Advise', 'Clear rules turn the results and your answers into everyday guidance and a PDF report.')] %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="card p-3 h-100">
+      <span class="icon-badge mb-2"><i class="bi bi-{{ icon }}"></i></span>
+      <h3>{{ title }}</h3>
+      <p class="text-muted small mb-0">{{ text }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card p-3 d-flex flex-row gap-3 align-items-start">
+  <span class="icon-badge"><i class="bi bi-shield-lock"></i></span>
+  <div>
+    <h3 class="mb-1">Your photo stays private</h3>
+    <p class="text-muted mb-0 small">Photos are processed on this computer after you give consent. They are never written to disk and no one is identified from their face. <a href="{{ url_for('privacy') }}">Read the privacy notes</a>.</p>
+  </div>
+</div>
+{% endblock %}

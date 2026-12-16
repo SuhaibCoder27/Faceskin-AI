@@ -1,0 +1,114 @@
+{
+  "validation_status": "Pending expert validation. These rules have not yet been reviewed by a dermatologist.",
+  "skin_types": {
+    "oily": {
+      "cleanser": "A gentle gel or foaming cleanser",
+      "moisturiser": "A light, oil-free, non-comedogenic gel moisturiser",
+      "sunscreen": "A broad-spectrum SPF 30 or higher gel or fluid sunscreen labelled non-comedogenic",
+      "notes": [
+        "Oily skin still needs a moisturiser.",
+        "Use blotting paper during the day instead of washing repeatedly."
+      ]
+    },
+    "dry": {
+      "cleanser": "A mild, cream or lotion cleanser that does not leave the skin tight",
+      "moisturiser": "A richer cream moisturiser with ingredients such as ceramides, glycerin or hyaluronic acid",
+      "sunscreen": "A broad-spectrum SPF 30 or higher moisturising sunscreen",
+      "notes": [
+        "Use lukewarm water; hot water dries the skin.",
+        "Apply moisturiser while the skin is still slightly damp."
+      ]
+    },
+    "normal": {
+      "cleanser": "A gentle, pH-balanced cleanser",
+      "moisturiser": "A light lotion moisturiser",
+      "sunscreen": "A broad-spectrum SPF 30 or higher sunscreen",
+      "notes": [
+        "Keep the routine simple and consistent."
+      ]
+    },
+    "unknown": {
+      "cleanser": "A gentle, fragrance-free cleanser",
+      "moisturiser": "A light, fragrance-free, non-comedogenic moisturiser",
+      "sunscreen": "A broad-spectrum SPF 30 or higher sunscreen",
+      "notes": [
+        "Skin type is not known, so this is a basic gentle routine."
+      ]
+    }
+  },
+  "acne": {
+    "none": {
+      "care": [
+        "Keep the basic routine."
+      ],
+      "dermatologist": "See a dermatologist if new breakouts appear and do not settle."
+    },
+    "mild": {
+      "care": [
+        "Choose products labelled non-comedogenic.",
+        "Do not squeeze or pick spots.",
+        "Before trying an over-the-counter acne product, ask a pharmacist or dermatologist."
+      ],
+      "dermatologist": "Consult a dermatologist if there is no improvement in about 8 to 12 weeks."
+    },
+    "moderate": {
+      "care": [
+        "Keep the routine very gentle; do not scrub.",
+        "Do not squeeze or pick spots.",
+        "Change pillow covers often."
+      ],
+      "dermatologist": "A dermatologist consultation is recommended. Moderate acne often needs professional treatment."
+    },
+    "severe": {
+      "care": [
+        "Use only a gentle cleanser, moisturiser and sunscreen until you have seen a doctor.",
+        "Do not squeeze, pick or scrub."
+      ],
+      "dermatologist": "Please consult a dermatologist soon. Severe acne can leave scars and needs medical care."
+    },
+    "very_severe": {
+      "care": [
+        "Use only a gentle cleanser, moisturiser and sunscreen until you have seen a doctor.",
+        "Do not squeeze, pick or scrub."
+      ],
+      "dermatologist": "Please see a dermatologist as soon as you can. Very severe acne needs medical treatment to limit scarring."
+    },
+    "unknown": {
+      "care": [
+        "Avoid picking or squeezing any spots."
+      ],
+      "dermatologist": "Consult a dermatologist for painful, spreading or long-lasting skin problems."
+    }
+  },
+  "sensitive": [
+    "Choose fragrance-free and alcohol-free products.",
+    "Patch test every new product on the inner arm for a few days.",
+    "Add only one new product at a time.",
+    "Avoid scrubs and harsh exfoliation."
+  ],
+  "preferences": {
+    "fragrance_free": "Choose products labelled fragrance-free.",
+    "budget": "Affordable basic products are enough; price does not show how gentle a product is.",
+    "minimal": "Minimal routine: cleanser, moisturiser and sunscreen in the morning; cleanser and moisturiser at night.",
+    "natural": "Natural ingredients can also irritate the skin. Do not apply lemon, toothpaste or baking soda on the face."
+  },
+  "hygiene": [
+    "Wash hands before touching your face.",
+    "Remove make-up before sleeping.",
+    "Keep phone screens, spectacles and helmets clean.",
+    "Do not share towels.",
+    "Rinse your face gently after heavy sweating."
+  ],
+  "precautions": [
+    "Stop any product that causes burning, swelling or a rash.",
+    "Reapply sunscreen about every 2 hours outdoors, and after sweating or washing.",
+    "Do not use prescription creams or tablets without a doctor's advice."
+  ],
+  "see_doctor": [
+    "Painful, deep or swollen lumps",
+    "Scarring or dark marks that keep increasing",
+    "A mole or patch that changes in size, shape or colour, or bleeds",
+    "A rash that spreads, itches severely or comes with fever",
+    "Skin problems that affect your mood or daily life"
+  ]
+}

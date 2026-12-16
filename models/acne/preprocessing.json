@@ -1,0 +1,6 @@
+{
+  "colour_order": "RGB",
+  "resize": "cv2.INTER_AREA, whole picture squeezed to a square (no padding)",
+  "dtype": "float32 in the range 0-255 (pixel scaling is a layer inside the model)",
+  "image_size": 224
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "automated run on dataset test photos; not a real-world or user test",
+  "photos": 156,
+  "analysed": 64,
+  "rejected_by_app_checks": {
+    "The head is turned": 13,
+    "The face is too small": 35,
+    "No face was detected": 31,
+    "These regions are not clearly visible": 4,
+    "The photo is blurry": 5,
+    "N faces were detected": 2,
+    "Facial landmarks could not be found": 2
+  },
+  "errors": [],
+  "skin_matches_dataset_label": 26,
+  "skin_accuracy_on_analysed": 0.40625,
+  "skin_shown_as_certain": 0,
+  "acne": {
+    "grade withheld": 59,
+    "grade shown": 5
+  },
+  "pdf_reports_built": 5
+}

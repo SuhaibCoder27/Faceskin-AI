@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}FaceSkin AI{% endblock %} · FaceSkin AI</title>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/logo.svg') }}" type="image/svg+xml">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+
+{% set menu = [
+  ('Analyse', [('dashboard','Dashboard','grid-1x2'), ('scanner','Face scanner','camera-video'), ('upload','Upload photo','cloud-arrow-up'), ('results','Results','clipboard2-pulse')]),
+  ('Plans', [('skincare_page','Skincare','droplet'), ('diet_page','Diet plan','egg-fried'), ('exercise_page','Exercise','bicycle'), ('lifestyle_page','Lifestyle','heart'), ('bmi_page','BMI calculator','calculator'), ('report_page','Report','file-earmark-pdf')]),
+  ('More', [('about','About','info-circle'), ('privacy','Privacy','shield-check'), ('settings','Settings','gear')])
+] %}
+
+<nav class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Main navigation">
+  <div class="offcanvas-header d-lg-none">
+    <span class="brand"><i class="bi bi-flower2"></i> FaceSkin AI</span>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
+  </div>
+  <div class="offcanvas-body d-block p-3 overflow-auto h-100">
+    <a class="brand mb-2 d-none d-lg-flex" href="{{ url_for('index') }}"><i class="bi bi-flower2"></i> FaceSkin AI</a>
+    {% for heading, links in menu %}
+      <div class="nav-heading">{{ heading }}</div>
+      <ul class="nav flex-column">
+        {% for endpoint, label, icon in links %}
+          <li class="nav-item">
+            <a class="nav-link {{ 'active' if request.endpoint == endpoint }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">
+              <i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ t(label) }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  </div>
+</nav>
+
+<div class="page">
+  <header class="topbar d-flex align-items-center gap-2 px-3 py-2 sticky-top">
+    <button class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu"><i class="bi bi-list fs-4"></i></button>
+    <a class="brand d-lg-none" href="{{ url_for('index') }}"><i class="bi bi-flower2"></i> FaceSkin AI</a>
+    <span class="ms-auto small text-muted d-none d-md-inline">{{ t('Analyse Your Skin. Personalize Your Wellness.') }}</span>
+    <button class="btn btn-sm btn-outline-primary ms-auto ms-md-3" data-theme-toggle aria-label="Switch light or dark mode"><i class="bi bi-circle-half"></i></button>
+  </header>
+
+  <main class="container-fluid p-3 p-md-4" id="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} no-print" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    <p class="disclaimer pt-3 mt-4">
+      <i class="bi bi-info-circle"></i> {{ t('For awareness and general wellness only. This is not a medical diagnosis.') }}
+    </p>
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

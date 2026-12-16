@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('About') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('About'), 'Final-year B.Tech Information Technology project.') }}
+<div class="card p-4 mb-3">
+  <h2>AI-Powered Facial Skin Condition Analysis and Personalized Skincare, Diet, Exercise and Wellness Recommendation System using OpenCV and Deep Learning</h2>
+  <p class="mb-0"><strong>Team:</strong> Dhanush Kumar J, Mathesh T<br>
+  <strong>Guide:</strong> Mr. L.P. Narayanan<br>
+  <strong>Department:</strong> Information Technology<br>
+  <strong>University:</strong> Dr. M.G.R. Educational and Research Institute</p>
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card p-3 h-100">
+    <h3>Technology</h3>
+    <p class="small mb-0">Python, Flask, OpenCV (YuNet DNN detector), MediaPipe Face Landmarker, TensorFlow/Keras (MobileNetV2 and EfficientNetB0), NumPy, Pandas, scikit-learn, SQLite, ReportLab, Bootstrap and Chart.js.</p>
+  </div></div>
+  <div class="col-md-6"><div class="card p-3 h-100">
+    <h3>Base paper</h3>
+    <p class="small mb-0">Y. Lao et al., "Dynamic Personalized Recipe Recommendations Based on Facial Health Recognition," <em>Applied Sciences</em>, vol. 14, no. 11, 4473, 2024. DOI: 10.3390/app14114473</p>
+  </div></div>
+  <div class="col-12"><div class="card p-3">
+    <h3>What this project adds</h3>
+    <p class="small mb-0">OpenCV facial analysis, skin type classification, acne severity grading, skincare routines, Indian food recommendations, exercise plans and lifestyle guidance in one web application.</p>
+  </div></div>
+</div>
+{% endblock %}

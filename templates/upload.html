@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Upload photo') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Upload photo'), 'Choose a clear, front-facing picture of one person.') }}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card p-3 h-100">
+      <label class="drop-zone" id="drop-zone" data-max-mb="{{ max_mb }}" for="image">
+        <i class="bi bi-cloud-arrow-up fs-1 text-brand"></i>
+        <span class="d-block fw-semibold">Click to choose or drag a photo here</span>
+        <span class="small text-muted">JPG, PNG or WEBP, up to {{ max_mb }} MB</span>
+      </label>
+      <input class="form-control mt-3" type="file" id="image" accept="image/jpeg,image/png,image/webp">
+      <div class="text-center mt-3"><img id="preview" class="preview d-none" alt="Preview of the chosen photo"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">{% include "partials/capture_side.html" %}</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}

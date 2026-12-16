@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Report') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Report'), 'A PDF summary of this session.') }}
+{% if not analysis and not profile %}
+  {{ ui.empty_state('file-earmark-x', 'Nothing to report yet', 'Analyse a photo or fill in one of the plan forms first.', url_for('upload'), t('Start analysis')) }}
+{% else %}
+  <form class="card p-4 col-lg-7" method="post" action="{{ url_for('report_download') }}">
+    {{ ui.csrf() }}
+    <h2>What will be included</h2>
+    <ul>
+      <li>Image quality and facial region measurements {{ '' if analysis else '(no photo analysed yet)' }}</li>
+      <li>Model predictions, where a trained model is available</li>
+      <li>Skincare, diet, exercise and lifestyle guidance from your answers</li>
+      <li>Model limitations and medical disclaimer</li>
+    </ul>
+    {% if analysis %}
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="include_photo" value="yes" id="include_photo">
+        <label class="form-check-label" for="include_photo">I give permission to include my facial photo in the PDF.</label>
+      </div>
+    {% endif %}
+    <div><button class="btn btn-primary" type="submit"><i class="bi bi-download"></i> {{ t('Download PDF') }}</button></div>
+    <p class="small text-muted mb-0 mt-2">The PDF is in English. Keep the downloaded file safe; it contains your personal answers.</p>
+  </form>
+{% endif %}
+{% endblock %}

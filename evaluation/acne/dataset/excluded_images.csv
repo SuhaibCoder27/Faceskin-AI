@@ -1,0 +1,70 @@
+file,official_split,grade,reason,identical_to
+levle0_120.jpg,trainval,mild,same picture listed under different grades (all copies dropped),levle1_486.jpg
+levle0_121.jpg,trainval,mild,same picture listed under different grades (all copies dropped),levle1_504.jpg
+levle0_123.jpg,trainval,mild,exact duplicate (another copy kept),levle0_119.jpg
+levle0_133.jpg,test,mild,exact duplicate (another copy kept),levle0_132.jpg
+levle0_172.jpg,trainval,mild,same picture listed under different grades (all copies dropped),levle1_283.jpg
+levle0_182.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_185.jpg,trainval,mild,same picture listed under different grades (all copies dropped),levle1_286.jpg
+levle0_189.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_207.jpg,trainval,mild,exact duplicate (another copy kept),levle0_117.jpg
+levle0_23.jpg,trainval,mild,exact duplicate (another copy kept),levle0_116.jpg
+levle0_24.jpg,trainval,mild,exact duplicate (another copy kept),levle0_131.jpg
+levle0_251.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_265.jpg,trainval,mild,exact duplicate (another copy kept),levle0_118.jpg
+levle0_391.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_399.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_488.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_495.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_503.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle0_94.jpg,trainval,mild,exact duplicate (another copy kept),levle0_42.jpg
+levle0_95.jpg,trainval,mild,exact duplicate (another copy kept),levle0_206.jpg
+levle0_96.jpg,trainval,mild,exact duplicate (another copy kept),levle0_263.jpg
+levle0_99.jpg,trainval,mild,exact duplicate (another copy kept),levle0_98.jpg
+levle1_133.jpg,test,moderate,exact duplicate (another copy kept),levle1_503.jpg
+levle1_137.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_138.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_460.jpg
+levle1_140.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_358.jpg
+levle1_142.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_16.jpg,test,moderate,same picture listed under different grades (all copies dropped),levle2_150.jpg
+levle1_171.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_20.jpg,test,moderate,same picture listed under different grades (all copies dropped),levle2_151.jpg
+levle1_206.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_129.jpg
+levle1_209.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_135.jpg
+levle1_213.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_22.jpg,trainval,moderate,same picture listed under different grades (all copies dropped),levle2_152.jpg
+levle1_221.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_23.jpg,test,moderate,same picture listed under different grades (all copies dropped),levle2_153.jpg
+levle1_281.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_145.jpg
+levle1_283.jpg,trainval,moderate,same picture listed under different grades (all copies dropped),levle0_172.jpg
+levle1_285.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_157.jpg
+levle1_286.jpg,trainval,moderate,same picture listed under different grades (all copies dropped),levle0_185.jpg
+levle1_288.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_161.jpg
+levle1_289.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_162.jpg
+levle1_291.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_164.jpg
+levle1_292.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_166.jpg
+levle1_357.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_359.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_442.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_463.jpg,trainval,mild,near-identical to a test image (removed from training),
+levle1_485.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_132.jpg
+levle1_486.jpg,test,moderate,same picture listed under different grades (all copies dropped),levle0_120.jpg
+levle1_487.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_504.jpg,trainval,moderate,same picture listed under different grades (all copies dropped),levle0_121.jpg
+levle1_523.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle1_54.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_136.jpg
+levle1_574.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_572.jpg
+levle1_575.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_573.jpg
+levle1_610.jpg,test,moderate,exact duplicate (another copy kept),levle1_611.jpg
+levle1_633.jpg,trainval,moderate,near-identical to a test image (removed from training),
+levle2_128.jpg,trainval,moderate,exact duplicate (another copy kept),levle1_131.jpg
+levle2_129.jpg,trainval,severe,near-identical to a test image (removed from training),
+levle2_150.jpg,trainval,severe,same picture listed under different grades (all copies dropped),levle1_16.jpg
+levle2_151.jpg,trainval,severe,same picture listed under different grades (all copies dropped),levle1_20.jpg
+levle2_152.jpg,test,severe,same picture listed under different grades (all copies dropped),levle1_22.jpg
+levle2_153.jpg,trainval,severe,same picture listed under different grades (all copies dropped),levle1_23.jpg
+levle2_74.jpg,trainval,severe,near-identical to a test image (removed from training),
+levle2_76.jpg,trainval,severe,near-identical to a test image (removed from training),
+levle2_96.jpg,trainval,severe,exact duplicate (another copy kept),levle2_70.jpg
+levle2_97.jpg,trainval,severe,exact duplicate (another copy kept),levle2_72.jpg
+levle3_140.jpg,trainval,very_severe,exact duplicate (another copy kept),levle3_109.jpg
