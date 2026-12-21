@@ -34,6 +34,14 @@
       "notes": [
         "Skin type is not known, so this is a basic gentle routine."
       ]
+    },
+    "combination": {
+      "cleanser": "A gentle gel or light lotion cleanser",
+      "moisturiser": "A light, oil-free gel-cream moisturiser (a little more on the dry areas)",
+      "sunscreen": "A broad-spectrum SPF 30 or higher fluid or gel sunscreen labelled non-comedogenic",
+      "notes": [
+        "Combination skin is often oilier on the forehead and nose and drier on the cheeks. Treat each area as it feels."
+      ]
     }
   },
   "acne": {
@@ -111,4 +119,4 @@
     "A rash that spreads, itches severely or comes with fever",
     "Skin problems that affect your mood or daily life"
   ]
-}
+}

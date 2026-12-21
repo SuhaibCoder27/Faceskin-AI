@@ -1,7 +1,7 @@
 """Rule-based skincare routine."""
 from modules.rules import load_rules
 
-SKIN_TYPES = ("oily", "dry", "normal")
+SKIN_TYPES = ("oily", "dry", "normal", "combination")
 ACNE_GRADES = ("none", "mild", "moderate", "severe", "very_severe")
 CONFIRMATION_FIELDS = {"skin_type": "skin_ai", "acne": "acne_ai"}   # profile answer per result
 

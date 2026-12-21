@@ -65,6 +65,7 @@ def analyse(data: bytes, filename: str) -> dict:
         raise RetakeRequired([f"These regions are not clearly visible: {', '.join(failed)}."])
     corrected = image_quality.correct_lighting(crop)
     features = feature_extraction.extract_features(crop, masks, corrected)
+    under_eye = _under_eye(crop, landmarks, masks, corrected)
 
     # 5. CNN predictions (only if trained models exist)
     model_face, _, _ = face_detection.crop_face(aligned, box, margin=preprocessing.FACE_MARGIN)
@@ -95,12 +96,29 @@ def analyse(data: bytes, filename: str) -> dict:
         "polygons": {name: polygon.tolist() for name, polygon in polygons.items()},
         "landmarks": np.round(landmarks[:468:3]).astype(int).tolist(),
         "features": features,
+        "under_eye": under_eye,
         "warnings": reliability.region_warnings(crop, masks),
         "skin_type": skin_type,
         "acne": acne,
         "image": _data_url(crop),
         "corrected_image": _data_url(corrected),
     }
+
+
+def _under_eye(crop, landmarks, masks, corrected):
+    """Measurements of the skin just below each eye. Optional: a failure here never blocks the analysis.
+
+    They are plain image measurements. Nothing here is called a "dark circle": no test has shown that
+    these numbers match what a dermatologist would call one.
+    """
+    under_masks, polygons = face_regions.extract_under_eye(crop, landmarks)
+    if not under_masks:
+        return None
+    # Measured together with the main regions so "shine" is judged against the person's own skin.
+    combined = feature_extraction.extract_features(crop, {**masks, **under_masks}, corrected)
+    return {"polygons": {name: polygon.tolist() for name, polygon in polygons.items()},
+            "features": {name: combined[name] for name in under_masks},
+            "labels": face_regions.UNDER_EYE_LABELS}
 
 
 def _data_url(image_bgr: np.ndarray) -> str:

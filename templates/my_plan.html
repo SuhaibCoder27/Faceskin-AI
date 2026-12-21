@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('My wellness plan') }}{% endblock %}
+{% block content %}
+{{ ui.page_header('My wellness plan', 'Skincare, food, exercise and a daily timetable in one place. General guidance, not medical advice.') }}
+
+{% if not plan %}
+  {{ ui.empty_state('ui-checks', 'Answer a few questions first', 'Your plan is built from your photo (optional) and about ten short answers.', url_for('questions'), 'Start the questions') }}
+{% else %}
+{% set r = plan.routine %}
+<nav class="plan-nav no-print mb-3" aria-label="Plan sections">
+  {% for id, label, icon in [('overview','Overview','person-check'), ('products','Products','bag-heart'), ('routine','Routines','sunrise'), ('packs','Face packs','flower1'), ('diet','Diet','egg-fried'), ('exercise','Exercise','bicycle'), ('timetable','Daily timetable','clock'), ('weekly','Weekly planner','calendar-check')] %}
+    <a class="btn btn-sm btn-outline-primary" href="#{{ id }}"><i class="bi bi-{{ icon }}"></i> {{ label }}</a>
+  {% endfor %}
+</nav>
+
+<div class="d-flex flex-wrap gap-2 mb-3 no-print">
+  <form method="post" action="{{ url_for('report_download') }}" class="d-flex gap-2 align-items-center">
+    {{ ui.csrf() }}
+    <button class="btn btn-primary" type="submit"><i class="bi bi-file-earmark-pdf"></i> Download PDF report</button>
+    <div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="inc-photo" name="include_photo" value="yes"><label class="form-check-label small" for="inc-photo">Include my photo</label></div>
+  </form>
+  <a class="btn btn-outline-primary" href="{{ url_for('questions') }}"><i class="bi bi-pencil"></i> Change my answers</a>
+</div>
+
+<section id="overview" class="mb-4">
+  <h2>Overview</h2>
+  <div class="row g-3">
+    {% if analysis %}
+    <div class="col-md-4 col-lg-3">
+      <div class="card p-2 h-100">
+        <div class="face-viewer"><img src="{{ analysis.image }}" alt="Your analysed photo">
+          <svg viewBox="0 0 {{ analysis.image_width }} {{ analysis.image_height }}" aria-hidden="true">
+            {% for name, points in analysis.polygons.items() %}<polygon class="region region-{{ name }}" points="{% for p in points %}{{ p[0] }},{{ p[1] }} {% endfor %}"/>{% endfor %}
+            {% if analysis.under_eye %}{% for name, points in analysis.under_eye.polygons.items() %}<polygon class="region region-under_eye" points="{% for p in points %}{{ p[0] }},{{ p[1] }} {% endfor %}"/>{% endfor %}{% endif %}
+          </svg>
+        </div>
+        <p class="small text-muted text-center mb-0 mt-1">Regions we measured</p>
+      </div>
+    </div>
+    {% endif %}
+    <div class="col">
+      <div class="card p-3 h-100">
+        <h3>What this plan is based on</h3>
+        <ul class="mb-2">
+          <li><strong>Skin type:</strong> {{ r.skin_type|title }} <span class="tag {{ 'tag-general' if r.skin_source == 'self-reported' else 'tag-model' }}">{{ r.skin_source }}</span></li>
+          <li><strong>Acne:</strong> {{ r.acne|replace('_',' ')|title }} <span class="tag">{{ r.acne_source }}</span></li>
+          <li><strong>Sensitive skin:</strong> {{ 'Yes' if r.sensitive else 'No' }} <span class="tag tag-general">you told us</span></li>
+          {% if profile.concerns %}<li><strong>Your concerns:</strong> {{ profile.concerns|map('replace','_',' ')|join(', ') }} <span class="tag tag-general">you told us</span></li>{% endif %}
+        </ul>
+        {% if analysis %}
+        <h3 class="mt-2">Visible observations from your photo <span class="tag tag-measured">Measured</span></h3>
+        <div class="table-responsive"><table class="table table-sm small mb-1">
+          <thead><tr><th>Region</th><th>Redness</th><th>Shine %</th><th>Brightness</th><th>Texture</th></tr></thead>
+          <tbody>
+          {% for name, f in analysis.features.items() %}<tr><td>{{ labels[name] }}</td><td>{{ f.redness }}</td><td>{{ f.shine }}</td><td>{{ f.brightness }}</td><td>{{ f.texture }}</td></tr>{% endfor %}
+          {% if analysis.under_eye %}{% for name, f in analysis.under_eye.features.items() %}<tr><td>{{ analysis.under_eye.labels[name] }}</td><td>{{ f.redness }}</td><td>{{ f.shine }}</td><td>{{ f.brightness }}</td><td>{{ f.texture }}</td></tr>{% endfor %}{% endif %}
+          </tbody></table></div>
+        <p class="small text-muted mb-1">These are pixel measurements, not findings. They change with light and camera, and they are <strong>not</strong> used to decide your skin type or to name any skin problem. {{ analysis.warnings|join(' ') }}</p>
+        <p class="small mb-0">The AI models were not accurate enough to rely on (acne 57.0 %, skin type about 40 %), so your plan follows your own answers. <a href="{{ url_for('results') }}">Full results</a> · <a href="{{ url_for('about') }}">Model details</a></p>
+        {% else %}
+        <p class="small text-muted mb-0">No photo analysed. <a href="{{ url_for('upload') }}">Add one</a> to see region measurements.</p>
+        {% endif %}
+        {% if r.dermatologist %}<div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-hospital"></i> {{ r.dermatologist }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="products" class="mb-4">
+  <h2>Skincare products to look for</h2>
+  <p class="text-muted small">Product types and ingredients only. {{ r.examples_note }}</p>
+  <div class="row g-3">
+    {% for p in r.products %}
+    <div class="col-lg-6">
+      <div class="card p-3 h-100">
+        <div class="d-flex justify-content-between"><h3>{{ p.name }}</h3><span class="tag {{ 'tag-general' if p.kind == 'core' else '' }}">{{ 'Essential' if p.kind == 'core' else 'Optional' }}</span></div>
+        <p class="mb-2"><strong>Type:</strong> {{ p.formulation }}</p>
+        <p class="mb-1 small"><strong>Ingredients to look for:</strong> {{ p.look_for|join(', ') }}</p>
+        <p class="mb-2 small"><strong>Ingredients to avoid:</strong> {{ p.avoid|join(', ') }}</p>
+        <p class="mb-1 small"><strong>Why:</strong> {{ p.why }}</p>
+        <p class="mb-1 small"><strong>How to apply:</strong> {{ p.how }}</p>
+        <p class="mb-1 small"><strong>Order:</strong> {{ p.order }} · <strong>Time:</strong> {{ p.when|join(', ') }} · <strong>How often:</strong> {{ p.frequency }}</p>
+        <ul class="small mb-0">{% for x in p.precautions %}<li>{{ x }}</li>{% endfor %}</ul>
+        {% if p.note %}<p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle"></i> {{ p.note }}</p>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% for note in r.notes + r.skipped %}<p class="small mt-2 mb-0"><i class="bi bi-dot"></i> {{ note }}</p>{% endfor %}
+  <div class="card p-3 mt-3">
+    <h3>Keep it simple</h3>
+    <ul class="small mb-2">{% for x in r.avoid_combinations %}<li>{{ x }}</li>{% endfor %}</ul>
+    <p class="small text-muted mb-0">{% for x in r.not_included %}{{ x }} {% endfor %}</p>
+  </div>
+</section>
+
+<section id="routine" class="mb-4">
+  <h2>Morning and night routine</h2>
+  <div class="row g-3">
+    {% for title, icon, steps, when in [('Morning', 'sunrise', r.morning, r.timing.morning), ('Night', 'moon', r.night, r.timing.night)] %}
+    <div class="col-md-6">
+      <div class="card p-3 h-100">
+        <h3><i class="bi bi-{{ icon }} text-brand"></i> {{ title }}</h3>
+        <p class="small text-muted">{{ when }}</p>
+        <ol class="mb-0">{% for s in steps %}<li class="mb-2"><strong>{{ s.step }}</strong>: {{ s.product }}<br><span class="small text-muted">{{ s.formulation }}. {{ s.how }}</span></li>{% endfor %}</ol>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="col-12"><div class="card p-3"><h3>Care tips and precautions</h3>
+      <ul class="small mb-2">{% for x in r.tips + r.precautions + r.hygiene %}<li>{{ x }}</li>{% endfor %}</ul>
+      <h3>See a doctor if you notice</h3><ul class="small mb-0">{% for x in r.see_doctor %}<li>{{ x }}</li>{% endfor %}</ul></div></div>
+  </div>
+</section>
+
+<section id="packs" class="mb-4">
+  <h2>Optional homemade face packs</h2>
+  {% set fp = plan.packs %}
+  {% if not fp.recommended %}
+    <div class="alert alert-warning">
+      {% if fp.stops %}<strong>No face pack is suggested right now.</strong><ul class="mb-0">{% for x in fp.stops %}<li>{{ x }}</li>{% endfor %}</ul>
+      {% else %}No pack fits your answers safely. That is fine: face packs are never required.{% endif %}
+    </div>
+  {% else %}
+    <p class="text-muted small">Face packs are optional. {{ fp.schedule.pack }} on {{ fp.schedule.days|join(' and ') }} is enough. Always patch test first.</p>
+    <div class="row g-3">
+      {% for pk in fp.packs %}
+      <div class="col-lg-6"><div class="card p-3 h-100">
+        <h3>{{ pk.name }}</h3>
+        <p class="small mb-1"><strong>Ingredients:</strong></p>
+        <ul class="small mb-2">{% for i in pk.ingredients %}<li>{{ i.quantity }}: {{ i.item }}</li>{% endfor %}</ul>
+        <p class="small mb-1"><strong>Preparation:</strong> {{ pk.preparation }}</p>
+        <p class="small mb-1"><strong>Apply:</strong> {{ pk.application }}</p>
+        <p class="small mb-1"><strong>Leave on:</strong> {{ pk.duration }} · <strong>How often:</strong> {{ pk.frequency }}</p>
+        <p class="small mb-1"><strong>When:</strong> {{ pk.time }}</p>
+        <p class="small mb-1"><strong>Why:</strong> {{ pk.benefit }}</p>
+        <p class="small mb-0"><strong>Do not use if:</strong> {{ pk.do_not_use|join('; ') }}</p>
+      </div></div>
+      {% endfor %}
+    </div>
+    {% if fp.excluded %}<p class="small text-muted mt-2">Left out for you: {% for e in fp.excluded %}{{ e.name }} ({{ e.reason }}){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+  {% endif %}
+  <div class="card p-3 mt-3">
+    <h3>Patch test</h3><p class="small">{{ fp.patch_test }}</p>
+    <h3>Steps for any pack</h3><ul class="small">{% for x in fp.general_steps %}<li>{{ x }}</li>{% endfor %}</ul>
+    <h3>Never put on your face</h3><p class="small mb-1">{{ fp.never_use|join(', ') }}.</p>
+    <h3>Do not use a pack if</h3><ul class="small mb-0">{% for x in fp.hard_stops %}<li>{{ x }}</li>{% endfor %}</ul>
+    <p class="small text-muted mt-2 mb-0">Face packs do not cure acne, pigmentation or any skin condition.</p>
+  </div>
+</section>
+
+<section id="diet" class="mb-4">
+  <h2>Indian diet plan</h2>
+  {% if not plan.diet %}
+    <div class="alert alert-secondary">The food data is not available, so no meal plan was made.</div>
+  {% else %}
+  {% set dp = plan.diet %}
+  <p class="text-muted small">{{ dp.caveat }}</p>
+  <div class="row g-3 mb-3">
+    {% for key, (name, benefit, reason, caution) in dp.guidance.items() %}
+    <div class="col-md-6 col-xl-4"><div class="card p-3 h-100"><h3>{{ name }} <span class="small text-muted">{{ {'breakfast': plan.timetable.times.breakfast, 'lunch': plan.timetable.times.lunch, 'snack': plan.timetable.times.snack, 'dinner': plan.timetable.times.dinner}.get(key, 'between breakfast and lunch') }}</span></h3>
+      <p class="small mb-1"><strong>Benefit:</strong> {{ benefit }}</p><p class="small mb-1"><strong>Why:</strong> {{ reason }}</p><p class="small mb-0"><strong>Precaution:</strong> {{ caution }}</p></div></div>
+    {% endfor %}
+  </div>
+  <div class="card p-3">
+    <h3>Seven-day meal planner</h3>
+    <div class="table-responsive"><table class="table table-sm small align-middle">
+      <thead><tr><th>Day</th><th>Breakfast</th><th>Mid-morning</th><th>Lunch</th><th>Evening snack</th><th>Dinner</th></tr></thead>
+      <tbody>{% for d in dp.days %}<tr><td class="fw-semibold">{{ d.day }}</td>
+        {% for meal in ['breakfast'] %}<td>{% for f in d.meals[meal] %}{{ f.name }}{% if f.serving_energy_kcal %} <span class="text-muted">({{ f.serving_energy_kcal|round|int }} kcal, {{ f.serving_unit }})</span>{% endif %}{{ '<br>'|safe if not loop.last }}{% endfor %}</td>{% endfor %}
+        <td>{{ d.mid_morning }}</td>
+        {% for meal in ['lunch', 'snack', 'dinner'] %}<td>{% for f in d.meals[meal] %}{{ f.name }}{% if f.serving_energy_kcal %} <span class="text-muted">({{ f.serving_energy_kcal|round|int }} kcal, {{ f.serving_unit }})</span>{% endif %}{{ '<br>'|safe if not loop.last }}{% endfor %}{% if meal in ['lunch','dinner'] and d.veg_alternative %}<br><span class="tag tag-general">Vegetarian option</span> {{ d.veg_alternative[meal] }}{% endif %}</td>{% endfor %}
+      </tr>{% endfor %}</tbody></table></div>
+    <p class="small text-muted mb-1">Nutrition values come from the INDB and USDA tables in this project. {{ dp.gl_note }}</p>
+    {% for n in dp.notes %}<p class="small mb-1"><i class="bi bi-dot"></i> {{ n }}</p>{% endfor %}
+    <p class="small mb-1"><strong>Other breakfast ideas:</strong> {{ dp.alternatives.breakfast|join(', ') }}.</p>
+    <ul class="small mb-0">{% for x in dp.hydration %}<li>{{ x }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+</section>
+
+<section id="exercise" class="mb-4">
+  <h2>Exercise plan</h2>
+  {% set ex = plan.exercise %}
+  {% if not ex %}<div class="alert alert-secondary">Exercise answers are missing.</div>{% else %}
+  {% if ex.needs_clearance %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Get a doctor's clearance before starting.</div>{% endif %}
+  <p class="text-muted small">Goal: {{ ex.goal }} · {{ ex.target }}</p>
+  <div class="row g-3">
+    {% for a in plan.exercise_details %}
+    <div class="col-md-6 col-xl-4"><div class="card p-3 h-100">
+      <h3>{{ a.name }}</h3>
+      <p class="small mb-1"><strong>Duration:</strong> {{ a.minutes }} min · <strong>Time:</strong> {{ a.time }} · <strong>How often:</strong> {{ a.frequency }} · <strong>Level:</strong> {{ a.difficulty }}</p>
+      <p class="small mb-1"><strong>How:</strong> {{ a.how }}</p><p class="small mb-1"><strong>Benefit:</strong> {{ a.benefit }}</p><p class="small mb-0"><strong>Safety:</strong> {{ a.safety }}</p>
+    </div></div>
+    {% endfor %}
+  </div>
+  <div class="card p-3 mt-3 small">
+    <p class="mb-1"><strong>Warm up:</strong> {{ ex.warm_up|join('; ') }}.</p><p class="mb-1"><strong>Cool down:</strong> {{ ex.cool_down|join('; ') }}.</p>
+    <p class="mb-1"><strong>Stop at once if you feel:</strong> {{ ex.stop_signs|join(', ') }}.</p>
+    {% for n in ex.notes + ex.limitation_advice %}<p class="mb-1"><i class="bi bi-dot"></i> {{ n }}</p>{% endfor %}
+    <p class="mb-0 text-muted">Your fitness was never judged from your face; it comes only from your answers.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section id="timetable" class="mb-4">
+  <h2>Daily timetable</h2>
+  <p class="text-muted small">{{ plan.timetable.sleep_note }}</p>
+  <div class="row g-3">
+    <div class="col-lg-7"><div class="card p-3">
+      <ol class="timeline list-unstyled mb-0">
+        {% for row in plan.timetable.rows %}
+        <li class="d-flex gap-3 py-2 border-bottom"><span class="time-pill">{{ row.time }}</span>
+          <span><i class="bi bi-{{ row.icon }} text-brand"></i> <strong>{{ row.title }}</strong><br><span class="small text-muted">{{ row.detail }}</span></span></li>
+        {% endfor %}
+      </ol></div></div>
+    <div class="col-lg-5 no-print"><form class="card p-3" method="post" action="{{ url_for('my_plan_timings') }}">
+      {{ ui.csrf() }}<h3>Change my timings</h3>
+      <div class="row g-2">{% for key, label, default in q.SCHEDULE_FIELDS %}
+        <div class="col-6"><label class="form-label small mb-0" for="t-{{ key }}">{{ label }}</label><input class="form-control form-control-sm" type="time" id="t-{{ key }}" name="{{ key }}" value="{{ plan.timetable.times[key] }}"></div>{% endfor %}</div>
+      <button class="btn btn-outline-primary btn-sm mt-3" type="submit">Update timetable</button>
+    </form></div>
+  </div>
+</section>
+
+<section id="weekly" class="mb-4">
+  <h2>Weekly wellness planner</h2>
+  <div class="d-flex align-items-center gap-3 mb-2 no-print">
+    <div class="progress flex-grow-1" style="height:10px" role="progressbar" aria-label="Weekly progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="plan-progress" style="width:0%;background:var(--fs-primary)"></div></div>
+    <span class="small" id="plan-progress-text">0 done</span>
+    <button class="btn btn-sm btn-outline-secondary" type="button" id="plan-reset">Reset ticks</button>
+  </div>
+  <p class="small text-muted">Ticks are saved only in this browser. Rest days are part of the plan.</p>
+  <div class="row g-3">
+    {% for d in plan.weekly %}
+    <div class="col-md-6 col-xl-4"><div class="card p-3 h-100">
+      <h3>{{ d.day }}</h3>
+      {% for it in d["items"] %}
+      <div class="form-check py-1">
+        <input class="form-check-input" type="checkbox" data-plan-check="{{ it.id }}" id="c-{{ it.id }}">
+        <label class="form-check-label small" for="c-{{ it.id }}"><i class="bi bi-{{ it.icon }} text-brand"></i> <strong>{{ it.label }}</strong><br><span class="text-muted">{{ it.detail }}</span></label>
+      </div>
+      {% endfor %}
+    </div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="card p-3 border-warning"><p class="small mb-0"><i class="bi bi-shield-exclamation"></i> {{ r.validation_status }} Stop any product or activity that causes pain, burning, swelling or a rash, and see a doctor if a problem is severe, painful, spreading or not settling.</p></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if plan %}<script src="{{ url_for('static', filename='js/planner.js') }}"></script>{% endif %}{% endblock %}

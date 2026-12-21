@@ -1,0 +1,149 @@
+{
+  "validation_status": "General cosmetic guidance written for this project. Pending review by a dermatologist. It is not a prescription.",
+  "examples_note": "No brand or price examples are listed: none could be verified from an authoritative source. Check the ingredient list on any product against the 'ingredients to look for' and 'avoid' lists below.",
+  "core": {
+    "cleanser": {
+      "name": "Face wash / cleanser",
+      "formulation": {
+        "oily": "Gel or foaming cleanser, soap-free",
+        "dry": "Cream or lotion cleanser that does not leave the skin tight",
+        "normal": "Gentle, pH-balanced gel or lotion cleanser",
+        "combination": "Gentle gel or light lotion cleanser",
+        "unknown": "Gentle, fragrance-free gel or lotion cleanser"
+      },
+      "look_for": {
+        "oily": ["glycerin", "mild surfactants such as cocamidopropyl betaine", "zinc PCA"],
+        "dry": ["glycerin", "ceramides", "panthenol"],
+        "normal": ["glycerin", "mild surfactants"],
+        "combination": ["glycerin", "mild surfactants"],
+        "unknown": ["glycerin", "mild surfactants"]
+      },
+      "avoid": ["soap bars on the face", "strong fragrance", "scrub beads", "alcohol denat. high on the list"],
+      "why": "Removes oil, sweat, sunscreen and dirt without stripping the skin. A gentle cleanser is the base of every routine.",
+      "how": "Wet the face with lukewarm water. Massage a coin-sized amount for 20 to 30 seconds, rinse well and pat dry with a clean towel.",
+      "order": "First step, morning and night",
+      "when": ["morning", "night"],
+      "frequency": "Twice a day. After heavy sweating, rinse again gently.",
+      "precautions": ["Do not scrub.", "Hot water dries the skin; use lukewarm water.", "Stop if it stings or burns."]
+    },
+    "moisturiser": {
+      "name": "Moisturiser",
+      "formulation": {
+        "oily": "Light, oil-free gel moisturiser labelled non-comedogenic",
+        "dry": "Richer cream moisturiser",
+        "normal": "Light lotion",
+        "combination": "Light gel-cream; apply a little more on dry areas",
+        "unknown": "Light, fragrance-free, non-comedogenic moisturiser"
+      },
+      "look_for": {
+        "oily": ["glycerin", "hyaluronic acid", "niacinamide (low strength)"],
+        "dry": ["ceramides", "glycerin", "hyaluronic acid", "squalane", "shea butter"],
+        "normal": ["glycerin", "hyaluronic acid", "ceramides"],
+        "combination": ["glycerin", "hyaluronic acid", "ceramides"],
+        "unknown": ["glycerin", "ceramides", "hyaluronic acid"]
+      },
+      "avoid": ["heavy fragrance", "coconut oil on acne-prone skin", "added colour"],
+      "why": "Keeps the skin barrier comfortable. Oily skin also benefits from a light moisturiser.",
+      "how": "Apply a pea- to coin-sized amount on slightly damp skin and press in gently over the face and neck.",
+      "order": "After cleansing (and after any serum), before sunscreen in the morning",
+      "when": ["morning", "night"],
+      "frequency": "Twice a day",
+      "precautions": ["Stop if it causes bumps, burning or itching."]
+    },
+    "sunscreen": {
+      "name": "Sunscreen",
+      "formulation": {
+        "oily": "Gel or fluid, broad-spectrum SPF 30 or higher, labelled non-comedogenic",
+        "dry": "Cream, broad-spectrum SPF 30 or higher, moisturising",
+        "normal": "Broad-spectrum SPF 30 or higher lotion or fluid",
+        "combination": "Fluid or gel, broad-spectrum SPF 30 or higher",
+        "unknown": "Broad-spectrum SPF 30 or higher, fragrance-free"
+      },
+      "look_for": {
+        "oily": ["PA+++ or higher", "broad spectrum", "zinc oxide or modern UV filters in a light base"],
+        "dry": ["PA+++ or higher", "broad spectrum", "glycerin or ceramides in the base"],
+        "normal": ["PA+++ or higher", "broad spectrum"],
+        "combination": ["PA+++ or higher", "broad spectrum"],
+        "unknown": ["PA+++ or higher", "broad spectrum"]
+      },
+      "avoid": ["SPF below 30 for daily use", "heavy fragrance", "sprays used alone on the face"],
+      "sensitive_note": "Mineral filters (zinc oxide, titanium dioxide) are often better tolerated by sensitive skin.",
+      "why": "Daily sun protection is the most useful step for keeping skin even-toned and healthy. Indian sunlight is strong most of the year.",
+      "how": "Use about two finger-lengths for the face and neck. Apply about 15 minutes before going out.",
+      "order": "Last skincare step in the morning",
+      "when": ["morning"],
+      "frequency": "Every morning, even indoors near windows or on cloudy days. Reapply about every 2 hours outdoors and after sweating.",
+      "precautions": ["Sunscreen does not replace shade, a hat or sunglasses.", "Check the expiry date."]
+    }
+  },
+  "optional": {
+    "niacinamide": {
+      "name": "Niacinamide serum (optional)",
+      "for_concerns": ["oiliness", "pores", "uneven_tone", "redness", "acne"],
+      "skip_if": ["sensitive", "prescription", "budget_low"],
+      "formulation": "Water-based serum, 2 to 5 % niacinamide",
+      "look_for": ["niacinamide 2 to 5 %", "zinc PCA (optional)"],
+      "avoid": ["niacinamide above 10 % for beginners", "heavy fragrance"],
+      "why": "Commonly used to support the skin barrier and to make oil and uneven tone look better over several weeks.",
+      "how": "After cleansing, apply 2 to 3 drops, wait a minute, then moisturiser.",
+      "order": "After cleanser, before moisturiser",
+      "when": ["morning or night"],
+      "frequency": "Start every other day for 1 to 2 weeks, then daily if comfortable",
+      "precautions": ["Patch test first.", "Stop if you get flushing, itching or stinging."],
+      "ingredient_words": ["niacinamide"]
+    },
+    "hyaluronic": {
+      "name": "Hyaluronic acid serum (optional)",
+      "for_concerns": ["dryness", "fine_lines"],
+      "skip_if": ["prescription", "budget_low"],
+      "formulation": "Light water-based serum",
+      "look_for": ["hyaluronic acid or sodium hyaluronate", "glycerin", "panthenol"],
+      "avoid": ["strong fragrance", "alcohol denat."],
+      "why": "A light humectant that adds comfort to skin that you feel is dry. It is not a treatment for wrinkles.",
+      "how": "Apply to slightly damp skin, then seal with moisturiser straight away.",
+      "order": "After cleanser, before moisturiser",
+      "when": ["morning or night"],
+      "frequency": "Once or twice a day",
+      "precautions": ["On dry air or with no moisturiser on top it can feel tight; always follow with moisturiser."],
+      "ingredient_words": ["hyaluronic", "hyaluronate"]
+    },
+    "vitamin_c": {
+      "name": "Vitamin C serum (optional)",
+      "for_concerns": ["dark_spots", "uneven_tone"],
+      "skip_if": ["sensitive", "prescription", "active_in_use", "budget_low"],
+      "formulation": "Stable vitamin C serum in an opaque, airtight bottle, about 10 to 15 % ascorbic acid or a gentler derivative",
+      "look_for": ["ascorbic acid or ascorbyl glucoside", "opaque pump or dropper bottle"],
+      "avoid": ["serum that has turned dark orange or brown", "using on the same night as strong acids"],
+      "why": "An antioxidant often used with sunscreen to help dark marks look lighter over months. Results vary and are slow.",
+      "how": "In the morning, apply 3 to 4 drops after cleansing, let it settle, then moisturiser and sunscreen.",
+      "order": "After cleanser, before moisturiser and sunscreen",
+      "when": ["morning"],
+      "frequency": "Start 2 to 3 mornings a week, then daily if there is no stinging",
+      "precautions": ["Can sting. Patch test for 3 days.", "Sunscreen is essential every morning."],
+      "ingredient_words": ["ascorbic", "ascorbyl", "vitamin c"]
+    }
+  },
+  "not_included": [
+    "Retinoids, prescription acne creams, antibiotics and strong peels are not recommended here. They need a doctor's advice, and some are not safe in pregnancy.",
+    "No product is recommended to treat dark circles, fine lines or pores. Sleep, sun protection and patience matter more; see a dermatologist if they bother you."
+  ],
+  "acne_pharmacist_note": "For acne, ask a pharmacist or dermatologist which over-the-counter ingredients suit you before buying anything. Do not combine several acne products on your own.",
+  "avoid_combinations": [
+    "Do not start more than one new product at a time. Wait at least 2 weeks before adding another.",
+    "Do not use vitamin C and a strong exfoliating acid or retinoid in the same routine.",
+    "Do not layer several serums. One optional serum is enough."
+  ],
+  "allergy_ingredient_map": {
+    "peanut": ["peanut", "arachis"],
+    "tree_nut": ["almond", "argan", "walnut", "macadamia", "shea", "nut"],
+    "soy": ["soy", "soya", "glycine soja"],
+    "coconut": ["coconut", "cocos", "cocamidopropyl"],
+    "sesame": ["sesame", "sesamum"],
+    "dairy": ["milk", "lactose", "casein", "whey"],
+    "gluten": ["wheat", "triticum", "oat", "avena"],
+    "egg": ["egg", "ovum"],
+    "mustard": ["mustard", "sinapis"],
+    "fish": ["fish", "collagen (marine)"],
+    "shellfish": ["chitosan", "shell"]
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "validation_status": "General guidance written for this project. Pending review by a dermatologist. Face packs are optional and are not treatments.",
+  "never_use": [
+    "Lemon juice",
+    "Baking soda",
+    "Toothpaste",
+    "Undiluted essential oils",
+    "Harsh scrubs or crushed seeds",
+    "Raw spices such as turmeric or cinnamon in strong amounts"
+  ],
+  "hard_stops": [
+    "Skin that is broken, bleeding, infected, sunburnt or very irritated",
+    "Painful, swollen or pus-filled spots",
+    "Using prescription skin treatment, or a recent peel, laser or waxing on the face",
+    "A rash or reaction to any product in the last two weeks"
+  ],
+  "patch_test": "Mix a small amount and dab it on the inner forearm (or behind the ear). Leave it for 10 minutes, rinse, and watch for 24 hours. Do not use the pack if there is redness, itching, burning or swelling.",
+  "general_steps": [
+    "Wash your hands and cleanse your face first.",
+    "Apply a thin, even layer. Avoid the eyes, lips and nostrils.",
+    "Rinse with lukewarm water, pat dry, then use your usual moisturiser.",
+    "Make a fresh pack each time. Do not store leftovers."
+  ],
+  "packs": {
+    "oatmeal": {
+      "name": "Plain oatmeal soothing pack",
+      "suits": [
+        "dry",
+        "normal",
+        "combination",
+        "unknown",
+        "sensitive"
+      ],
+      "avoid_for": [
+        "oily"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "ingredient_words": [
+        "oat",
+        "oatmeal"
+      ],
+      "ingredients": [
+        {
+          "item": "Plain rolled oats, ground to a fine powder",
+          "quantity": "1 tablespoon"
+        },
+        {
+          "item": "Clean lukewarm water",
+          "quantity": "1 to 2 tablespoons, enough for a smooth paste"
+        }
+      ],
+      "preparation": "Grind the oats to a fine powder. Stir in water a little at a time until it forms a smooth, spreadable paste.",
+      "application": "Spread a thin layer over clean skin. Keep it away from the eyes and lips.",
+      "duration": "10 minutes",
+      "frequency": "Once or twice a week, never on consecutive days",
+      "time": "Evening, after cleansing and before the night moisturiser",
+      "benefit": "Plain oats are a gentle, traditional skin-soothing ingredient. This is a comfort treatment, not a cure for any skin condition.",
+      "do_not_use": [
+        "Oat or wheat allergy or coeliac disease with skin reactions",
+        "Broken or irritated skin"
+      ],
+      "per_week": 2
+    },
+    "aloe": {
+      "name": "Pure aloe vera gel pack",
+      "suits": [
+        "dry",
+        "normal",
+        "combination",
+        "oily",
+        "unknown",
+        "sensitive"
+      ],
+      "avoid_for": [],
+      "allergens": [],
+      "ingredient_words": [
+        "aloe"
+      ],
+      "ingredients": [
+        {
+          "item": "Pure aloe vera gel made for skin (fragrance-free, alcohol-free)",
+          "quantity": "1 to 2 teaspoons"
+        }
+      ],
+      "preparation": "No preparation. Use the gel straight from a clean tube or jar. Fresh leaf gel is not advised: the yellow sap under the leaf skin can irritate.",
+      "application": "Spread a thin layer over clean skin.",
+      "duration": "10 to 15 minutes, then rinse",
+      "frequency": "Up to 2 times a week",
+      "time": "Evening, after cleansing and before the night moisturiser",
+      "benefit": "A cooling, light layer many people find comfortable. It does not treat acne or pigmentation.",
+      "do_not_use": [
+        "Known aloe or latex allergy",
+        "Broken or irritated skin"
+      ],
+      "per_week": 2
+    },
+    "oat_aloe": {
+      "name": "Oatmeal and aloe calming pack",
+      "suits": [
+        "dry",
+        "sensitive",
+        "normal",
+        "unknown"
+      ],
+      "avoid_for": [
+        "oily"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "ingredient_words": [
+        "oat",
+        "oatmeal",
+        "aloe"
+      ],
+      "ingredients": [
+        {
+          "item": "Plain oat powder",
+          "quantity": "1 tablespoon"
+        },
+        {
+          "item": "Pure aloe vera gel (fragrance-free)",
+          "quantity": "1 tablespoon"
+        }
+      ],
+      "preparation": "Mix the oat powder and aloe gel into a smooth paste. Add a few drops of water if too thick.",
+      "application": "Apply a thin layer on clean skin, avoiding the eyes and lips.",
+      "duration": "10 minutes",
+      "frequency": "Once a week",
+      "time": "Evening, after cleansing and before the night moisturiser",
+      "benefit": "A gentle, soothing pack for skin that feels dry or easily irritated.",
+      "do_not_use": [
+        "Oat, wheat or aloe allergy",
+        "Broken or irritated skin"
+      ],
+      "per_week": 1
+    },
+    "clay": {
+      "name": "Gentle clay pack (Multani mitti / fuller's earth)",
+      "suits": [
+        "oily",
+        "combination"
+      ],
+      "avoid_for": [
+        "dry",
+        "sensitive"
+      ],
+      "allergens": [],
+      "ingredient_words": [
+        "clay",
+        "multani",
+        "fuller"
+      ],
+      "ingredients": [
+        {
+          "item": "Cosmetic-grade Multani mitti (fuller's earth) or kaolin clay",
+          "quantity": "1 tablespoon"
+        },
+        {
+          "item": "Clean water",
+          "quantity": "About 2 tablespoons, enough for a smooth paste"
+        }
+      ],
+      "preparation": "Mix in a clean non-metal bowl until smooth, like thick yoghurt.",
+      "application": "Apply a thin layer only on the oily areas (forehead, nose, chin). Do not put it on dry cheeks.",
+      "duration": "5 to 10 minutes. Rinse off before it dries and cracks.",
+      "frequency": "Once a week at most",
+      "time": "Evening, after cleansing. Follow with a moisturiser.",
+      "benefit": "Clay absorbs surface oil for a short while. It can dry the skin, so keep it occasional.",
+      "do_not_use": [
+        "Dry or sensitive skin",
+        "Acne with pain, swelling or broken spots",
+        "If skin feels tight or looks red afterwards (stop using it)"
+      ],
+      "per_week": 1
+    }
+  }
+}

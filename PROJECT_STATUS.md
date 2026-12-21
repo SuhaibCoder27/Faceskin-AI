@@ -2,6 +2,19 @@
 
 Last updated: 16 December 2026 (skin type model trained, checked and integrated)
 
+## Latest session (21 December 2026, wellness plan layer)
+
+| Task | State |
+|---|---|
+| Audit against the new brief | **Done**: [FEATURE_AUDIT.md](documentation/FEATURE_AUDIT.md). GitHub backup verified complete first |
+| Short questionnaire (`/questions`) | **Added.** Skin type from two questions, labelled self-reported |
+| Product engine, routines, face packs, timetable, weekly planner (`/my-plan`) | **Added** (data in `data/products.json`, `facepacks.json`, `exercise_details.json`) |
+| Under-eye region | **Added**, measured only, never labelled "dark circles" |
+| PDF | **Extended** with the new sections |
+| Models | **Unchanged.** Acne 57.0 %, skin type 41.7 % / 39.7 %. Not retrained: needs better data and your approval |
+| Automated tests | **252 passed** (223 original, untouched, plus 29 new) |
+| Not verified | Visual check in a browser (extension not connected), PDF page layout by eye, real phone/webcam, expert review |
+
 ## Latest session (16 December 2026, model integration)
 
 | Task | State |

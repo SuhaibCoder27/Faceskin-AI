@@ -13,7 +13,7 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template,
 from werkzeug.exceptions import HTTPException
 
 import config
-from modules import bmi, diet, exercise, lifestyle, pipeline, session_store, skincare
+from modules import bmi, diet, exercise, lifestyle, pipeline, questionnaire, session_store, skincare, wellness
 from modules import face_landmarks, face_regions, feature_extraction
 from modules.acne_classifier import acne_model
 from modules.face_detection import ModelMissingError
@@ -176,6 +176,39 @@ def save_profile(read_form, endpoint: str):
     return redirect(url_for(endpoint))
 
 
+@app.route("/questions", methods=["GET", "POST"])
+def questions():
+    """The one short questionnaire that personalises everything."""
+    data = current()
+    if request.method == "POST":
+        try:
+            session_store.update(session_id(), profile=questionnaire.parse(request.form))
+            return redirect(url_for("my_plan"))
+        except FormError as error:
+            flash(str(error), "danger")
+    return render_template("questions.html", profile=data["profile"], analysis=data["analysis"],
+                           q=questionnaire, allergens=diet.allergen_labels(),
+                           limitation_options=[(k, v["label"]) for k, v in
+                                               load_rules("exercise_rules.json")["limitations"].items()],
+                           fitness_options=[(k, v[0]) for k, v in questionnaire.FITNESS.items()],
+                           fitness_selected={"low": "beginner", "moderate": "some", "high": "regular"}.get(
+                               data["profile"].get("activity_level"), "beginner"),
+                           diet_types=diet.DIET_TYPES, schedule=wellness.schedule_of(data["profile"]))
+
+
+@app.route("/my-plan")
+def my_plan():
+    data = current()
+    plan = wellness.build(data["analysis"], data["profile"]) if data["profile"].get("questionnaire_done") else None
+    return render_template("my_plan.html", analysis=data["analysis"], profile=data["profile"], plan=plan,
+                           labels=face_regions.LABELS, q=questionnaire)
+
+
+@app.route("/my-plan/timings", methods=["POST"])
+def my_plan_timings():
+    return save_profile(questionnaire.parse_schedule, "my_plan")
+
+
 @app.route("/skincare", methods=["GET", "POST"])
 def skincare_page():
     if request.method == "POST":
@@ -280,7 +313,9 @@ def report_download():
         flash("There is nothing to put in a report yet.", "warning")
         return redirect(url_for("report_page"))
     height, weight, age = profile.get("height"), profile.get("weight"), profile.get("age")
+    plan = wellness.build(analysis, profile) if profile.get("questionnaire_done") else None
     pdf = create_report(
+        wellness=plan,
         analysis=analysis,
         routine=skincare.build_routine(analysis, profile),
         diet_plan=diet.build_plan(profile, analysis),

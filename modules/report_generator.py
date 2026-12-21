@@ -76,8 +76,65 @@ def _footer(canvas, document):
     canvas.restoreState()
 
 
+def _wellness_sections(w, story):
+    """Products, routines, face packs, timetable and weekly plan from modules.wellness."""
+    r = w["routine"]
+    story.append(_p("Your skincare products (what to look for)", H2))
+    story.append(_p(f"Skin type: {r['skin_type']} ({r['skin_source']}). Acne: {r['acne'].replace('_', ' ')} "
+                    f"({r['acne_source']}). {r['examples_note']}", SMALL))
+    for p in r["products"]:
+        story += [_p(f"{p['name']} ({'essential' if p['kind'] == 'core' else 'optional'})", H3),
+                  _bullets([f"Type: {p['formulation']}", "Look for: " + ", ".join(p["look_for"]),
+                            "Avoid: " + ", ".join(p["avoid"]), "Why: " + p["why"], "How to apply: " + p["how"],
+                            f"Order: {p['order']}. Time: {', '.join(p['when'])}. How often: {p['frequency']}"]
+                           + p["precautions"] + ([p["note"]] if p["note"] else []))]
+    story += [_bullets(r["notes"] + r["skipped"] + r["avoid_combinations"])] if (r["notes"] or r["skipped"]) else []
+    story.append(_p("Morning and night routine", H2))
+    for title, steps, when in (("Morning", r["morning"], r["timing"]["morning"]),
+                               ("Night", r["night"], r["timing"]["night"])):
+        story += [_p(f"{title} - {when}", H3),
+                  _bullets(f"{x['number']}. {x['step']}: {x['product']}. {x['how']}" for x in steps)]
+    story += [_p("Care tips and precautions", H3), _bullets(r["tips"] + r["precautions"] + r["hygiene"]),
+              _p("Dermatologist: " + r["dermatologist"]), _p("See a doctor if you notice:", H3), _bullets(r["see_doctor"])]
+
+    fp = w["packs"]
+    story.append(_p("Optional homemade face packs", H2))
+    if not fp["recommended"]:
+        story.append(_p("No face pack is suggested. " + " ".join(fp["stops"]) if fp["stops"]
+                        else "No face pack fits your answers safely. Face packs are never required."))
+    else:
+        story.append(_p(f"Optional. {fp['schedule']['pack']} on {' and '.join(fp['schedule']['days'])} is enough.", SMALL))
+        for pk in fp["packs"]:
+            story += [_p(pk["name"], H3), _bullets(
+                ["Ingredients: " + "; ".join(f"{i['quantity']} {i['item']}" for i in pk["ingredients"]),
+                 "Preparation: " + pk["preparation"], "Apply: " + pk["application"],
+                 f"Leave on: {pk['duration']}. How often: {pk['frequency']}. When: {pk['time']}",
+                 "Do not use if: " + "; ".join(pk["do_not_use"])])]
+    story += [_p("Patch test: " + fp["patch_test"], SMALL),
+              _p("Never use: " + ", ".join(fp["never_use"]) + ". Do not use a pack on broken, infected or very irritated skin. "
+                 "Face packs do not cure any skin condition.", SMALL)]
+
+    t = w["timetable"]
+    story += [_p("Daily timetable", H2), _p(t["sleep_note"], SMALL),
+              _table([["Time", "Activity", "Details"]] + [[x["time"], x["title"], x["detail"]] for x in t["rows"]],
+                     [20 * mm, 45 * mm, 109 * mm])]
+
+    story.append(_p("Seven-day wellness planner", H2))
+    story.append(_p("Every day: morning and night skincare as above, and the meals in the diet plan. "
+                    "Tick items off on the website; this table shows exercise, face packs and wellness.", SMALL))
+    rows = [["Day", "Exercise or rest", "Optional face pack", "Wellness"]]
+    for d in w["weekly"]:
+        kinds = {i["kind"]: i for i in d["items"]}
+        move = kinds.get("Exercise") or kinds.get("Rest")
+        rows.append([d["day"],
+                     (move["label"] + (f" ({move['detail'].split('.')[0]})" if move["kind"] == "Exercise" else "")) if move else "-",
+                     "Yes, if you choose" if "Optional" in kinds else "-",
+                     kinds["Wellness"]["detail"]])
+    story.append(_table(rows, [24 * mm, 56 * mm, 34 * mm, 60 * mm]))
+
+
 def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
-                  bmi_result=None, include_photo=False) -> io.BytesIO:
+                  bmi_result=None, include_photo=False, wellness=None) -> io.BytesIO:
     story = [
         _p("FaceSkin AI", TITLE),
         _p("Analyse Your Skin. Personalize Your Wellness."),
@@ -115,18 +172,25 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
         for name, f in analysis["features"].items():
             rows.append([LABELS[name], f["redness"], f["shine"], f["texture"],
                          f["roughness"], f["brightness"]])
+        for name, f in ((analysis.get("under_eye") or {}).get("features") or {}).items():
+            rows.append([analysis["under_eye"]["labels"][name], f["redness"], f["shine"], f["texture"],
+                         f["roughness"], f["brightness"]])
         story.append(_table(rows, [34 * mm] + [28 * mm] * 5))
+        story.append(_p("These are pixel measurements, not findings, and they were not used to decide your skin type.", SMALL))
     else:
         story.append(_p("No facial photo was analysed in this session."))
 
-    story.append(_p("Skincare routine (general guidance)", H2))
-    story.append(_p(f"Skin type: {routine['skin_type']} ({routine['skin_source']}). "
-                    f"Acne: {routine['acne']} ({routine['acne_source']})."))
-    for title, steps in (("Morning", routine["morning"]), ("Evening", routine["evening"])):
-        story += [_p(title, H3), _bullets(f"{step}: {text}" for step, text in steps)]
-    story += [_p("Care and precautions", H3),
-              _bullets(routine["tips"] + routine["sensitive_tips"] + routine["precautions"]),
-              _p("Dermatologist: " + routine["dermatologist"])]
+    if wellness:
+        _wellness_sections(wellness, story)
+    else:
+        story.append(_p("Skincare routine (general guidance)", H2))
+        story.append(_p(f"Skin type: {routine['skin_type']} ({routine['skin_source']}). "
+                        f"Acne: {routine['acne']} ({routine['acne_source']})."))
+        for title, steps in (("Morning", routine["morning"]), ("Evening", routine["evening"])):
+            story += [_p(title, H3), _bullets(f"{step}: {text}" for step, text in steps)]
+        story += [_p("Care and precautions", H3),
+                  _bullets(routine["tips"] + routine["sensitive_tips"] + routine["precautions"]),
+                  _p("Dermatologist: " + routine["dermatologist"])]
 
     story.append(_p("Seven-day diet plan", H2))
     if diet_plan:
@@ -138,6 +202,11 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
         story.append(_table(rows, [22 * mm, 40 * mm, 46 * mm, 26 * mm, 40 * mm]))
         story += [_p(note, SMALL) for note in diet_plan["notes"] + [diet_plan["gl_note"]]]
         story.append(_bullets(diet_plan["hydration"]))
+        if wellness and wellness.get("diet"):
+            story.append(_p("What each meal is for", H3))
+            story.append(_bullets(f"{n}: {benefit} Precaution: {caution}"
+                                  for n, benefit, _, caution in wellness["diet"]["guidance"].values()))
+            story.append(_p(wellness["diet"]["caveat"], SMALL))
     else:
         story.append(_p("Diet questions were not answered."))
 
@@ -150,6 +219,9 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
         story.append(_table(rows, [24 * mm, 38 * mm, 16 * mm, 96 * mm]))
         story += [_p(a, SMALL) for a in exercise_plan["limitation_advice"] + exercise_plan["notes"]]
         story.append(_p(exercise_plan["target"], SMALL))
+        if wellness and wellness.get("exercise_details"):
+            story.append(_bullets(f"{a['name']} ({a['minutes']} min, {a['difficulty']}): {a['benefit']} Safety: {a['safety']}"
+                                  for a in wellness["exercise_details"]))
     else:
         story.append(_p("Fitness questions were not answered."))
 

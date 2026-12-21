@@ -47,3 +47,36 @@ def extract_regions(image: np.ndarray, landmarks: np.ndarray):
             failed.append(LABELS[name])
         masks[name] = mask
     return masks, polygons, failed
+
+
+# Under-eye bands are measured separately so the five main regions stay exactly as they were.
+# The lower eyelid line comes from landmarks; the band is a strip just below it.
+UNDER_EYE_LIDS = {
+    "right_under_eye": ([33, 7, 163, 144, 145, 153, 154, 155, 133], (33, 133)),
+    "left_under_eye": ([263, 249, 390, 373, 374, 380, 381, 382, 362], (263, 362)),
+}
+UNDER_EYE_LABELS = {"right_under_eye": "Right under-eye", "left_under_eye": "Left under-eye"}
+
+
+def under_eye_polygons(landmarks: np.ndarray) -> dict:
+    polygons = {}
+    for name, (lid, (corner_a, corner_b)) in UNDER_EYE_LIDS.items():
+        width = float(np.linalg.norm(landmarks[corner_a] - landmarks[corner_b]))
+        points = landmarks[lid].astype(np.float64)
+        top = points + [0, 0.10 * width]
+        bottom = points + [0, 0.42 * width]
+        polygons[name] = np.vstack([top, bottom[::-1]]).astype(np.int32)
+    return polygons
+
+
+def extract_under_eye(image: np.ndarray, landmarks: np.ndarray):
+    """Return (masks, polygons) for the bands that are fully inside the photo and big enough."""
+    height, width = image.shape[:2]
+    masks, polygons = {}, {}
+    for name, polygon in under_eye_polygons(landmarks).items():
+        inside = ((polygon[:, 0] >= 0) & (polygon[:, 0] < width) &
+                  (polygon[:, 1] >= 0) & (polygon[:, 1] < height)).all()
+        mask = region_mask(image.shape, polygon)
+        if inside and cv2.countNonZero(mask) >= MIN_REGION_PIXELS // 4:
+            masks[name], polygons[name] = mask, polygon
+    return masks, polygons

@@ -146,3 +146,9 @@ main { max-width: 1140px; }
   .card { box-shadow: none; }
   .print-hide { display: none !important; }
 }
+
+/* ---- wellness plan page ---- */
+.plan-nav { display: flex; flex-wrap: wrap; gap: .4rem; position: sticky; top: 56px; z-index: 5; background: var(--fs-bg); padding: .4rem 0; }
+.time-pill { min-width: 3.6rem; font-weight: 700; color: var(--fs-primary); font-variant-numeric: tabular-nums; }
+.region-under_eye { fill: rgba(139, 92, 246, .25); stroke: #8b5cf6; stroke-width: 1.5; }
+section[id] { scroll-margin-top: 110px; }

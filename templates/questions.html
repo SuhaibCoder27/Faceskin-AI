@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('My questions') }}{% endblock %}
+{% block content %}
+{{ ui.page_header('A few quick questions', 'About 2 minutes. Your answers are kept only in this session and are used to personalise your plan.') }}
+
+{% if not analysis %}
+<div class="alert alert-info small"><i class="bi bi-info-circle"></i> You have not analysed a photo yet. You can still get a plan from your answers, but the photo adds the measurements shown on your results. <a href="{{ url_for('upload') }}">Upload a photo</a>.</div>
+{% endif %}
+
+<form method="post" class="row g-3">
+  {{ ui.csrf() }}
+
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h2><i class="bi bi-person text-brand"></i> About you</h2>
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="age_range">Age range</label>
+        <select class="form-select" id="age_range" name="age_range" required>
+          <option value="">Choose</option>
+          {% for key in q.AGE_RANGES %}<option value="{{ key }}" {{ 'selected' if profile.age_range == key }}>{{ key }}</option>{% endfor %}
+        </select>
+      </div>
+      {{ ui.radios('sensitivity', 'Is your skin sensitive (stings or turns red easily)?', [('yes','Yes'), ('no','No')], profile.sensitivity) }}
+      {{ ui.checks('allergies', 'Known allergies (food or skincare)', allergens.items()|list, profile.allergies) }}
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="other_allergies">Other allergies (separate with commas)</label>
+        <input class="form-control" id="other_allergies" name="other_allergies" maxlength="300" value="{{ (profile.other_allergies or [])|join(', ') }}" placeholder="for example: fragrance, aloe">
+      </div>
+      <div class="form-check mb-1">
+        <input class="form-check-input" type="checkbox" id="skin_irritated" name="skin_irritated" value="yes" {{ 'checked' if profile.skin_irritated }}>
+        <label class="form-check-label" for="skin_irritated">My skin is currently broken, infected, sunburnt or very irritated</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h2><i class="bi bi-droplet text-brand"></i> Your skin</h2>
+      {{ ui.radios('skin_feel', 'By midday, your bare face usually feels', q.SKIN_FEEL.items()|list, profile.get('skin_feel')) }}
+      {{ ui.radios('tight_after_wash', 'Does your skin feel tight right after washing?', [('yes','Yes'), ('no','No')], profile.get('tight_after_wash')) }}
+      <p class="small text-muted">These two questions decide your skin type. A photo cannot do it reliably: our own test of the photo model was no better than guessing.</p>
+      {{ ui.checks('concerns', 'What bothers you? (your own view, not a diagnosis)', q.CONCERNS.items()|list, profile.concerns) }}
+      {{ ui.checks('existing_products', 'What do you already use?', q.EXISTING_PRODUCTS.items()|list, profile.existing_products) }}
+      {{ ui.radios('budget', 'Skincare budget', q.BUDGETS.items()|list, profile.budget or 'medium') }}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h2><i class="bi bi-egg-fried text-brand"></i> Food</h2>
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="diet_type">Diet preference</label>
+        <select class="form-select" id="diet_type" name="diet_type" required>
+          <option value="">Choose</option>
+          {% for key, label in diet_types.items() %}<option value="{{ key }}" {{ 'selected' if profile.diet_type == key }}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      {{ ui.checks('restrictions', 'Restrictions and preferences', q.RESTRICTIONS.items()|list, profile.restrictions) }}
+      <div class="mb-0">
+        <label class="form-label fw-semibold" for="dislikes">Foods to leave out (optional, commas)</label>
+        <input class="form-control" id="dislikes" name="dislikes" maxlength="300" placeholder="for example: brinjal, mushroom">
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h2><i class="bi bi-bicycle text-brand"></i> Exercise</h2>
+      {{ ui.radios('fitness', 'Fitness level', fitness_options, fitness_selected) }}
+      {{ ui.checks('limitations', 'Any limitation? (we then keep to gentle options)', limitation_options, profile.limitations) }}
+      <div class="row">
+        <div class="col-6 mb-3">
+          <label class="form-label fw-semibold" for="minutes">Minutes per session</label>
+          <select class="form-select" id="minutes" name="minutes">{% for m in q.MINUTES %}<option value="{{ m }}" {{ 'selected' if (profile.minutes or 30) == m }}>{{ m }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-6 mb-3">
+          <label class="form-label fw-semibold" for="exercise_time">Best time</label>
+          <select class="form-select" id="exercise_time" name="exercise_time">{% for k, v in q.EXERCISE_TIMES.items() %}<option value="{{ k }}" {{ 'selected' if profile.exercise_time == k }}>{{ v }}</option>{% endfor %}</select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card p-3">
+      <h2><i class="bi bi-clock text-brand"></i> Your day</h2>
+      <p class="small text-muted">Used for your timetable. You can change these later.</p>
+      <div class="row g-3">
+        {% for key, label, default in q.SCHEDULE_FIELDS %}
+        <div class="col-6 col-md-2">
+          <label class="form-label fw-semibold" for="{{ key }}">{{ label }}</label>
+          <input class="form-control" type="time" id="{{ key }}" name="{{ key }}" value="{{ schedule[key] }}">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-stars"></i> Create my plan</button>
+  </div>
+</form>
+{% endblock %}

@@ -8,7 +8,7 @@
     <form class="card p-3" method="post">
       {{ ui.csrf() }}
       <p class="small text-muted">Your own answers are used unless you accept an AI suggestion below.</p>
-      {{ ui.radios('skin_type', 'Your skin type', [('oily','Oily'), ('dry','Dry'), ('normal','Normal'), ('','Not sure')], profile.skin_type) }}
+      {{ ui.radios('skin_type', 'Your skin type', [('oily','Oily'), ('dry','Dry'), ('normal','Normal'), ('combination','Combination'), ('','Not sure')], profile.skin_type) }}
       {% set s = analysis.skin_type if analysis else None %}
       {% if s and s.available and s.needs_confirmation %}
       <div class="border rounded p-2 mb-3 small">
