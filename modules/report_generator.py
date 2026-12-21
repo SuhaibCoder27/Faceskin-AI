@@ -32,6 +32,8 @@ TITLE = _styles["Title"]
 H2 = _styles["Heading2"]
 H2.textColor = TEAL
 H3 = _styles["Heading3"]
+for _style in (H2, H3):
+    _style.keepWithNext = 1      # a heading is never left alone at the bottom of a page
 BODY = _styles["BodyText"]
 SMALL = _styles["BodyText"].clone("small", fontSize=8, leading=10)
 
@@ -43,6 +45,10 @@ def _p(text, style=BODY) -> Paragraph:
 
 def _bullets(items) -> ListFlowable:
     return ListFlowable([ListItem(_p(i)) for i in items], bulletType="bullet", leftIndent=12)
+
+
+def _numbered(items) -> ListFlowable:
+    return ListFlowable([ListItem(_p(i)) for i in items], bulletType="1", leftIndent=14)
 
 
 def _table(rows, widths) -> Table:
@@ -87,13 +93,13 @@ def _wellness_sections(w, story):
                   _bullets([f"Type: {p['formulation']}", "Look for: " + ", ".join(p["look_for"]),
                             "Avoid: " + ", ".join(p["avoid"]), "Why: " + p["why"], "How to apply: " + p["how"],
                             f"Order: {p['order']}. Time: {', '.join(p['when'])}. How often: {p['frequency']}"]
-                           + p["precautions"] + ([p["note"]] if p["note"] else []))]
+                           + ["Precaution: " + x for x in p["precautions"]] + ([p["note"]] if p["note"] else []))]
     story += [_bullets(r["notes"] + r["skipped"] + r["avoid_combinations"])] if (r["notes"] or r["skipped"]) else []
     story.append(_p("Morning and night routine", H2))
     for title, steps, when in (("Morning", r["morning"], r["timing"]["morning"]),
                                ("Night", r["night"], r["timing"]["night"])):
         story += [_p(f"{title} - {when}", H3),
-                  _bullets(f"{x['number']}. {x['step']}: {x['product']}. {x['how']}" for x in steps)]
+                  _numbered(f"{x['step']}: {x['product']}. {x['how']}" for x in steps)]
     story += [_p("Care tips and precautions", H3), _bullets(r["tips"] + r["precautions"] + r["hygiene"]),
               _p("Dermatologist: " + r["dermatologist"]), _p("See a doctor if you notice:", H3), _bullets(r["see_doctor"])]
 
@@ -155,12 +161,6 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
         if spot:
             story.append(_p(f"Experimental clear-skin check: {spot['spots']} acne-like spot(s) found "
                             f"(needs {spot['needed']}). Its thresholds are unvalidated.", SMALL))
-        skin = skin_performance()
-        if skin and analysis["skin_type"].get("available"):
-            story.append(_p("Skin type model accuracy: " + skin["summary"], SMALL))
-        performance = acne_performance()
-        if performance and analysis["acne"].get("available"):
-            story.append(_p("Acne model accuracy: " + performance["summary"], SMALL))
         story += [_p(warning, SMALL) for warning in analysis.get("warnings", [])]
         if include_photo:
             data = base64.b64decode(analysis["image"].split(",", 1)[1])
@@ -236,6 +236,16 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
     for section in guidance["sections"].values():
         story += [_p(section["title"], H3), _bullets(section["tips"])]
 
+    story.append(_p("Technical notes", H2))
+    if analysis:
+        story.append(_p("The photo models are experimental and were not accurate enough to decide your plan, "
+                        "so your own answers were used. Their measured accuracy:", SMALL))
+        skin = skin_performance()
+        if skin:
+            story.append(_p("Skin type model accuracy: " + skin["summary"], SMALL))
+        performance = acne_performance()
+        if performance:
+            story.append(_p("Acne model accuracy: " + performance["summary"], SMALL))
     story += [_p("Model limitations", H2), _bullets(LIMITATIONS),
               _p("Medical disclaimer", H2), _p(DISCLAIMER)]
 

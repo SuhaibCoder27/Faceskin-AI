@@ -4,20 +4,20 @@
 <section class="hero p-4 p-md-5 mb-4">
   <span class="tag tag-general mb-3">AI and OpenCV · Skin and wellness awareness</span>
   <h1 class="mb-3">{{ t('Analyse Your Skin. Personalize Your Wellness.') }}</h1>
-  <p class="text-muted col-lg-8">FaceSkin AI checks a face photo with OpenCV, measures colour and texture in five facial regions, and builds general skincare, diet, exercise and lifestyle guidance from your answers.</p>
+  <p class="text-muted col-lg-8">Upload a face photo, answer a few quick questions, and get a personal plan: skincare products and how to use them, Indian meals, exercise, optional homemade face packs, and a daily and weekly timetable.</p>
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-primary btn-lg" href="{{ url_for('upload') }}"><i class="bi bi-cloud-arrow-up"></i> {{ t('Start analysis') }}</a>
-    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('dashboard') }}">{{ t('Open dashboard') }}</a>
+    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('questions') }}"><i class="bi bi-ui-checks"></i> Skip the photo, answer questions</a>
   </div>
 </section>
 
 <h2 class="mb-3">How it works</h2>
 <div class="row g-3 mb-4">
   {% for icon, title, text in [
-    ('camera', '1. Capture', 'Upload a front-facing photo or use your webcam. Blur and lighting are checked first.'),
-    ('bounding-box', '2. Detect', 'OpenCV finds the face; landmarks mark the forehead, cheeks, nose and chin.'),
-    ('bar-chart', '3. Measure', 'Colour and texture are measured in each region. Trained CNNs predict skin type and acne grade when available.'),
-    ('clipboard2-check', '4. Advise', 'Clear rules turn the results and your answers into everyday guidance and a PDF report.')] %}
+    ('camera', '1. Upload', 'A front-facing photo or your webcam. Blur and lighting are checked first.'),
+    ('bounding-box', '2. Analyse', 'OpenCV finds your face and measures colour and texture in each region.'),
+    ('ui-checks', '3. Answer', 'About ten quick questions: skin feel, allergies, food, fitness and your daily times.'),
+    ('stars', '4. Your plan', 'Products, routines, meals, exercise, face packs, timetable, weekly planner and a PDF.')] %}
   <div class="col-sm-6 col-xl-3">
     <div class="card p-3 h-100">
       <span class="icon-badge mb-2"><i class="bi bi-{{ icon }}"></i></span>

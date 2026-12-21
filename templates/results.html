@@ -19,6 +19,9 @@
             <polygon class="region region-{{ name }} region-layer" data-region="{{ name }}" tabindex="0" role="button"
               points="{% for p in points %}{{ p[0] }},{{ p[1] }} {% endfor %}"><title>{{ labels[name] }}</title></polygon>
           {% endfor %}
+          {% if analysis.under_eye %}{% for name, points in analysis.under_eye.polygons.items() %}
+            <polygon class="region region-under_eye region-layer" points="{% for p in points %}{{ p[0] }},{{ p[1] }} {% endfor %}"><title>{{ analysis.under_eye.labels[name] }}</title></polygon>
+          {% endfor %}{% endif %}
           {% for p in analysis.landmarks %}<circle class="landmark landmark-layer layer-hidden" cx="{{ p[0] }}" cy="{{ p[1] }}" r="2"/>{% endfor %}
         </svg>
       </div>
@@ -39,8 +42,20 @@
           <p class="mb-0 small"><i class="bi bi-check-circle text-success"></i> Passed · one face (detector score {{ analysis.detector_score }}%) · sharpness {{ analysis.quality.sharpness }} · brightness {{ analysis.quality.brightness }} / 255 · over-exposed pixels {{ analysis.quality.clipped_percent }}%</p>
         </div>
       </div>
-      <div class="col-sm-6">{{ ui.prediction(t('Skin type'), analysis.skin_type, skin_performance()) }}</div>
-      <div class="col-sm-6">{{ ui.prediction(t('Acne severity'), analysis.acne, acne_performance()) }}</div>
+      <div class="col-12">
+        <div class="card p-3">
+          <h3><i class="bi bi-person-check text-brand"></i> Your skin type and acne</h3>
+          <p class="small mb-2">A photo cannot reliably tell your skin type, and our acne model is only about 57 % right in tests, so your plan uses <strong>your own answers</strong>. Nothing from the photo is used until you accept it.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('questions') }}"><i class="bi bi-ui-checks"></i> Answer a few questions</a>
+          <details class="mt-3">
+            <summary class="small fw-semibold">Technical details: photo model predictions</summary>
+            <div class="row g-3 mt-1">
+              <div class="col-12">{{ ui.prediction(t('Skin type'), analysis.skin_type, skin_performance()) }}</div>
+              <div class="col-12">{{ ui.prediction(t('Acne severity'), analysis.acne, acne_performance()) }}</div>
+            </div>
+          </details>
+        </div>
+      </div>
       <div class="col-12">
         <div class="card p-3">
           <div class="d-flex justify-content-between"><h3>Selected region</h3><span class="tag tag-measured">Measured</span></div>

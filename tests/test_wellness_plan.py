@@ -227,3 +227,29 @@ def test_bad_time_is_refused_without_a_crash(client):
 
 def test_post_without_csrf_is_rejected(client):
     assert client.post("/questions", data=BASE).status_code == 400
+
+
+def test_invalid_upload_is_rejected_cleanly(client):
+    import io
+    t = token(client)
+    for name, data in (("note.txt", b"not an image"), ("fake.png", b"\x89PNG broken")):
+        r = client.post("/analyse", data={"csrf_token": t, "consent": "yes", "image": (io.BytesIO(data), name)},
+                        content_type="multipart/form-data")
+        assert r.status_code == 400 and r.get_json()["errors"]
+
+
+def test_home_page_describes_the_new_flow(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "Your plan" in page and "Trained CNNs" not in page
+
+
+def test_results_page_keeps_model_metrics_in_a_collapsed_section(client, small_face_allowed):
+    import io
+    import cv2
+    image = cv2.imencode(".png", cv2.imread("tests/fixtures/astronaut.png"))[1].tobytes()
+    r = client.post("/analyse", data={"csrf_token": token(client), "consent": "yes",
+                                      "image": (io.BytesIO(image), "a.png")}, content_type="multipart/form-data")
+    assert r.status_code == 200
+    page = client.get("/results").get_data(as_text=True)
+    assert "<details" in page and page.index("<details") < page.index("Model prediction")
+    assert "under-eye" in page.lower()

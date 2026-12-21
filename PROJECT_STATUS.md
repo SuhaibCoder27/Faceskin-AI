@@ -2,6 +2,13 @@
 
 Last updated: 16 December 2026 (skin type model trained, checked and integrated)
 
+## Latest session (21 December 2026, review, visual testing, accuracy plan)
+
+* Visual check done with headless Chrome (desktop, 500 px mobile, dark, light, Tamil) and the PDF rendered page by page. Fixed: orphaned PDF heading, duplicated serum label, model metrics moved out of the main Results view, home page text, under-eye bands on Results.
+* [ACCURACY_IMPROVEMENT_PLAN.md](documentation/ACCURACY_IMPROVEMENT_PLAN.md): dataset and model research, **awaiting your approval**. Nothing downloaded or trained.
+* Tests: **255 passed**.
+* GitHub push was rejected (git is signed in as another account); see the final report.
+
 ## Latest session (21 December 2026, wellness plan layer)
 
 | Task | State |

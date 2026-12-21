@@ -112,7 +112,7 @@ def build(analysis: dict, profile: dict) -> dict:
                       "already_have": False}
         products.append(serum_item)
         slot = steps_am if serum["key"] == "vitamin_c" else steps_pm
-        slot.insert(1, (serum["name"].replace(" (optional)", ""), serum_item))
+        slot.insert(1, ("Optional serum", serum_item))
 
     def routine(steps, extra_first=None):
         rows = []
@@ -120,7 +120,7 @@ def build(analysis: dict, profile: dict) -> dict:
             rows.append(extra_first)
         for step, product in steps:
             wait = " Wait about a minute before the next step." if product["kind"] == "optional" else ""
-            rows.append({"step": step, "product": product["name"], "formulation": product["formulation"],
+            rows.append({"step": step, "product": product["name"].replace(" (optional)", ""), "formulation": product["formulation"],
                          "how": product["how"] + wait})
         for number, row in enumerate(rows, 1):
             row["number"] = number
