@@ -16,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INCLUDE = ["config.py", "modules/*.py", "training/*.py", "data/acne_label_map.json",
-           "models/face_detection/yunet_2023mar.onnx"]
+           "models/face_detection/yunet_2023mar.onnx",
+           "evaluation/acne/test_predictions.csv"]   # V1 answers, for the one paired final comparison
 
 
 def main(output: Path = ROOT / "faceskin_colab.zip") -> Path:

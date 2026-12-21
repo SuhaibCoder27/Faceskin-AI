@@ -28,6 +28,14 @@ EXPERIMENTS = {
     "E9_strong_augmentation": dict(augmentation="strong"),
 }
 
+# Order to run them in. Stage 1 is the simplest first look; each idea is backed by the V1 error analysis
+# (documentation/ACNE_MODEL_IMPROVEMENT.md): E6 neighbouring grades, E3 overfitting, E5 over-predicted severe.
+# Stage 2 repeats the same list on face-cropped photos (the notebook's CROP switch) so training matches the app.
+STAGES = {
+    "stage1": ["E0_baseline_V1_recipe", "E6_ordinal_severity", "E3_regularised_dropout_labelsmooth", "E5_no_class_weights"],
+    "stage2": ["E0_baseline_V1_recipe", "E6_ordinal_severity", "E3_regularised_dropout_labelsmooth", "E5_no_class_weights"],
+}
+
 
 def settings(name: str) -> dict:
     return {**BASELINE, **EXPERIMENTS[name]}

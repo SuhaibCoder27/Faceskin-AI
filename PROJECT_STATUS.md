@@ -207,6 +207,18 @@ It was independently re-run through the app's own loader (see Verification below
 - The resume test uses random noise and an untrained network. It tests code, not accuracy.
 - Browser run of the original build (headless Edge) passed; it has not been repeated.
 
+## Facial analysis improvements (latest)
+
+- Skin masking (`modules/skin_mask.py`): hair, brows, eyes, lips, teeth and background are excluded; regions with too
+  little skin are shown as "Not measured". Evidence and limits: `documentation/OPENCV_SKIN_MASKING.md`.
+- Acne V2 is prepared (staged validation-only notebook, one-shot final paired test) but NOT run:
+  `documentation/ACNE_V2_COLAB_INSTRUCTIONS.md`. V1 is unchanged.
+- Derm Foundation reviewed (read only): `documentation/DERM_FOUNDATION_REVIEW.md`. Not downloaded or accepted.
+- Timetable now keeps exercise away from meals and tells the user when it had to move a session.
+- Personalisation, allergy, diet, fitness and timetable behaviour covered by `tests/test_personalisation.py`.
+- Browser tested through real headless Chrome with viewport emulation (360, 390, 430, 768, 1280; light, dark, Tamil).
+  Tamil covers only about 4 to 26 % of visible text (menus, headings); the questionnaire, plan and PDF are English.
+
 ## Known issues and limits
 
 - No skin type model. The acne model (V1) is weak (57 %).

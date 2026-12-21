@@ -1,5 +1,6 @@
 """Acne V2 experiment code: shapes, ordinal probabilities and the no-test-set rule (random data, tiny runs)."""
 import numpy as np
+import pytest
 
 import config
 from training import acne_v2
@@ -40,3 +41,36 @@ def test_tiny_run_uses_validation_only_and_reports_kappa(tmp_path):
 def test_v2_never_touches_the_test_array():
     text = (config.BASE_DIR / "training" / "acne_v2.py").read_text(encoding="utf-8")
     assert 'arrays"]["test"' not in text.replace("'", '"')
+
+
+def test_stages_name_real_experiments_and_start_with_the_control():
+
+    for names in acne_v2.STAGES.values():
+        assert names[0] == "E0_baseline_V1_recipe" and set(names) <= set(acne_v2.EXPERIMENTS)
+
+
+def test_paired_comparison_keeps_v1_when_models_are_identical_and_needs_evidence_to_replace():
+    import numpy as np
+    from training import paired_eval
+    rng = np.random.default_rng(3)
+    y = rng.integers(0, 4, 284)
+    v1 = np.where(rng.random(284) < 0.57, y, rng.integers(0, 4, 284))
+    same = paired_eval.paired_comparison(y, v1, v1.copy(), resamples=300)
+    assert same["replace_v1"] is False and same["mcnemar_exact_p"] == 1.0
+    much_better = np.where(rng.random(284) < 0.95, y, rng.integers(0, 4, 284))
+    assert paired_eval.paired_comparison(y, v1, much_better, resamples=300)["replace_v1"] is True
+    with pytest.raises(ValueError):
+        paired_eval.paired_comparison(y, v1[:-1], v1)
+
+
+def test_final_test_notebook_is_gated_and_runs_only_once():
+    import json
+    text = (config.BASE_DIR / "training" / "FaceSkin_Acne_V2_FinalTest.ipynb").read_text(encoding="utf-8")
+    assert "CONFIRM_RUN_ONCE" in text and "already exists" in text and "test_predictions.csv" in text
+    json.loads(text)
+
+
+def test_acne_crop_switch_defaults_to_v1_behaviour():
+    import inspect
+    from training import common
+    assert inspect.signature(common.prepare_data).parameters["acne_crop"].default is False

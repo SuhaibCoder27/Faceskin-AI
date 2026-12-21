@@ -89,7 +89,7 @@ def _wellness_sections(w, story):
     story.append(_p(f"Skin type: {r['skin_type']} ({r['skin_source']}). Acne: {r['acne'].replace('_', ' ')} "
                     f"({r['acne_source']}). {r['examples_note']}", SMALL))
     for p in r["products"]:
-        story += [_p(f"{p['name']} ({'essential' if p['kind'] == 'core' else 'optional'})", H3),
+        story += [_p(f"{p['name'].replace(' (optional)', '')} ({'essential' if p['kind'] == 'core' else 'optional'})", H3),
                   _bullets([f"Type: {p['formulation']}", "Look for: " + ", ".join(p["look_for"]),
                             "Avoid: " + ", ".join(p["avoid"]), "Why: " + p["why"], "How to apply: " + p["how"],
                             f"Order: {p['order']}. Time: {', '.join(p['when'])}. How often: {p['frequency']}"]
@@ -112,16 +112,17 @@ def _wellness_sections(w, story):
         story.append(_p(f"Optional. {fp['schedule']['pack']} on {' and '.join(fp['schedule']['days'])} is enough.", SMALL))
         for pk in fp["packs"]:
             story += [_p(pk["name"], H3), _bullets(
-                ["Ingredients: " + "; ".join(f"{i['quantity']} {i['item']}" for i in pk["ingredients"]),
+                ["Ingredients: " + "; ".join(f"{i['item']} ({i['quantity']})" for i in pk["ingredients"]),
                  "Preparation: " + pk["preparation"], "Apply: " + pk["application"],
-                 f"Leave on: {pk['duration']}. How often: {pk['frequency']}. When: {pk['time']}",
+                 f"Leave on: {pk['duration'].rstrip('.')}. How often: {pk['frequency']}. When: {pk['time']}",
                  "Do not use if: " + "; ".join(pk["do_not_use"])])]
     story += [_p("Patch test: " + fp["patch_test"], SMALL),
               _p("Never use: " + ", ".join(fp["never_use"]) + ". Do not use a pack on broken, infected or very irritated skin. "
                  "Face packs do not cure any skin condition.", SMALL)]
 
     t = w["timetable"]
-    story += [_p("Daily timetable", H2), _p(t["sleep_note"], SMALL),
+    story += [_p("Daily timetable", H2), _p(t["sleep_note"], SMALL)] + [_p(n, SMALL) for n in t.get("notes", [])]
+    story += [
               _table([["Time", "Activity", "Details"]] + [[x["time"], x["title"], x["detail"]] for x in t["rows"]],
                      [20 * mm, 45 * mm, 109 * mm])]
 
@@ -176,7 +177,11 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
             rows.append([analysis["under_eye"]["labels"][name], f["redness"], f["shine"], f["texture"],
                          f["roughness"], f["brightness"]])
         story.append(_table(rows, [34 * mm] + [28 * mm] * 5))
-        story.append(_p("These are pixel measurements, not findings, and they were not used to decide your skin type.", SMALL))
+        story.append(_p("These are pixel measurements, not findings, and they were not used to decide your skin type. "
+                        "Hair, eyebrows, eyes, lips, teeth and background pixels were left out.", SMALL))
+        for name, reason in (analysis.get("unavailable") or {}).items():
+            label = LABELS.get(name) or ((analysis.get("under_eye") or {}).get("labels") or {}).get(name, name)
+            story.append(_p(f"Not measured: {label}. {reason}", SMALL))
     else:
         story.append(_p("No facial photo was analysed in this session."))
 

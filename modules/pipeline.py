@@ -6,12 +6,13 @@ import numpy as np
 
 import config
 from modules import (clear_skin_check, face_detection, face_landmarks, face_regions,
-                     feature_extraction, image_quality, preprocessing, reliability)
+                     feature_extraction, image_quality, preprocessing, reliability, skin_mask)
 from modules.acne_classifier import acne_model
 from modules.image_loader import load_image
 from modules.skin_classifier import skin_type_model
 
 FEATURE_FACE_WIDTH = 512   # every face is scaled to this before measuring
+MIN_REGIONS = 3            # at least this many of the five regions need enough clear skin
 
 
 class RetakeRequired(ValueError):
@@ -64,8 +65,16 @@ def analyse(data: bytes, filename: str) -> dict:
     if failed:
         raise RetakeRequired([f"These regions are not clearly visible: {', '.join(failed)}."])
     corrected = image_quality.correct_lighting(crop)
-    features = feature_extraction.extract_features(crop, masks, corrected)
-    under_eye = _under_eye(crop, landmarks, masks, corrected)
+    # Keep only real skin pixels (no hair, brows, eyes, lips, teeth or background).
+    valid, mask_report = skin_mask.refine(crop, landmarks, masks)
+    if len(valid) < MIN_REGIONS:
+        raise RetakeRequired(["Too little clear skin is visible. Move hair away from the face, remove "
+                              "glasses or a mask, and face the light."])
+    features = feature_extraction.extract_features(crop, valid, corrected)
+    under_eye = _under_eye(crop, landmarks, valid, corrected)
+    mask_report.update(under_eye["report"] if under_eye else {})
+    unavailable = {name: info["reason"] for name, info in mask_report.items() if not info["available"]}
+    measured = {**valid, **(under_eye["masks"] if under_eye else {})}
 
     # 5. CNN predictions (only if trained models exist)
     model_face, _, _ = face_detection.crop_face(aligned, box, margin=preprocessing.FACE_MARGIN)
@@ -76,7 +85,7 @@ def analyse(data: bytes, filename: str) -> dict:
     # The acne model has no clear-skin class, so its grade is shown only if a separate,
     # non-neural spot check also finds acne-like spots (see modules/clear_skin_check.py).
     acne = clear_skin_check.apply_gate(acne_model.predict(model_face),
-                                       clear_skin_check.spot_evidence(crop, masks))
+                                       clear_skin_check.spot_evidence(crop, valid))
     if acne.get("available"):
         # Experimental and weak: advice that depends on the grade waits for the person's OK.
         acne = {**acne, "needs_confirmation": True}
@@ -96,8 +105,11 @@ def analyse(data: bytes, filename: str) -> dict:
         "polygons": {name: polygon.tolist() for name, polygon in polygons.items()},
         "landmarks": np.round(landmarks[:468:3]).astype(int).tolist(),
         "features": features,
-        "under_eye": under_eye,
-        "warnings": reliability.region_warnings(crop, masks),
+        "under_eye": {k: v for k, v in under_eye.items() if k not in ("masks", "report")} if under_eye else None,
+        "mask_report": mask_report,
+        "unavailable": unavailable,
+        "measured_image": _data_url(skin_mask.measured_preview(crop, measured)),
+        "warnings": reliability.region_warnings(crop, valid),
         "skin_type": skin_type,
         "acne": acne,
         "image": _data_url(crop),
@@ -105,7 +117,7 @@ def analyse(data: bytes, filename: str) -> dict:
     }
 
 
-def _under_eye(crop, landmarks, masks, corrected):
+def _under_eye(crop, landmarks, valid, corrected):
     """Measurements of the skin just below each eye. Optional: a failure here never blocks the analysis.
 
     They are plain image measurements. Nothing here is called a "dark circle": no test has shown that
@@ -114,11 +126,17 @@ def _under_eye(crop, landmarks, masks, corrected):
     under_masks, polygons = face_regions.extract_under_eye(crop, landmarks)
     if not under_masks:
         return None
+    # Dark pixels are kept here (lashes and the eye are cut out by landmarks instead).
+    masks, report = skin_mask.refine(crop, landmarks, under_masks, small=tuple(under_masks),
+                                   reference_masks=valid)
+    if not masks:
+        return {"polygons": {n: p.tolist() for n, p in polygons.items()}, "features": {},
+                "labels": face_regions.UNDER_EYE_LABELS, "masks": {}, "report": report}
     # Measured together with the main regions so "shine" is judged against the person's own skin.
-    combined = feature_extraction.extract_features(crop, {**masks, **under_masks}, corrected)
+    combined = feature_extraction.extract_features(crop, {**valid, **masks}, corrected)
     return {"polygons": {name: polygon.tolist() for name, polygon in polygons.items()},
-            "features": {name: combined[name] for name in under_masks},
-            "labels": face_regions.UNDER_EYE_LABELS}
+            "features": {name: combined[name] for name in masks},
+            "labels": face_regions.UNDER_EYE_LABELS, "masks": masks, "report": report}
 
 
 def _data_url(image_bgr: np.ndarray) -> str:

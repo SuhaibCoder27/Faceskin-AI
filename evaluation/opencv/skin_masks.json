@@ -1,0 +1,552 @@
+{
+  "photos_used": 148,
+  "photos_skipped_no_single_face_or_landmarks": 52,
+  "photos_per_skin_tone_band": {
+    "intermediate": 28,
+    "very_light": 58,
+    "light": 29,
+    "tan": 19,
+    "dark": 5,
+    "brown": 9
+  },
+  "valid_skin_percent_median": {
+    "intermediate": {
+      "forehead": 83.4,
+      "left_cheek": 95.8,
+      "right_cheek": 92.5,
+      "nose": 95.2,
+      "chin": 99.2
+    },
+    "very_light": {
+      "forehead": 83.2,
+      "left_cheek": 86.9,
+      "right_cheek": 98.1,
+      "nose": 93.9,
+      "chin": 97.9
+    },
+    "light": {
+      "forehead": 84.0,
+      "left_cheek": 93.7,
+      "right_cheek": 93.5,
+      "nose": 94.1,
+      "chin": 99.1
+    },
+    "tan": {
+      "forehead": 82.0,
+      "left_cheek": 98.9,
+      "right_cheek": 91.6,
+      "nose": 96.1,
+      "chin": 98.6
+    },
+    "dark": {
+      "forehead": 87.4,
+      "left_cheek": 100.0,
+      "right_cheek": 41.8,
+      "nose": 97.8,
+      "chin": 92.0
+    },
+    "brown": {
+      "forehead": 83.1,
+      "left_cheek": 99.8,
+      "right_cheek": 99.6,
+      "nose": 99.9,
+      "chin": 99.9
+    }
+  },
+  "regions_reported_unavailable": {
+    "intermediate": {
+      "left_cheek": 4,
+      "right_cheek": 8,
+      "nose": 2
+    },
+    "very_light": {
+      "right_cheek": 8,
+      "forehead": 6,
+      "chin": 2,
+      "left_cheek": 12
+    },
+    "light": {
+      "left_cheek": 5,
+      "forehead": 1,
+      "right_cheek": 4,
+      "nose": 1
+    },
+    "dark": {
+      "right_cheek": 2,
+      "nose": 1
+    },
+    "tan": {
+      "left_cheek": 1,
+      "right_cheek": 3,
+      "forehead": 1,
+      "nose": 1
+    },
+    "brown": {
+      "chin": 1
+    }
+  },
+  "core_region_pixels_removed_percent_on_unpainted_photos": {
+    "median": 3.35,
+    "p90": 55.76,
+    "n": 592
+  },
+  "painted_fringe_absolute_change": {
+    "old": {
+      "black@30%": {
+        "brightness": {
+          "median": 17.99,
+          "p90": 23.23,
+          "n": 140
+        },
+        "redness": {
+          "median": 3.24,
+          "p90": 5.04,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 2.92,
+          "n": 140
+        },
+        "texture": {
+          "median": 13.54,
+          "p90": 19.18,
+          "n": 140
+        }
+      },
+      "black@60%": {
+        "brightness": {
+          "median": 44.23,
+          "p90": 55.88,
+          "n": 140
+        },
+        "redness": {
+          "median": 7.89,
+          "p90": 12.04,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 10.81,
+          "n": 140
+        },
+        "texture": {
+          "median": 14.07,
+          "p90": 19.45,
+          "n": 140
+        }
+      },
+      "dark_brown@30%": {
+        "brightness": {
+          "median": 14.9,
+          "p90": 19.79,
+          "n": 140
+        },
+        "redness": {
+          "median": 1.04,
+          "p90": 2.65,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 3.07,
+          "n": 140
+        },
+        "texture": {
+          "median": 11.95,
+          "p90": 17.23,
+          "n": 140
+        }
+      },
+      "dark_brown@60%": {
+        "brightness": {
+          "median": 36.67,
+          "p90": 47.38,
+          "n": 140
+        },
+        "redness": {
+          "median": 2.57,
+          "p90": 6.09,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 10.66,
+          "n": 140
+        },
+        "texture": {
+          "median": 12.39,
+          "p90": 17.51,
+          "n": 140
+        }
+      },
+      "blonde@30%": {
+        "brightness": {
+          "median": 3.12,
+          "p90": 6.17,
+          "n": 140
+        },
+        "redness": {
+          "median": 2.43,
+          "p90": 4.22,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 2.38,
+          "n": 140
+        },
+        "texture": {
+          "median": 3.49,
+          "p90": 7.28,
+          "n": 140
+        }
+      },
+      "blonde@60%": {
+        "brightness": {
+          "median": 6.87,
+          "p90": 13.62,
+          "n": 140
+        },
+        "redness": {
+          "median": 5.89,
+          "p90": 10.12,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 11.43,
+          "n": 140
+        },
+        "texture": {
+          "median": 3.5,
+          "p90": 6.85,
+          "n": 140
+        }
+      },
+      "red@30%": {
+        "brightness": {
+          "median": 10.08,
+          "p90": 14.21,
+          "n": 140
+        },
+        "redness": {
+          "median": 5.61,
+          "p90": 7.78,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 2.89,
+          "n": 140
+        },
+        "texture": {
+          "median": 9.35,
+          "p90": 14.56,
+          "n": 140
+        }
+      },
+      "red@60%": {
+        "brightness": {
+          "median": 24.57,
+          "p90": 33.9,
+          "n": 140
+        },
+        "redness": {
+          "median": 13.62,
+          "p90": 18.05,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.02,
+          "p90": 11.84,
+          "n": 140
+        },
+        "texture": {
+          "median": 9.76,
+          "p90": 15.05,
+          "n": 140
+        }
+      },
+      "grey@30%": {
+        "brightness": {
+          "median": 2.92,
+          "p90": 6.38,
+          "n": 140
+        },
+        "redness": {
+          "median": 3.3,
+          "p90": 5.11,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 5.7,
+          "n": 140
+        },
+        "texture": {
+          "median": 3.04,
+          "p90": 6.53,
+          "n": 140
+        }
+      },
+      "grey@60%": {
+        "brightness": {
+          "median": 6.45,
+          "p90": 14.11,
+          "n": 140
+        },
+        "redness": {
+          "median": 7.96,
+          "p90": 12.15,
+          "n": 140
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 12.59,
+          "n": 140
+        },
+        "texture": {
+          "median": 3.33,
+          "p90": 6.59,
+          "n": 140
+        }
+      }
+    },
+    "new": {
+      "black@30%": {
+        "brightness": {
+          "median": 0.35,
+          "p90": 2.31,
+          "n": 134
+        },
+        "redness": {
+          "median": 0.17,
+          "p90": 0.56,
+          "n": 134
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 1.54,
+          "n": 134
+        },
+        "texture": {
+          "median": 6.3,
+          "p90": 9.76,
+          "n": 134
+        }
+      },
+      "dark_brown@30%": {
+        "brightness": {
+          "median": 0.37,
+          "p90": 2.52,
+          "n": 134
+        },
+        "redness": {
+          "median": 0.18,
+          "p90": 0.62,
+          "n": 134
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 1.8,
+          "n": 134
+        },
+        "texture": {
+          "median": 5.54,
+          "p90": 8.74,
+          "n": 134
+        }
+      },
+      "blonde@30%": {
+        "brightness": {
+          "median": 0.4,
+          "p90": 2.67,
+          "n": 137
+        },
+        "redness": {
+          "median": 0.19,
+          "p90": 1.57,
+          "n": 137
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 1.76,
+          "n": 137
+        },
+        "texture": {
+          "median": 1.4,
+          "p90": 3.96,
+          "n": 137
+        }
+      },
+      "red@30%": {
+        "brightness": {
+          "median": 0.45,
+          "p90": 8.89,
+          "n": 135
+        },
+        "redness": {
+          "median": 0.23,
+          "p90": 4.13,
+          "n": 135
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 2.65,
+          "n": 135
+        },
+        "texture": {
+          "median": 4.76,
+          "p90": 8.72,
+          "n": 135
+        }
+      },
+      "grey@30%": {
+        "brightness": {
+          "median": 0.44,
+          "p90": 2.94,
+          "n": 134
+        },
+        "redness": {
+          "median": 0.22,
+          "p90": 0.75,
+          "n": 134
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 1.8,
+          "n": 134
+        },
+        "texture": {
+          "median": 1.22,
+          "p90": 4.33,
+          "n": 134
+        }
+      },
+      "blonde@60%": {
+        "brightness": {
+          "median": 6.13,
+          "p90": 19.58,
+          "n": 23
+        },
+        "redness": {
+          "median": 4.29,
+          "p90": 10.63,
+          "n": 23
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 19.45,
+          "n": 23
+        },
+        "texture": {
+          "median": 2.43,
+          "p90": 8.19,
+          "n": 23
+        }
+      },
+      "red@60%": {
+        "brightness": {
+          "median": 21.28,
+          "p90": 28.72,
+          "n": 25
+        },
+        "redness": {
+          "median": 11.48,
+          "p90": 15.6,
+          "n": 25
+        },
+        "shine": {
+          "median": 0.77,
+          "p90": 15.5,
+          "n": 25
+        },
+        "texture": {
+          "median": 7.6,
+          "p90": 13.12,
+          "n": 25
+        }
+      },
+      "grey@60%": {
+        "brightness": {
+          "median": 10.56,
+          "p90": 19.29,
+          "n": 22
+        },
+        "redness": {
+          "median": 2.94,
+          "p90": 9.41,
+          "n": 22
+        },
+        "shine": {
+          "median": 0.0,
+          "p90": 16.31,
+          "n": 22
+        },
+        "texture": {
+          "median": 4.2,
+          "p90": 8.75,
+          "n": 22
+        }
+      },
+      "dark_brown@60%": {
+        "brightness": {
+          "median": 24.25,
+          "p90": 33.28,
+          "n": 10
+        },
+        "redness": {
+          "median": 3.7,
+          "p90": 7.95,
+          "n": 10
+        },
+        "shine": {
+          "median": 3.56,
+          "p90": 10.57,
+          "n": 10
+        },
+        "texture": {
+          "median": 6.86,
+          "p90": 11.4,
+          "n": 10
+        }
+      },
+      "black@60%": {
+        "brightness": {
+          "median": 28.04,
+          "p90": 45.67,
+          "n": 4
+        },
+        "redness": {
+          "median": 9.75,
+          "p90": 15.43,
+          "n": 4
+        },
+        "shine": {
+          "median": 8.84,
+          "p90": 10.41,
+          "n": 4
+        },
+        "texture": {
+          "median": 5.92,
+          "p90": 11.54,
+          "n": 4
+        }
+      }
+    }
+  },
+  "forehead_reported_unavailable_after_painting": {
+    "black@60%": 136,
+    "dark_brown@60%": 130,
+    "blonde@60%": 117,
+    "red@60%": 115,
+    "grey@60%": 118,
+    "black@30%": 6,
+    "dark_brown@30%": 6,
+    "blonde@30%": 3,
+    "grey@30%": 6,
+    "red@30%": 5
+  },
+  "note": "Painted hair is a simulation. Skin-tone bands use the ITA angle of each person's own skin. Photos come from a public Kaggle set with unverified labels and many young adults."
+}

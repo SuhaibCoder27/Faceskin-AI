@@ -56,6 +56,7 @@
           {% for name, f in analysis.features.items() %}<tr><td>{{ labels[name] }}</td><td>{{ f.redness }}</td><td>{{ f.shine }}</td><td>{{ f.brightness }}</td><td>{{ f.texture }}</td></tr>{% endfor %}
           {% if analysis.under_eye %}{% for name, f in analysis.under_eye.features.items() %}<tr><td>{{ analysis.under_eye.labels[name] }}</td><td>{{ f.redness }}</td><td>{{ f.shine }}</td><td>{{ f.brightness }}</td><td>{{ f.texture }}</td></tr>{% endfor %}{% endif %}
           </tbody></table></div>
+        {% if analysis.unavailable %}<p class="small mb-1"><i class="bi bi-slash-circle"></i> <strong>Not measured:</strong> {% for name, reason in analysis.unavailable.items() %}{{ labels.get(name) or (analysis.under_eye.labels[name] if analysis.under_eye and name in analysis.under_eye.labels else name) }} ({{ reason }}){{ ' ' }}{% endfor %}</p>{% endif %}
         <p class="small text-muted mb-1">These are pixel measurements, not findings. They change with light and camera, and they are <strong>not</strong> used to decide your skin type or to name any skin problem. {{ analysis.warnings|join(' ') }}</p>
         <p class="small mb-0">The AI models were not accurate enough to rely on (acne 57.0 %, skin type about 40 %), so your plan follows your own answers. <a href="{{ url_for('results') }}">Full results</a> · <a href="{{ url_for('about') }}">Model details</a></p>
         {% else %}
@@ -205,7 +206,8 @@
 
 <section id="timetable" class="mb-4">
   <h2>Daily timetable</h2>
-  <p class="text-muted small">{{ plan.timetable.sleep_note }}</p>
+  <p class="text-muted small mb-1">{{ plan.timetable.sleep_note }}</p>
+  {% for n in plan.timetable.notes %}<div class="alert alert-info small py-2"><i class="bi bi-info-circle"></i> {{ n }}</div>{% endfor %}
   <div class="row g-3">
     <div class="col-lg-7"><div class="card p-3">
       <ol class="timeline list-unstyled mb-0">

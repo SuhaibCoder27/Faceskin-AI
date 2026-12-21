@@ -12,11 +12,16 @@
       });
     });
   });
+  // The picture can show the original, the lighting-corrected one, or only the skin that was measured.
+  const image = document.getElementById("face-image");
   const corrected = document.getElementById("show-corrected");
-  corrected.addEventListener("change", () => {
-    const image = document.getElementById("face-image");
-    image.src = corrected.checked ? image.dataset.corrected : image.dataset.original;
-  });
+  const measured = document.getElementById("show-measured");
+  const refresh = () => {
+    image.src = measured.checked ? image.dataset.measured
+      : corrected.checked ? image.dataset.corrected : image.dataset.original;
+  };
+  corrected.addEventListener("change", refresh);
+  measured.addEventListener("change", refresh);
 
   // ---- click a region to see its values ----
   function select(name) {

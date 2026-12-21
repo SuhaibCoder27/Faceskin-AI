@@ -47,13 +47,46 @@ def sleep_hours(schedule: dict) -> float:
     return ((_minutes(schedule["wake"]) - _minutes(schedule["sleep"])) % 1440) / 60
 
 
+BEFORE_MEAL, AFTER_MEAL = 30, 45      # minutes: finish exercise this long before a meal, start this long after
+
+
+def _free(start: int, minutes: int, meal_times: list) -> bool:
+    """True if an exercise window [start, start + minutes] keeps clear of every meal."""
+    end = start + minutes
+    return all(end <= meal - BEFORE_MEAL or start >= meal + AFTER_MEAL for meal in meal_times)
+
+
+def place_exercise(s: dict, minutes: int, preferred: str):
+    """Return (start, note). Tries the preferred half of the day, then the other, else None."""
+    meals = [s["breakfast"], (s["breakfast"] + s["lunch"]) // 2 // 5 * 5, s["lunch"], s["snack"], s["dinner"]]
+    morning = range(s["wake"] + 20, s["lunch"] - BEFORE_MEAL - minutes + 1, 5)
+    evening_from = s["lunch"] + 90
+    evening = sorted(range(evening_from, s["dinner"] - BEFORE_MEAL - minutes + 1, 5),
+                     key=lambda t: abs(t - (s["snack"] + AFTER_MEAL)))
+    order = [("morning", morning), ("evening", evening)]
+    if preferred == "evening":
+        order.reverse()
+    for position, (name, candidates) in enumerate(order):
+        for start in candidates:
+            if _free(start, minutes, meals):
+                note = None if position == 0 else (
+                    f"Exercise was moved to the {name} because your meal times leave no gap in the "
+                    f"{order[0][0]}.")
+                return start, note
+    return None, ("There is no gap between your meals long enough for a "
+                  f"{minutes}-minute session. Choose a shorter session or move a meal time.")
+
+
 def build_timetable(profile: dict, routine: dict, packs: dict, ex_plan) -> dict:
     s = {k: _minutes(v) for k, v in schedule_of(profile).items()}
-    morning_exercise = (profile or {}).get("exercise_time", "morning") == "morning"
+    s["sleep"] = s["sleep"] if s["sleep"] > s["wake"] else s["sleep"] + 1440     # bedtime after midnight
+    for key in ("breakfast", "lunch", "snack", "dinner"):
+        s[key] = s[key] if s[key] >= s["wake"] else s[key] + 1440
     minutes = ex_plan["minutes"] if ex_plan else 0
     morning = ", ".join(r["step"].lower() for r in routine["morning"])
     night = ", ".join(r["step"].lower() for r in routine["night"])
     mid_morning = (s["breakfast"] + s["lunch"]) // 2 // 5 * 5
+    notes = []
 
     items = [
         (s["wake"], "Wake up", "sun", "Drink a glass of water."),
@@ -63,30 +96,32 @@ def build_timetable(profile: dict, routine: dict, packs: dict, ex_plan) -> dict:
         (s["lunch"], "Lunch", "egg-fried", "See your meal plan."),
         (s["snack"], "Evening snack", "cup-straw", "See your meal plan."),
         (s["dinner"], "Dinner", "moon-stars", "Finish at least 2 hours before bed if you can."),
-        (s["sleep"] - 30, "Wind down", "phone-flip", "Put screens away and dim the lights."),
-        (s["sleep"], "Bedtime", "moon", "Sleep."),
     ]
+    skin_at = s["wake"] + 25
     if ex_plan:
-        if morning_exercise:
-            start = s["wake"] + 25
-            items.append((start, "Exercise", "bicycle", f"{minutes} minutes. The activity for each day is in your weekly plan; skip on rest days."))
-            skin_at = start + minutes + 20
-            items.append((start + minutes, "Cool down and wash up", "droplet-half", "Cool down, drink water and rinse off sweat."))
-        else:
-            start = min(max(s["snack"] + 45, s["snack"] + 10), s["dinner"] - 30 - minutes)
-            start = max(start, s["snack"] + 10)
-            items.append((start, "Exercise", "bicycle", f"{minutes} minutes. Skip on rest days."))
-            skin_at = s["wake"] + 25
-    else:
-        skin_at = s["wake"] + 25
+        start, note = place_exercise(s, minutes, (profile or {}).get("exercise_time", "morning"))
+        if note:
+            notes.append(note)
+        if start is not None:
+            items.append((start, "Exercise", "bicycle",
+                          f"{minutes} minutes. The activity for each day is in your weekly plan; skip on rest days."))
+            items.append((start + minutes, "Cool down and wash up", "droplet-half",
+                          "Cool down, drink water and rinse off sweat."))
+            if start < s["lunch"]:                        # a morning session: skincare comes after washing up
+                skin_at = max(skin_at, start + minutes + 20)
     items.append((skin_at, "Morning skincare", "brightness-high", morning.capitalize() + "."))
-    items.append((s["sleep"] - 45, "Night skincare", "moon-stars", night.capitalize() + "."))
+
+    night_at = max(s["sleep"] - 45, s["dinner"] + 30)     # not straight after dinner
+    night_at = min(night_at, s["sleep"] - 10)
+    wind_down = max(night_at + 10, s["sleep"] - 30)
+    items.append((night_at, "Night skincare", "moon-stars", night.capitalize() + "."))
+    items.append((min(wind_down, s["sleep"] - 5), "Wind down", "phone-flip", "Put screens away and dim the lights."))
+    items.append((s["sleep"], "Bedtime", "moon", "Sleep."))
     if packs.get("recommended") and packs["schedule"]:
-        items.append((s["sleep"] - 70, "Optional face pack", "flower1",
+        items.append((max(night_at - 25, s["dinner"] + 20), "Optional face pack", "flower1",
                       packs["schedule"]["pack"] + " on " + " and ".join(packs["schedule"]["days"])
                       + " only, after cleansing. Patch test first."))
-    # Meals sorted by time of day; a time earlier than waking belongs to the next morning.
-    items.sort(key=lambda row: (row[0] - s["wake"]) % 1440)
+    items.sort(key=lambda row: (row[0], row[1] != "Optional face pack"))
     rows = [{"time": _clock(t), "title": title, "icon": icon, "detail": detail} for t, title, icon, detail in items]
     hours = sleep_hours(schedule_of(profile))
     age = (profile or {}).get("age")
@@ -94,7 +129,7 @@ def build_timetable(profile: dict, routine: dict, packs: dict, ex_plan) -> dict:
     note = (f"Your times leave about {hours:.1f} hours for sleep. "
             + ("That is below the {0} hours usually advised.".format(needed) if hours < needed
                else "That fits the usual advice."))
-    return {"rows": rows, "sleep_note": note, "times": schedule_of(profile)}
+    return {"rows": rows, "sleep_note": note, "times": schedule_of(profile), "notes": notes}
 
 
 def _names(day: dict, meal: str) -> str:

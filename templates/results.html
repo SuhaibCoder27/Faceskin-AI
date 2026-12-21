@@ -12,11 +12,11 @@
     <div class="card p-3 h-100">
       <h2>Face and regions</h2>
       <div class="face-viewer">
-        <img id="face-image" src="{{ analysis.image }}" data-original="{{ analysis.image }}" data-corrected="{{ analysis.corrected_image }}" alt="Your aligned face">
+        <img id="face-image" src="{{ analysis.image }}" data-original="{{ analysis.image }}" data-corrected="{{ analysis.corrected_image }}" data-measured="{{ analysis.measured_image }}" alt="Your aligned face">
         <svg viewBox="0 0 {{ analysis.image_width }} {{ analysis.image_height }}" aria-label="Facial region overlay">
           <rect class="face-box box-layer" x="{{ analysis.face_box[0] }}" y="{{ analysis.face_box[1] }}" width="{{ analysis.face_box[2] }}" height="{{ analysis.face_box[3] }}"/>
           {% for name, points in analysis.polygons.items() %}
-            <polygon class="region region-{{ name }} region-layer" data-region="{{ name }}" tabindex="0" role="button"
+            <polygon class="region region-{{ name }} region-layer{{ ' region-unavailable' if name in analysis.unavailable }}" data-region="{{ name }}" tabindex="0" role="button"
               points="{% for p in points %}{{ p[0] }},{{ p[1] }} {% endfor %}"><title>{{ labels[name] }}</title></polygon>
           {% endfor %}
           {% if analysis.under_eye %}{% for name, points in analysis.under_eye.polygons.items() %}
@@ -29,6 +29,7 @@
         <div class="form-check"><input class="form-check-input" type="checkbox" id="l-region" data-layer="region-layer" checked><label class="form-check-label" for="l-region">Regions</label></div>
         <div class="form-check"><input class="form-check-input" type="checkbox" id="l-box" data-layer="box-layer" checked><label class="form-check-label" for="l-box">Face box</label></div>
         <div class="form-check"><input class="form-check-input" type="checkbox" id="l-mark" data-layer="landmark-layer"><label class="form-check-label" for="l-mark">Landmarks</label></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="show-measured"><label class="form-check-label" for="show-measured">Only skin that was measured</label></div>
         <div class="form-check"><input class="form-check-input" type="checkbox" id="show-corrected"><label class="form-check-label" for="show-corrected">Lighting corrected</label></div>
       </div>
       <p class="small text-muted text-center mb-0">"Left" and "right" mean your own left and right.</p>
@@ -69,7 +70,10 @@
               </div>
             </div>
           {% endfor %}
-          <p class="small text-muted mt-2 mb-0">Click a region on the face to switch.</p>
+          {% for name, reason in analysis.unavailable.items() %}{% if name in labels %}
+            <div class="d-none" data-region-panel="{{ name }}"><p class="fw-semibold mb-1">{{ labels[name] }}</p><p class="small mb-0"><i class="bi bi-slash-circle"></i> Not measured. {{ reason }}</p></div>
+          {% endif %}{% endfor %}
+          <p class="small text-muted mt-2 mb-0">Click a region on the face to switch. Hair, eyebrows, eyes, lips, teeth and background are left out of every measurement.</p>
         </div>
       </div>
     </div>

@@ -78,7 +78,9 @@ def test_both_models_work_through_the_whole_app(photo, small_face_allowed, monke
     assert skin["available"] and skin["needs_confirmation"] and acne_model.is_available()
     assert skin["label"] in ("dry", "normal", "oily")
     assert sum(skin["probabilities"].values()) == pytest.approx(100, abs=0.2)
-    assert len(analysis["features"]) == 5 and "available" in analysis["acne"]
+    # the fixture's fringe covers the forehead, so it is reported as not measured instead of being averaged in
+    assert len(analysis["features"]) == 4 and set(analysis["unavailable"]) == {"forehead"}
+    assert "available" in analysis["acne"]
 
     results = client.get("/results").get_data(as_text=True)
     assert "Experimental skin type model" in results

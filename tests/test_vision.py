@@ -80,7 +80,11 @@ def test_blurred_face_is_rejected(photo, monkeypatch):
 
 def test_full_analysis_without_models(photo, small_face_allowed, no_models):
     result = pipeline.analyse(png_bytes(photo), "astronaut.png")
-    assert set(result["features"]) == {"forehead", "left_cheek", "right_cheek", "nose", "chin"}
+    # Skin masking (modules/skin_mask.py): this photo has a fringe over most of the forehead, so the forehead
+    # is reported as unavailable instead of being measured on hair. The five regions are still all drawn.
+    assert set(result["features"]) == {"left_cheek", "right_cheek", "nose", "chin"}
+    assert set(result["unavailable"]) == {"forehead"}
+    assert set(result["polygons"]) == {"forehead", "left_cheek", "right_cheek", "nose", "chin"}
     assert result["image"].startswith("data:image/jpeg;base64,")
     assert result["skin_type"] == {"available": False, "message": "Skin type model not available"}
     assert result["acne"]["available"] is False

@@ -64,7 +64,7 @@ def load_images(samples: list, classes: list, crop_faces: bool):
 
 
 def prepare_data(task: str, data: Path, evaluation: Path, seed: int = 42,
-                 crop_faces: bool = True, fold: int = 0) -> dict:
+                 crop_faces: bool = True, fold: int = 0, acne_crop: bool = False) -> dict:
     """Check the dataset, split it, save statistics and load the pictures."""
     data = Path(data)
     if task == "skin_type":
@@ -77,7 +77,9 @@ def prepare_data(task: str, data: Path, evaluation: Path, seed: int = 42,
             trainval, test, report = scan_acne04(data, mapping["acne04_levels"], fold)
             train, val, _ = split_by_subject(trainval, seed, ratios=(0.85, 0.15, 0))
             splits, samples = (train, val, test), trainval + test
-            crop_faces = False   # ACNE04 pictures are already close-up half faces
+            # V1 used whole photos. acne_crop=True cuts the face out exactly as the app does (where a face
+            # is found), so training photos look like the photos the app sends to the model.
+            crop_faces = acne_crop
         except FileNotFoundError:
             samples, report = scan_dataset(data, mapping["classes"], mapping["folders"])
             splits = split_by_subject(samples, seed)
