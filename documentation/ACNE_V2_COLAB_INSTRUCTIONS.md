@@ -33,3 +33,9 @@ on validation. Guard tests stop the experiment notebook from touching the test s
 ## Honest caveat
 ACNE04 has no patient IDs, so photos of the same person may sit in both training and test sets. All numbers,
 including V1's, are probably optimistic. A V2 win would mean "better on ACNE04", not "better on selfies".
+
+## Outcome (22 December 2026)
+
+Stage 1 ran; E6_ordinal_severity (seed 42) was exported as a candidate and verified locally: see
+[MODEL_VERSION_HISTORY.md](MODEL_VERSION_HISTORY.md) and [MODEL_EVALUATION.md](MODEL_EVALUATION.md). Stage 2 (face-cropped training) has not been run.
+Do not run the final-test notebook to approve V2; see [ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md](ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md).

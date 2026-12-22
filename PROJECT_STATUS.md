@@ -1,6 +1,22 @@
 # FaceSkin AI - project status
 
-Last updated: 16 December 2026 (skin type model trained, checked and integrated)
+Last updated: 22 December 2026 (Acne V2 candidate verified locally, experimental switch added)
+
+## Latest session (22 December 2026, Acne V2 candidate verification)
+
+| Task | State |
+|---|---|
+| Downloads | `acne_v2_candidate-20261222T052437Z-1-001.zip` found, integrity test passed, extracted, original kept. **`acne_v2_experiments` ZIP was not in Downloads: per-experiment results are unverified** |
+| Candidate files | Stored separately in `models/experimental/acne_v2_candidate/`; hashes in `MANIFEST.json`. V1 and the archive untouched |
+| Local check | Loads (TF 2.22 / Keras 3.16, safe mode). Validation metrics **reproduce Colab exactly** (68.1 % accuracy, kappa 0.802, severe recall 60.0 %). `scripts/verify_acne_v2.py` |
+| V1 vs V2 (validation, 163 photos) | V2 better on accuracy (68.1 vs 62.0 %) and kappa (0.802 vs 0.733); **worse on severe recall (60 vs 75 %, 20 photos)** |
+| Status of V2 | **Experimental, validation only. V1 stays the default.** Needs the independent test in [ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md](documentation/ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md) (not done; no photos collected, nothing downloaded) |
+| Experimental mode | `FACESKIN_EXPERIMENTAL_ACNE_V2=1` shows a labelled side panel only; never used for advice, no accuracy shown. Off by default |
+| Automated tests | **307 passed** in one run (293 + 14 new in `tests/test_acne_v2_candidate.py`) |
+| Weights in git | V2 weights are **not** committed (ACNE04 academic-use only); restore steps in [MODEL_VERSION_HISTORY.md](documentation/MODEL_VERSION_HISTORY.md) |
+
+Reminder of what each number means: validation accuracy (V2 68.1 %), independent test accuracy (none for V2; V1 57.0 % on ACNE04 test),
+software tests (307 passed), real-world performance (not measured for either model).
 
 ## Latest session (21 December 2026, review, visual testing, accuracy plan)
 

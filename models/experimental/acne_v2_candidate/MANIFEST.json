@@ -1,0 +1,12 @@
+{
+  "version": "acne-v2-candidate",
+  "status": "EXPERIMENTAL. Validation numbers only; never evaluated on an independent test set. Not the default model.",
+  "source": "Google Colab, notebook FaceSkin_Acne_V2_Training.ipynb, experiment E6_ordinal_severity, seed 42. Downloaded as acne_v2_candidate-20261222T052437Z-1-001.zip (15,077,519 bytes, SHA-256 adb5f9ca9e57a4fc21a00135fe499f3b36bd00a4b9720e75728ba9af5f5f0e9a).",
+  "licence_note": "Trained on ACNE04, which is free for academic use only. Do not use commercially.",
+  "files": {
+    "class_labels.json": "3ecf46f785ddb76cd0eeb99171e25e22dd64f21ef898622f0c28f4f3858b52f5",
+    "metadata.json": "5094b8dc55bd61c77f9f5c6089549a0b9d6a3f4c4e536c797395165f0e1a7e5f",
+    "model.keras": "335f34b6eb6f0c9fc334fdeed64ed000def1f5741243668064dc8668aed3c841",
+    "preprocessing.json": "0f1ccfdbbd760c8577c2c098281e1d50f35a4c06788213f694e7cbb3da4242da"
+  }
+}

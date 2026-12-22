@@ -131,3 +131,15 @@ clear-skin class.
 
 Full suite: see PROJECT_STATUS.md. The Colab bundle was regenerated after these changes
 (it now includes the clear-skin module).
+
+## 13. Acne V2 audit (22 December 2026)
+
+| Question | Answer |
+|---|---|
+| Was the test set used to choose V2? | **No evidence it was.** `training/acne_v2.py` never reads the test array (a test enforces it); the model metadata says "Selected using validation data only" |
+| Is V2's number independent? | **No.** 68.1 % is a validation figure for the model picked from 4 experiments x 3 seeds; it is optimistic |
+| Was V1's test result touched? | No. 57.0 % and the V1 archive are unchanged (hash-checked by `tests/test_model_versions.py`) |
+| Same split as V1? | Yes by the metadata ("official fold 0, same split as V1"); the 163 validation photos reproduce the recorded metrics exactly |
+| Do the validation photos leak from training? | Same caveat as V1: ACNE04 has no patient IDs |
+| Missing evidence | The `acne_v2_experiments` archive was not found in Downloads, so per-experiment JSON files, seeds and the E3 macro-F1 were not inspected |
+| Severe grade | V2 is worse than V1 on severe recall (60 % vs 75 %, 20 photos, intervals overlap widely) and on mild vs moderate; better on moderate and on over-calling severe |

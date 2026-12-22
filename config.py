@@ -22,6 +22,7 @@ YUNET_MODEL = MODELS_DIR / "face_detection" / "yunet_2023mar.onnx"
 LANDMARK_MODEL = MODELS_DIR / "face_detection" / "face_landmarker.task"
 SKIN_MODEL_DIR = MODELS_DIR / "skin_type"
 ACNE_MODEL_DIR = MODELS_DIR / "acne"
+ACNE_V2_DIR = MODELS_DIR / "experimental" / "acne_v2_candidate"   # experimental, never the default
 FOOD_CSV = DATA_DIR / "food_data.csv"
 GI_CSV = DATA_DIR / "gi_values.csv"       # optional, licensed GI values
 FOOD_DB = INSTANCE_DIR / "faceskin.db"
@@ -29,6 +30,9 @@ FOOD_DB = INSTANCE_DIR / "faceskin.db"
 # ---- Web application ----
 SECRET_KEY = os.getenv("FACESKIN_SECRET_KEY") or secrets.token_hex(32)
 DEBUG = os.getenv("FACESKIN_DEBUG", "0") == "1"
+# Developer-only side-by-side check of the Acne V2 candidate. Off unless this is exactly "1".
+# V2 never replaces V1 and never feeds the recommendations.
+EXPERIMENTAL_ACNE_V2 = os.getenv("FACESKIN_EXPERIMENTAL_ACNE_V2", "0") == "1"
 HOST = os.getenv("FACESKIN_HOST", "127.0.0.1")
 PORT = int(os.getenv("FACESKIN_PORT", "5000"))
 

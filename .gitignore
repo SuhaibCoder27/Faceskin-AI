@@ -53,3 +53,7 @@ evaluation/skin_type/dataset/split.csv
 skin_type_clean/
 _resume/
 *_training_state/
+
+# Experimental Acne V2 weights stay local (ACNE04 is academic-use only; V1 weights were published earlier).
+# Restore from Google Drive FaceSkin/acne_v2_candidate; see documentation/MODEL_VERSION_HISTORY.md
+models/experimental/**/model.keras

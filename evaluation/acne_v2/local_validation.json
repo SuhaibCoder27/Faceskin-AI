@@ -1,0 +1,284 @@
+{
+  "files": {
+    "class_labels.json": {
+      "bytes": 45,
+      "sha256": "3ecf46f785ddb76cd0eeb99171e25e22dd64f21ef898622f0c28f4f3858b52f5"
+    },
+    "metadata.json": {
+      "bytes": 1372,
+      "sha256": "5094b8dc55bd61c77f9f5c6089549a0b9d6a3f4c4e536c797395165f0e1a7e5f"
+    },
+    "model.keras": {
+      "bytes": 17086740,
+      "sha256": "335f34b6eb6f0c9fc334fdeed64ed000def1f5741243668064dc8668aed3c841"
+    },
+    "preprocessing.json": {
+      "bytes": 212,
+      "sha256": "0f1ccfdbbd760c8577c2c098281e1d50f35a4c06788213f694e7cbb3da4242da"
+    }
+  },
+  "checks": {
+    "labels_match_metadata": true,
+    "class_order_is_ascending_severity": true,
+    "preprocessing_json_matches_app": true,
+    "metadata_preprocessing_matches_app": true,
+    "temperature": 0.85,
+    "confidence_threshold": 0.6,
+    "face_crop_used_in_training": false,
+    "has_notes_field_the_app_reads": true,
+    "input_is_224x224x3": true,
+    "four_outputs": true,
+    "raw_probabilities_sum_to_one_max_error": 1.1920928955078125e-07,
+    "raw_probabilities_min": 9.756804502103478e-07,
+    "ordinal_cumulative_non_increasing": true
+  },
+  "versions": {
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0"
+  },
+  "model": {
+    "input_shape": [
+      null,
+      224,
+      224,
+      3
+    ],
+    "output_shape": [
+      null,
+      4
+    ],
+    "parameters": 4053439,
+    "layers": 14,
+    "last_layers": [
+      "activation:Activation",
+      "cumulative:Dense",
+      "p_above:Activation",
+      "class_probabilities:Dense"
+    ],
+    "has_fixed_ordinal_conversion_layer": true,
+    "has_random_augmentation_layers_inside": true
+  },
+  "validation_photos": {
+    "count": 163,
+    "per_class": {
+      "mild": 57,
+      "moderate": 70,
+      "severe": 20,
+      "very_severe": 16
+    }
+  },
+  "v2_validation": {
+    "images": 163,
+    "accuracy": 0.6809815950920245,
+    "macro_f1": 0.6822840190584639,
+    "quadratic_kappa": 0.8018828313186449,
+    "within_one_grade": 0.9938650306748467,
+    "severe_recall": 0.6,
+    "per_class_recall": {
+      "mild": 0.5789473684210527,
+      "moderate": 0.7571428571428571,
+      "severe": 0.6,
+      "very_severe": 0.8125
+    },
+    "confusion_matrix": [
+      [
+        33,
+        24,
+        0,
+        0
+      ],
+      [
+        12,
+        53,
+        5,
+        0
+      ],
+      [
+        0,
+        3,
+        12,
+        5
+      ],
+      [
+        0,
+        1,
+        2,
+        13
+      ]
+    ]
+  },
+  "v1_validation": {
+    "images": 163,
+    "accuracy": 0.6196319018404908,
+    "macro_f1": 0.6374503090629966,
+    "quadratic_kappa": 0.732918236932656,
+    "within_one_grade": 0.9631901840490797,
+    "severe_recall": 0.75,
+    "per_class_recall": {
+      "mild": 0.631578947368421,
+      "moderate": 0.5285714285714286,
+      "severe": 0.75,
+      "very_severe": 0.8125
+    },
+    "confusion_matrix": [
+      [
+        36,
+        17,
+        4,
+        0
+      ],
+      [
+        13,
+        37,
+        19,
+        1
+      ],
+      [
+        0,
+        2,
+        15,
+        3
+      ],
+      [
+        0,
+        1,
+        2,
+        13
+      ]
+    ]
+  },
+  "calibration": {
+    "v2_nll_raw": 0.685890793800354,
+    "v2_nll_at_stored_temperature": 0.6792922616004944,
+    "v2_best_temperature_on_validation": 0.85,
+    "v2_share_below_threshold_uncertain": 0.26380368098159507,
+    "v1_share_below_threshold_uncertain": 0.50920245398773,
+    "v2_mean_confidence": 0.6969051957130432,
+    "v1_mean_confidence": 0.6179466843605042,
+    "v2_accuracy_when_confident": 0.7416666666666667,
+    "note": "argmax is unchanged by temperature scaling, so accuracy is the same raw or calibrated"
+  },
+  "severe_analysis": {
+    "severe_photos": 20,
+    "v2_severe_predicted_as": {
+      "mild": 0,
+      "moderate": 3,
+      "severe": 12,
+      "very_severe": 5
+    },
+    "v1_severe_predicted_as": {
+      "mild": 0,
+      "moderate": 2,
+      "severe": 15,
+      "very_severe": 3
+    },
+    "v2_severe_or_very_severe_recall": 0.8888888888888888,
+    "v1_severe_or_very_severe_recall": 0.9166666666666666,
+    "v2_very_severe_recall": 0.8125,
+    "v1_very_severe_recall": 0.8125
+  },
+  "colab_vs_local": {
+    "accuracy": {
+      "colab": 0.6809815950920245,
+      "local": 0.6809815950920245,
+      "difference": 0.0
+    },
+    "macro_f1": {
+      "colab": 0.6822840190584639,
+      "local": 0.6822840190584639,
+      "difference": 0.0
+    },
+    "severe_recall": {
+      "colab": 0.6,
+      "local": 0.6,
+      "difference": 0.0
+    },
+    "quadratic_kappa": {
+      "colab": 0.8018828313186449,
+      "local": 0.8018828313186449,
+      "difference": 0.0
+    },
+    "within_one_grade": {
+      "colab": 0.9938650306748467,
+      "local": 0.9938650306748467,
+      "difference": 0.0
+    },
+    "predictions_changed_by_batching": 0
+  },
+  "invalid_input": {
+    "none": {
+      "available": false,
+      "label": null,
+      "confidence": null,
+      "uncertain": null,
+      "message": "Acne V2 (experimental) model could not be loaded"
+    },
+    "empty_array": {
+      "available": false,
+      "label": null,
+      "confidence": null,
+      "uncertain": null,
+      "message": "Acne V2 (experimental) model could not be loaded"
+    },
+    "tiny_1x1": {
+      "available": true,
+      "label": "mild",
+      "confidence": 90.0,
+      "uncertain": false,
+      "message": null
+    },
+    "grayscale_2d": {
+      "available": true,
+      "label": "mild",
+      "confidence": 90.0,
+      "uncertain": false,
+      "message": null
+    },
+    "black": {
+      "available": true,
+      "label": "mild",
+      "confidence": 90.0,
+      "uncertain": false,
+      "message": null
+    },
+    "white": {
+      "available": true,
+      "label": "mild",
+      "confidence": 79.8,
+      "uncertain": false,
+      "message": null
+    },
+    "random_noise": {
+      "available": true,
+      "label": "mild",
+      "confidence": 63.5,
+      "uncertain": false,
+      "message": null
+    }
+  },
+  "stability": {
+    "identical_over_6_runs": true,
+    "app_path_label": "mild",
+    "app_path_confidence": 53.1,
+    "app_path_matches_batch_prediction": true,
+    "label_unchanged_after_mirroring_photo": 0.8650306748466258,
+    "within_one_grade_after_mirroring": 1.0
+  },
+  "speed": {
+    "device": [
+      "/physical_device:CPU:0"
+    ],
+    "v2_single_image": {
+      "median_ms": 4647.7,
+      "p95_ms": 4835.6
+    },
+    "v1_single_image": {
+      "median_ms": 3407.2,
+      "p95_ms": 4775.3
+    },
+    "v2_batch_163_seconds": 269.55,
+    "v2_load_seconds": 3.67
+  },
+  "problems": [],
+  "scope": "Validation split only (163 ACNE04 photos). The 284 test photos were not opened. Not an independent evaluation and not an application test."
+}

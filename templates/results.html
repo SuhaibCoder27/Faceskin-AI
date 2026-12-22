@@ -53,6 +53,21 @@
             <div class="row g-3 mt-1">
               <div class="col-12">{{ ui.prediction(t('Skin type'), analysis.skin_type, skin_performance()) }}</div>
               <div class="col-12">{{ ui.prediction(t('Acne severity'), analysis.acne, acne_performance()) }}</div>
+              {% if analysis.acne_v2_experimental %}
+              {% set v2 = analysis.acne_v2_experimental %}
+              <div class="col-12" data-experimental="acne-v2">
+                <div class="card p-3 border-warning">
+                  <h4 class="h6"><span class="tag">Experimental</span> Acne V2 candidate (developer view)</h4>
+                  {% if v2.available %}
+                    <p class="mb-1">Grade: <strong>{{ 'Uncertain (closest: ' ~ v2.label|replace('_', ' ') ~ ')' if v2.uncertain else v2.label|replace('_', ' ')|title }}</strong>
+                      · {{ 'agrees' if v2.agrees_with_v1 else 'differs from' }} V1</p>
+                  {% else %}
+                    <p class="mb-1 text-muted">{{ v2.message }}</p>
+                  {% endif %}
+                  <p class="small text-muted mb-0">Not independently tested, so no accuracy is claimed. It is <strong>not</strong> used for your plan, and nothing here replaces the V1 result above.</p>
+                </div>
+              </div>
+              {% endif %}
             </div>
           </details>
         </div>

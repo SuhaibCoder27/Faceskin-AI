@@ -1,0 +1,50 @@
+{
+  "classes": [
+    "mild",
+    "moderate",
+    "severe",
+    "very_severe"
+  ],
+  "image_size": 224,
+  "backbone": "efficientnet",
+  "face_crop": false,
+  "preprocessing": {
+    "colour_order": "RGB",
+    "resize": "cv2.INTER_AREA, whole picture squeezed to a square (no padding)",
+    "dtype": "float32 in the range 0-255 (pixel scaling is a layer inside the model)",
+    "image_size": 224
+  },
+  "temperature": 0.85,
+  "confidence_threshold": 0.6,
+  "model_version": "acne-v2-candidate",
+  "model_name": "Acne Model V2 candidate (experimental, not evaluated on an independent test set)",
+  "experiment": "E6_ordinal_severity",
+  "settings": {
+    "backbone": "efficientnet",
+    "loss": "ce",
+    "class_weight": true,
+    "dropout": 0.3,
+    "label_smoothing": 0.0,
+    "augmentation": "standard",
+    "head_lr": 0.001,
+    "finetune_lr": 1e-05,
+    "schedule": "plateau",
+    "ordinal": true,
+    "unfreeze": 30,
+    "head_epochs": 15,
+    "finetune_epochs": 15
+  },
+  "validation_metrics": {
+    "accuracy": 0.6809815950920245,
+    "macro_f1": 0.6822840190584639,
+    "severe_recall": 0.6,
+    "quadratic_kappa": 0.8018828313186449,
+    "within_one_grade": 0.9938650306748467
+  },
+  "dataset": "ACNE04 official fold 0 (same split as V1)",
+  "seed": 42,
+  "notes": [
+    "Selected using validation data only.",
+    "Never evaluated on an independent test set."
+  ]
+}

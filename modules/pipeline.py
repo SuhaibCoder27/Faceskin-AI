@@ -7,7 +7,7 @@ import numpy as np
 import config
 from modules import (clear_skin_check, face_detection, face_landmarks, face_regions,
                      feature_extraction, image_quality, preprocessing, reliability, skin_mask)
-from modules.acne_classifier import acne_model
+from modules.acne_classifier import acne_model, experimental_v2
 from modules.image_loader import load_image
 from modules.skin_classifier import skin_type_model
 
@@ -84,11 +84,12 @@ def analyse(data: bytes, filename: str) -> dict:
         skin_type = {**skin_type, "needs_confirmation": True}
     # The acne model has no clear-skin class, so its grade is shown only if a separate,
     # non-neural spot check also finds acne-like spots (see modules/clear_skin_check.py).
-    acne = clear_skin_check.apply_gate(acne_model.predict(model_face),
-                                       clear_skin_check.spot_evidence(crop, valid))
+    spot_evidence = clear_skin_check.spot_evidence(crop, valid)
+    acne = clear_skin_check.apply_gate(acne_model.predict(model_face), spot_evidence)
     if acne.get("available"):
         # Experimental and weak: advice that depends on the grade waits for the person's OK.
         acne = {**acne, "needs_confirmation": True}
+    acne_v2 = experimental_v2(model_face, acne, spot_evidence)   # None unless the developer switch is on
 
     # Face box inside the displayed crop, for drawing the bounding box
     crop_x = max(0, int(box[0] - box[2] * 0.3))
@@ -112,6 +113,7 @@ def analyse(data: bytes, filename: str) -> dict:
         "warnings": reliability.region_warnings(crop, valid),
         "skin_type": skin_type,
         "acne": acne,
+        "acne_v2_experimental": acne_v2,
         "image": _data_url(crop),
         "corrected_image": _data_url(corrected),
     }

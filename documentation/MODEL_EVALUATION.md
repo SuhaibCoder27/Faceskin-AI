@@ -228,3 +228,34 @@ user test): 64 passed the app's checks; 92 were rejected (35 face too small, 31 
 turned, 5 blurry, 4 region not visible, 2 two faces, 2 no landmarks). Skin result matched the dataset
 label on 26 of the 64; none was shown as certain. The acne grade was shown for 5 and withheld for 59
 (these photos have no acne labels, so it is not scored). No errors; 5 PDF reports were built.
+
+## Acne V2 candidate: local verification (22 December 2026)
+
+`python scripts/verify_acne_v2.py` (own image reading, scikit-learn metrics; the 284 test photos are never opened).
+Report: `evaluation/acne_v2/local_validation.json`. **These are validation results.**
+
+| Metric (163 validation photos) | V1 | V2 candidate | Colab figure for V2 |
+|---|---:|---:|---:|
+| Accuracy | 62.0 % | 68.1 % | 68.1 % (identical) |
+| Macro-F1 | 63.7 % | 68.2 % | 68.2 % (identical) |
+| Quadratic kappa | 0.733 | 0.802 | 0.802 (identical) |
+| Within one grade | 96.3 % | 99.4 % | 99.4 % (identical) |
+| Severe recall (20 photos) | 75.0 % | **60.0 %** | 60.0 % (identical) |
+| Very severe recall (16 photos) | 81.3 % | 81.3 % | not recorded |
+| Mean confidence / share below 0.6 | 61.8 % / 51 % | 69.7 % / 26 % | |
+
+Notes:
+* **No Colab/local difference was found.** Batch size 1 and 32 give the same grades; five repeat runs give identical probabilities.
+* The earlier summary table (E0 61.6 %, E3 60.9 %, E5 67.1 %, E6 68.1 %) is 3-seed means from the experiments folder, which was **not available** for
+  checking (only `acne_v2_candidate` was downloaded). E0's 61.6 % is close to the 62.0 % measured here for V1 (a different seed), but the E3
+  macro-F1 and every other experiment number remain **unverified**.
+* Confusion matrix (rows true, columns predicted; mild, moderate, severe, very severe): V2 [[33,24,0,0],[12,53,5,0],[0,3,12,5],[0,1,2,13]].
+  V2 rarely over-calls moderate as severe (5 vs V1's 19) but calls more mild photos moderate (24 vs 17).
+* Temperature 0.85 is what validation prefers (best of 0.5 to 2.0), cross-entropy 0.686 raw, 0.679 calibrated.
+* Mirroring a photo changes V2's grade for 13.5 % of the photos (never by more than one grade).
+* Unusable images (all black, all white, noise, 1x1 pixel) get a confident "mild" from the **model**. V1 behaves the same. They are stopped
+  earlier in the app by face detection and the quality checks; the model must never be called on an unchecked image.
+* Speed on this PC (CPU only, TensorFlow 2.22): about 4.6 s per image for V2 and 3.4 s for V1 in a repeat-call test, 3.7 s to load. Both
+  models have the same architecture; the absolute time is slow on this machine and the V1/V2 gap is likely noise. Not measured on a GPU or another PC.
+* Compatible with the existing OpenCV pipeline: same input (224 x 224 RGB, 0-255, INTER_AREA), same class order, same loader checks.
+  Colab trained V2 on whole ACNE04 photos (`face_crop: false`), like V1; the app feeds it a face crop, as it does V1.

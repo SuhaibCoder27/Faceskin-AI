@@ -3,7 +3,7 @@
 | Version | Status | What it is |
 |---|---|---|
 | **Acne Model V1 (baseline)** `acne-v1` | **Live in the app** (`models/acne/`) | EfficientNetB0 transfer learning on ACNE04 official fold 0, trained on Colab, exported 15 Dec 2026 |
-| Acne Model V2 | **Not trained.** Experiment notebook prepared only | `training/FaceSkin_Acne_V2_Training.ipynb` |
+| Acne Model V2 candidate `acne-v2-candidate` | **Experimental, not the default.** Trained on Colab (E6 ordinal severity, seed 42), files verified locally 22 Dec 2026. **Validation numbers only; no independent test** | `models/experimental/acne_v2_candidate/`; developer switch `FACESKIN_EXPERIMENTAL_ACNE_V2=1` |
 | **Skin Type Model V1** (experimental) | In the app (`models/skin_type/`); **not reliable** | MobileNetV2, trained on Colab 16 Dec 2026 on the cleaned Kaggle set: test 41.7 % (majority guess 41.0 %); every result shown as uncertain |
 
 ## Acne Model V1 (frozen copy)
@@ -13,8 +13,8 @@ A read-only copy is in `models/archive/acne_v1/`, with a `MANIFEST.json` of SHA-
 (weights), `class_labels.json`, `preprocessing.json`, `metadata.json` (training configuration),
 `evaluation/` (test metrics, predictions, confusion matrix, training history and log, split list,
 dataset statistics, independent re-score report).
-`scripts/preserve_acne_v1.py` refuses to overwrite an existing archive. The model files are not in git
-(`.gitignore`); keep a backup of `models/archive/` yourself.
+`scripts/preserve_acne_v1.py` refuses to overwrite an existing archive. The V1 model files are committed
+(about 17 MB each).
 
 | Item | Value |
 |---|---|
@@ -49,3 +49,31 @@ macro F1 56.3 %. Independently re-scored on 15 Dec 2026: identical (see
 | Model SHA-256 | `088495c2d2ce5a91974c35976350e70f35c8af13ad6eb4e68250c00d2512b16b` |
 | Source | `skin_type_results.zip`; the model is not in git, so keep that file as the backup |
 | Results | [MODEL_EVALUATION.md](MODEL_EVALUATION.md) |
+
+## Acne Model V2 candidate (experimental, 22 December 2026)
+
+**Not released.** V1 is still the live default and nothing in `models/acne/` or `models/archive/` was changed.
+
+| Item | Value |
+|---|---|
+| Folder | `models/experimental/acne_v2_candidate/` (`model.keras`, `class_labels.json`, `preprocessing.json`, `metadata.json`, `MANIFEST.json`) |
+| What changed from V1 | One thing only: an **ordinal** output (three "is the grade above k?" outputs turned into four probabilities by fixed layers), experiment E6. Same EfficientNetB0, same data, same split, same class order |
+| Training | Colab, 15 head + 15 fine-tune epochs max, seed 42, temperature 0.85, uncertainty threshold 0.6 |
+| Chosen by | Validation data only (3 seeds per experiment; E6 had the best macro-F1 in the table supplied) |
+| Model SHA-256 | `335f34b6eb6f0c9fc334fdeed64ed000def1f5741243668064dc8668aed3c841` (17,086,740 bytes) |
+| Download | `acne_v2_candidate-20261222T052437Z-1-001.zip`, SHA-256 `adb5f9ca9e57a4fc21a00135fe499f3b36bd00a4b9720e75728ba9af5f5f0e9a`, ZIP integrity test passed |
+
+**Validation results (163 ACNE04 validation photos; not test results):**
+accuracy 68.1 %, macro-F1 68.2 %, quadratic kappa 0.802, severe recall 60.0 %, within one grade 99.4 %.
+Re-computed on this PC from the model file: **identical to every recorded digit** (`evaluation/acne_v2/local_validation.json`).
+V1 on the same 163 photos: accuracy 62.0 %, macro-F1 63.7 %, kappa 0.733, severe recall 75.0 %.
+These are not independent results; see [ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md](ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md).
+
+**Weights are not in git.** ACNE04 is "free for academic usage" with no licence file, so the V2 weights are kept out of the
+public repository (`.gitignore`). The small files and `MANIFEST.json` are committed. To restore:
+copy the folder from Google Drive `FaceSkin/acne_v2_candidate/` (or unzip the download above) into `models/experimental/`, then run
+`cd models && sha256sum -c MANIFEST.sha256` and `python scripts/verify_acne_v2.py`. Tests that need the weights skip themselves when absent.
+
+**Experimental mode.** `FACESKIN_EXPERIMENTAL_ACNE_V2=1` (default 0) adds a separate, labelled panel in Results > Technical details with V2's grade
+and whether it agrees with V1. It is stored under `analysis["acne_v2_experimental"]`, never in `analysis["acne"]`, goes through the same
+clear-skin spot check, shows no accuracy figure, and is not used by the questionnaire, plan, PDF or accept/reject step.
