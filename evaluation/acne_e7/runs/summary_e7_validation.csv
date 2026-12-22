@@ -1,0 +1,4 @@
+experiment,seeds,accuracy,accuracy_sd,macro_precision,macro_precision_sd,macro_recall,macro_recall_sd,macro_f1,macro_f1_sd,kappa,kappa_sd,severe_recall,severe_recall_sd,very_severe_recall,very_severe_recall_sd,within_one,within_one_sd,undergrading,undergrading_sd,overgrading,overgrading_sd,ece,ece_sd,nll,nll_sd
+E0_baseline_V1_recipe,3,0.616,0.021,0.619,0.017,0.67,0.019,0.626,0.018,0.738,0.01,0.7,0.041,0.812,0.0,0.965,0.003,0.108,0.01,0.276,0.023,0.093,0.011,0.871,0.009
+E6_ordinal_severity,3,0.681,0.0,0.686,0.004,0.68,0.008,0.677,0.006,0.8,0.002,0.567,0.047,0.812,0.0,0.994,0.0,0.104,0.009,0.215,0.009,0.067,0.014,0.68,0.009
+E7_weighted_ordinal_severity,3,0.624,0.036,0.623,0.021,0.674,0.022,0.632,0.027,0.773,0.014,0.7,0.0,0.812,0.0,0.986,0.003,0.098,0.01,0.278,0.037,0.07,0.026,0.8,0.024

@@ -291,3 +291,57 @@ Without weights, the smaller severe class (20 photos here) is under-called. That
 
 **Limits.** 163 photos; severe has 20 (one photo = 5 points); ACNE04 has no patient IDs; photos are side-view close-ups. Seed spread shows training noise, not uncertainty about new photos.
 Independent evaluation is still required before any change of default: [ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md](ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md).
+
+## E7 weighted ordinal severity: verified results and decision (23 December 2026)
+
+Source: `acne_e7_experiments.zip` (65,874 bytes, SHA-256 `8d1a35aeadb27986d328fc11a050cdcfd45163ab15e57a8cde4c3a98ee058441`, integrity test passed, original kept in Downloads).
+Nine run files (E0, E6, E7 x seeds 7, 42, 123) are in `evaluation/acne_e7/runs/`; `python scripts/verify_e7_results.py` recomputes everything from them
+(`evaluation/acne_e7/e7_verified.json`, `e7_comparison_chart.png`, `e7_confusion_matrices.png`). **All numbers are validation results on the same 163 photos, not test results.**
+
+**Checks.** All 9 runs present; each marked validation only; settings equal `training/acne_v2.py`; full-length schedule (15 + 15 epochs), seeds 7/42/123 only (a quick local test would show 1 epoch and seed 1);
+weighting applied as intended: **E0 class weights, E6 none, E7 ordinal sample weights**; accuracy, kappa, severe recall and confusion matrices recomputed from the saved probabilities agree with the files to 1e-9; the 163 validation photos have the earlier class counts
+(57 / 70 / 20 / 16), and **E0 and E6 reproduced their earlier records exactly** (difference 0.0 on every metric, every seed), which also shows the split is the same.
+That is strong evidence the notebook ran the real full training, but the files do not record a GPU or a run time, so "ran on a GPU" itself is inferred, not proven.
+
+| Mean +/- SD over 3 seeds | E0 baseline | E6 ordinal | E7 weighted ordinal |
+|---|---:|---:|---:|
+| Accuracy | 61.6 +/- 2.1 % | **68.1 +/- 0.0 %** | 62.4 +/- 3.6 % |
+| Macro precision | 61.9 +/- 1.7 % | **68.6 +/- 0.4 %** | 62.3 +/- 2.1 % |
+| Macro recall | 67.0 +/- 1.9 % | **68.0 +/- 0.8 %** | 67.4 +/- 2.2 % |
+| Macro F1 | 62.6 +/- 1.8 % | **67.7 +/- 0.6 %** | 63.2 +/- 2.7 % |
+| Quadratic kappa | 0.738 +/- 0.010 | **0.800 +/- 0.002** | 0.773 +/- 0.014 |
+| Mild recall | **64.9 %** | 56.1 % | 62.6 % |
+| Moderate recall | 51.9 % | **78.1 %** | 55.7 % |
+| Severe recall | 70.0 +/- 4.1 % | 56.7 +/- 4.7 % | **70.0 +/- 0.0 %** |
+| Very severe recall | 81.2 % | 81.2 % | 81.2 % |
+| Severe-or-above caught as either | 92.6 % | 87.0 % | **97.2 %** |
+| Within one grade | 96.5 % | **99.4 %** | 98.6 % |
+| Undergrading rate | 10.8 % | 10.4 % | **9.8 %** |
+| Overgrading rate | 27.6 % | **21.5 %** | 27.8 % |
+| Overgraded by 2 or more grades | 2.9 % | **0.0 %** | 1.4 % |
+| Calibration: ECE / NLL / Brier (T = 1) | 0.093 / 0.871 / 0.524 | **0.067 / 0.680 / 0.426** | 0.070 / 0.800 / 0.495 |
+| Share confident (0.6 or more) / accuracy when confident | 49 % / 68.0 % | 66 % / **75.4 %** | 45 % / 70.4 % |
+
+Pooled confusion matrices (3 seeds; rows true mild, moderate, severe, very severe; columns predicted):
+E0 [[111,48,12,0],[39,109,60,2],[0,5,42,13],[0,3,6,39]]; E6 [[96,75,0,0],[31,164,15,0],[0,11,34,15],[0,3,6,39]]; E7 [[107,58,6,0],[36,117,56,1],[0,3,42,15],[0,0,9,39]].
+
+![E0 vs E6 vs E7](../evaluation/acne_e7/e7_comparison_chart.png)
+![Confusion matrices](../evaluation/acne_e7/e7_confusion_matrices.png)
+
+**Decision rule (written in the notebook and in ACNE_E7_EXPERIMENT.md before the run; unrounded means over seeds):**
+
+| # | Condition | E7 | Threshold | Result |
+|---|---|---:|---:|---|
+| 1 | Severe recall higher than E6 | 0.70000 | > 0.56667 | **PASS** |
+| 2 | Macro recall higher than E6 | 0.67384 | > 0.68038 | **FAIL** |
+| 3 | Kappa not lower than E6 by more than 0.02 | 0.77321 | >= 0.77955 | **FAIL** (short by 0.0063) |
+| 4 | Overgrading by 2 or more grades does not increase | 0.01431 | <= 0.00000 | **FAIL** |
+| 5 | Severe recall not below E0 mean minus its SD | 0.70000 | >= 0.65918 | **PASS** |
+
+**Decision: E7 fails (3 of 5 conditions). It is not carried forward. V1 stays the default, the existing V2 candidate (E6 seed 42) stays experimental and unchanged, no E7 model is exported, and no further training experiment is planned.**
+
+**What the numbers say.** Weighting did what it was meant to do for severe acne: severe recall came back from 56.7 % to 70.0 % (the same as E0) and 97 % of severe-or-very-severe photos were caught as one of the two.
+But it also gave back almost everything ordinal training had gained: E7's accuracy (62.4 %), kappa, calibration and moderate recall (55.7 % against E6's 78.1 %) are close to E0, and it again overgrades (27.8 %) and sometimes by two grades.
+E7's results also vary more between seeds (accuracy 59.5 to 67.5 %). On 163 photos with 20 severe, the gap in macro recall (0.65 points) is smaller than the seed spread, so E6 and E7 are not clearly different on that measure; the rule is still applied as written.
+**There is a real trade-off, not a free improvement:** E6 grades the middle grades better and rarely makes large errors; E7 (like E0 and V1) misses fewer severe cases. Which matters more is a clinical choice that validation numbers on 163 photos cannot settle.
+**None of this is independent or real-world accuracy.**

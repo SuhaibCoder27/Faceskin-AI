@@ -144,3 +144,15 @@ Full suite: see PROJECT_STATUS.md. The Colab bundle was regenerated after these 
 | Experiment archive | Received 22 Dec 2026 and verified: 12 run files and the summary agree; seeds 7/42/123; all marked validation only; settings match the code (see MODEL_EVALUATION.md) |
 | Metadata caveat | E6 trained with no class weights (the code ignored them for the ordinal loss) but `metadata.json` said `class_weight: true`. Corrected 23 Dec 2026 (candidate metadata, `weighting_applied` in new runs); original records kept. See [ACNE_E7_EXPERIMENT.md](ACNE_E7_EXPERIMENT.md) |
 | Severe grade | V2 is worse than V1 on severe recall (60 % vs 75 %, 20 photos, intervals overlap widely) and on mild vs moderate; better on moderate and on over-calling severe |
+
+## 14. E7 audit (23 December 2026)
+
+| Question | Answer |
+|---|---|
+| Archive | `acne_e7_experiments.zip`, SHA-256 `8d1a35ae...8441`, integrity test passed; 9 run files plus summary CSV |
+| Real full training? | Settings full length (15 + 15 epochs), seeds 7/42/123; E0 and E6 reproduced the earlier GPU records **exactly**. No GPU or run time is recorded in the files, so this is strong inference, not proof |
+| Weighting applied as claimed? | Yes by the run files: E0 `class_weight`, E6 `none`, E7 `ordinal_sample_weights` |
+| Same split? | Yes: recomputed metrics from the saved probabilities match against the 163-photo validation order (57/70/20/16) |
+| Test set used? | No. The decision rule used validation data only; the rule was written before the run and applied unchanged |
+| Outcome | E7 fails 3 of 5 conditions; no E7 model was exported; V1 and the V2 candidate are unchanged |
+| Still true | Seed spread is training noise on the same 163 photos; it does not measure behaviour on new photos |

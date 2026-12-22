@@ -48,3 +48,8 @@ and severe recall is not below E0's mean minus its standard deviation. Otherwise
 7. Put that ZIP in your Downloads folder and tell me. I will verify its integrity, recompute the tables, apply the decision rule above and update the documentation.
 
 Notes: E0 and E6 are re-run (their old files did not store per-class results), and a GPU may not reproduce the earlier E0/E6 numbers exactly; compare E7 with the E0/E6 of this session. The ACNE04 test photos load into memory with the data but are never used. Free Colab can disconnect; that only costs time.
+
+## Outcome (23 December 2026): E7 failed the decision rule
+
+Run on Colab and verified locally; see [MODEL_EVALUATION.md](MODEL_EVALUATION.md). Fails conditions 2 (macro recall 0.6738 against E6's 0.6804), 3 (kappa 0.7732 against the 0.7795 floor) and 4 (overgrading by two or more grades 1.4 % against 0 %);
+passes 1 (severe recall 70.0 % against 56.7 %) and 5. The weighted model is not exported. No further experiments are planned unless you decide otherwise.

@@ -83,3 +83,6 @@ Experiment table, selection reasoning and the severe-recall drop (E0 70.0 % to E
 
 **23 December 2026:** candidate `metadata.json` corrected (`class_weight` false; the E6 training path applied no class weights); the model file and the V1 files are unchanged.
 E7 (weighted ordinal severity) is prepared as a Colab notebook but has not been run, so no E7 model or result exists: [ACNE_E7_EXPERIMENT.md](ACNE_E7_EXPERIMENT.md).
+
+**E7 (weighted ordinal severity), 23 December 2026: run, verified, rejected.** Fails 3 of 5 pre-set conditions (macro recall, kappa margin, overgrading by two or more grades); it restored
+severe recall to 70.0 % but lost most of E6's gains. No E7 model was exported. Current state: **V1 is the default; the V2 candidate (E6 seed 42) stays experimental; no change.** Details: [MODEL_EVALUATION.md](MODEL_EVALUATION.md).

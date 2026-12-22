@@ -1,6 +1,13 @@
 # FaceSkin AI - project status
 
-Last updated: 23 December 2026 (E7 prepared, safety wording, dataset sources checked)
+Last updated: 23 December 2026 (E7 run and rejected)
+
+## Latest session (23 December 2026, E7 verified, final model decision)
+
+* `acne_e7_experiments.zip` verified (SHA-256 `8d1a35ae...8441`). 9 runs, validation only, weights as intended (E6 none, E7 ordinal sample weights); E0 and E6 reproduced the earlier records exactly.
+* **E7 fails the pre-set decision rule (3 of 5)**: severe recall 70.0 % (pass), but macro recall, kappa margin and overgrading by two or more grades fail. It recovered severe recall but lost most of E6's accuracy and calibration gains.
+* **Decision: keep V1 as the default; V2 candidate unchanged and experimental; no E7 model; no more training experiments.** All numbers are validation results, not independent accuracy.
+* Tests: **325 passed** in one run (321 + 4 new decision tests); nothing in the application changed.
 
 ## Latest session (23 December 2026, E7 preparation, safety review, dataset sources)
 
