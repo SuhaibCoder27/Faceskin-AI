@@ -29,6 +29,7 @@
         <span class="tag tag-model">Experimental AI suggestion</span>
         <p class="mb-1 mt-1">Photo suggests <strong>{{ a.label|replace('_',' ') }}</strong> acne{% if a.uncertain %} (low confidence){% endif %}. This is not a diagnosis and can be wrong.</p>
         {{ ui.radios('acne_ai', 'Use this suggestion for my plan?', [('accept','Yes, use it'), ('reject','No, it is wrong'), ('','Not decided')], profile.acne_ai) }}
+        {% if a.label in ('severe', 'very_severe') %}<p class="mb-1"><i class="bi bi-hospital"></i> If the photo looks right to you, please see a dermatologist soon: severe acne needs medical care and can scar. This applies whether or not you accept the suggestion.</p>{% endif %}
         <p class="text-muted mb-0">Until you accept it, acne advice follows only what you select above.</p>
       </div>
       {% endif %}

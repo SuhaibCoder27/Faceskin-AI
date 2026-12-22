@@ -8,7 +8,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import (Image, ListFlowable, ListItem, Paragraph,
+from reportlab.platypus import (Image, KeepTogether, ListFlowable, ListItem, Paragraph,
                                 SimpleDocTemplate, Spacer, Table, TableStyle)
 
 from modules.face_regions import LABELS
@@ -239,7 +239,8 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
     if guidance["personal"]:
         story.append(_bullets(guidance["personal"]))
     for section in guidance["sections"].values():
-        story += [_p(section["title"], H3), _bullets(section["tips"])]
+        # KeepTogether: ReportLab left a heading alone at the bottom of a page before a bullet list (seen on page 6).
+        story.append(KeepTogether([_p(section["title"], H3), _bullets(section["tips"])]))
 
     story.append(_p("Technical notes", H2))
     if analysis:

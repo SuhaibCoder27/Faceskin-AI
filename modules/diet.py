@@ -34,7 +34,7 @@ MEALS = ["breakfast", "lunch", "snack", "dinner"]
 
 HYDRATION = [
     "Drink water through the day; pale yellow urine is a simple guide.",
-    "Prefer water, buttermilk, lemon water or tender coconut over sugary drinks.",
+    "Prefer plain water or lemon water over sugary drinks.",
     "Drink extra in hot weather and around exercise.",
 ]
 BALANCE = "A balanced plate: about half vegetables and fruit, a quarter grains and a quarter protein foods."

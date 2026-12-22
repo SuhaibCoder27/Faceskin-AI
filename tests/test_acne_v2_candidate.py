@@ -163,3 +163,11 @@ def test_results_page_shows_the_experimental_panel_only_when_switched_on(photo, 
     panel = html.split('data-experimental="acne-v2"')[1].split("</details>")[0]
     assert "Experimental" in panel and "not</strong> used for your plan" in panel
     assert "%" not in re.sub(r"<[^>]+>", "", panel.split("not</strong>")[0])   # no accuracy or confidence figure shown
+
+
+def test_candidate_metadata_no_longer_claims_class_weights_it_never_used():
+    meta = load_json(V2 / "metadata.json")
+    assert meta["settings"]["ordinal"] is True and meta["settings"]["class_weight"] is False
+    fix = meta["metadata_corrections"][0]
+    assert fix["field"] == "settings.class_weight" and fix["exported_value"] is True and fix["corrected_value"] is False
+    assert load_json(V2 / "MANIFEST.json")["metadata_original_sha256"].startswith("5094b8dc")

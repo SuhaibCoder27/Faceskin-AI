@@ -1,6 +1,18 @@
 # FaceSkin AI - project status
 
-Last updated: 22 December 2026 (Acne V2 candidate verified locally, experimental switch added)
+Last updated: 23 December 2026 (E7 prepared, safety wording, dataset sources checked)
+
+## Latest session (23 December 2026, E7 preparation, safety review, dataset sources)
+
+| Task | State |
+|---|---|
+| Dataset sources | Mendeley and AcneSCU pages read, nothing downloaded. **Neither fits** (Mendeley: three levels, counts/size/method not stated; AcneSCU: no severity grade, access by email, non-commercial). See [ACNE_INDEPENDENT_DATASET_OPTIONS.md](documentation/ACNE_INDEPENDENT_DATASET_OPTIONS.md) |
+| E7 weighted ordinal | **Implemented and tested, not run.** Notebook `FaceSkin_Acne_E7_Weighted_Ordinal.ipynb` and new `faceskin_colab.zip` in `C:\Users\suhai\FaceSkin_Colab_Upload`. Steps in [ACNE_E7_EXPERIMENT.md](documentation/ACNE_E7_EXPERIMENT.md). No E7 result exists |
+| Why E6 had no weights | Keras `class_weight` cannot take three targets per photo; the code skipped it. Candidate metadata corrected; original records kept |
+| Safety | Severe photo suggestion now points to a dermatologist before it is accepted; "getting worse quickly" added to the see-a-doctor list; generic tips no longer name buttermilk or eggs (found by a persona check with a dairy allergy and a vegetarian) |
+| PDF | Rendered and read page by page (7 pages). One orphaned heading ("Stress management") fixed |
+| Automated tests | **321 passed** in one run (307 + 14 new) |
+| Not done | Real browser session (extension not connected); live upload of a real face (only a 90 px fixture exists, correctly rejected as blurry by the app); no model was trained |
 
 ## Latest session (22 December 2026, experiment verification and testing guide)
 

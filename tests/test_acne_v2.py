@@ -1,4 +1,6 @@
 """Acne V2 experiment code: shapes, ordinal probabilities and the no-test-set rule (random data, tiny runs)."""
+import sys
+
 import numpy as np
 import pytest
 
@@ -15,7 +17,7 @@ def test_experiments_change_one_thing_each():
 
 def test_every_model_outputs_four_probabilities_that_sum_to_one():
     x = np.random.default_rng(0).uniform(0, 255, (3, 224, 224, 3)).astype("float32")
-    for name in ("E0_baseline_V1_recipe", "E6_ordinal_severity", "E7_resnet50"):
+    for name in ("E0_baseline_V1_recipe", "E6_ordinal_severity", "E10_resnet50"):
         _, export, _ = acne_v2.build(acne_v2.settings(name), weights=None)
         p = export.predict(x, verbose=0)
         assert p.shape == (3, 4) and np.allclose(p.sum(axis=1), 1, atol=1e-4) and (p >= -1e-6).all(), name
@@ -74,3 +76,77 @@ def test_acne_crop_switch_defaults_to_v1_behaviour():
     import inspect
     from training import common
     assert inspect.signature(common.prepare_data).parameters["acne_crop"].default is False
+
+
+# ------------------------------------------------------------ E7: weighted ordinal severity
+def test_ordinal_sample_weights_balance_the_grades_and_keep_the_learning_scale():
+    y = np.array([0] * 50 + [1] * 30 + [2] * 15 + [3] * 5)
+    w = acne_v2.ordinal_sample_weights(y, acne_v2.class_weights(y))
+    assert w.shape == y.shape and abs(w.mean() - 1.0) < 1e-6
+    totals = [w[y == k].sum() for k in range(4)]
+    assert np.allclose(totals, len(y) / 4)               # every grade carries the same total weight
+    assert w[y == 3][0] > w[y == 2][0] > w[y == 1][0] > w[y == 0][0]
+    assert acne_v2.class_weights(y) == {k: len(y) / (4 * (y == k).sum()) for k in range(4)}   # E0's own formula
+
+
+def test_e7_differs_from_e6_by_the_weighting_only_and_old_records_are_untouched():
+    import json
+    e6, e7 = acne_v2.settings("E6_ordinal_severity"), acne_v2.settings("E7_weighted_ordinal_severity")
+    assert {k for k in e7 if e7[k] != e6.get(k)} == {"ordinal_weighted"}
+    assert "ordinal_weighted" not in e6 and "ordinal_weighted" not in acne_v2.settings("E0_baseline_V1_recipe")
+    folder = config.BASE_DIR / "evaluation" / "acne_v2" / "experiments"
+    for path in folder.glob("*__seed*.json"):
+        saved = json.loads(open(("\\\\?\\" + str(path)) if sys.platform == "win32" else path, encoding="utf-8").read())
+        assert saved["settings"] == acne_v2.settings(saved["experiment"]), path.name   # original records still match the code
+
+
+def test_weighting_applied_tells_the_truth_about_e6():
+    applied = {n: acne_v2.weighting_applied(acne_v2.settings(n)) for n in acne_v2.EXPERIMENTS}
+    assert applied["E6_ordinal_severity"] == "none"                      # settings said class_weight=True, nothing was applied
+    assert applied["E7_weighted_ordinal_severity"] == "ordinal_sample_weights"
+    assert applied["E0_baseline_V1_recipe"] == "class_weight" and applied["E5_no_class_weights"] == "none"
+    assert applied["E4_focal_loss"] == "focal_alpha"
+    assert acne_v2.effective_settings(acne_v2.settings("E6_ordinal_severity"))["class_weight"] is False
+    assert acne_v2.effective_settings(acne_v2.settings("E7_weighted_ordinal_severity"))["class_weight"] is True
+
+
+def test_the_weights_really_reach_training_and_change_the_result(tmp_path, monkeypatch):
+    import keras
+    seen = []
+    original = keras.Model.fit
+
+    def spy(self, *args, **kwargs):
+        seen.append(kwargs.get("sample_weight"))
+        return original(self, *args, **kwargs)
+    monkeypatch.setattr(keras.Model, "fit", spy)
+    rng = np.random.default_rng(5)
+    y = np.array([0, 0, 0, 0, 0, 1, 1, 2, 3, 3, 3, 0])               # unbalanced on purpose
+    x = rng.integers(0, 255, (len(y), 224, 224, 3), dtype=np.uint8)
+    val = (rng.integers(0, 255, (8, 224, 224, 3), dtype=np.uint8), np.arange(8) % 4)
+    data = {"arrays": {"train": (x, y), "validation": val, "test": val}}
+    runs = {}
+    for name in ("E6_ordinal_severity", "E7_weighted_ordinal_severity"):
+        seen.clear()
+        runs[name] = acne_v2.run_experiment(name, data, 3, weights=None, batch_size=4,
+                                            results_dir=tmp_path / name, epochs_override=(1, 1))
+        runs[name]["_weights_seen"] = list(seen)
+    assert all(w is None for w in runs["E6_ordinal_severity"]["_weights_seen"])
+    sent = runs["E7_weighted_ordinal_severity"]["_weights_seen"]
+    assert len(sent) == 2 and all(w is not None and len(w) == len(y) for w in sent)
+    assert len(set(np.round(sent[0], 4))) == 4                           # four different weights, one per grade
+    assert runs["E6_ordinal_severity"]["weighting_applied"] == "none"
+    assert runs["E7_weighted_ordinal_severity"]["weighting_applied"] == "ordinal_sample_weights"
+    assert runs["E6_ordinal_severity"]["validation_probabilities"] != runs["E7_weighted_ordinal_severity"]["validation_probabilities"]
+
+
+def test_detailed_metrics_count_undergrading_overgrading_and_calibration():
+    y = np.array([0, 1, 2, 3, 2, 3])
+    probs = np.eye(4)[[0, 1, 1, 3, 3, 1]] * 0.9 + 0.025          # grade 2 -> 1 (under), 2 -> 3 (over), 3 -> 1 (under by 2)
+    d = acne_v2.detailed_metrics(probs, y)
+    assert d["undergrading_rate"] == pytest.approx(2 / 6) and d["overgrading_rate"] == pytest.approx(1 / 6)
+    assert d["undergraded_by_2_or_more"] == pytest.approx(1 / 6) and d["overgraded_by_2_or_more"] == 0
+    assert d["per_class_recall"]["mild"] == 1.0 and d["per_class_recall"]["severe"] == 0.0
+    assert d["very_severe_recall"] == pytest.approx(0.5) and d["severe_or_above_recall"] == pytest.approx(0.5)
+    assert np.array(d["confusion_matrix"]).sum() == 6 and 0 <= d["ece"] <= 1 and d["brier"] > 0
+    perfect = acne_v2.detailed_metrics(np.eye(4)[y] * 0.97 + 0.01, y)
+    assert perfect["macro_recall"] == 1.0 and perfect["undergrading_rate"] == perfect["overgrading_rate"] == 0

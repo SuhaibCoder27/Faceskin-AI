@@ -80,3 +80,6 @@ clear-skin spot check, shows no accuracy figure, and is not used by the question
 
 Experiment table, selection reasoning and the severe-recall drop (E0 70.0 % to E6 56.7 %, every seed) are verified in
 [MODEL_EVALUATION.md](MODEL_EVALUATION.md). The candidate is E6 seed 42.
+
+**23 December 2026:** candidate `metadata.json` corrected (`class_weight` false; the E6 training path applied no class weights); the model file and the V1 files are unchanged.
+E7 (weighted ordinal severity) is prepared as a Colab notebook but has not been run, so no E7 model or result exists: [ACNE_E7_EXPERIMENT.md](ACNE_E7_EXPERIMENT.md).

@@ -22,7 +22,7 @@
   "settings": {
     "backbone": "efficientnet",
     "loss": "ce",
-    "class_weight": true,
+    "class_weight": false,
     "dropout": 0.3,
     "label_smoothing": 0.0,
     "augmentation": "standard",
@@ -46,5 +46,14 @@
   "notes": [
     "Selected using validation data only.",
     "Never evaluated on an independent test set."
+  ],
+  "metadata_corrections": [
+    {
+      "date": "2026-12-23",
+      "field": "settings.class_weight",
+      "exported_value": true,
+      "corrected_value": false,
+      "reason": "The ordinal training path ignored class weights (Keras class_weight cannot take three targets per photo), so E6 trained unweighted. The model file is unchanged."
+    }
   ]
 }

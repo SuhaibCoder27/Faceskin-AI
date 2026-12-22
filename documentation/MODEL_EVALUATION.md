@@ -287,7 +287,7 @@ The candidate exported for the app is E6 seed 42 (accuracy 68.1 %, severe recall
 **Reduction in severe recall.** E0 70.0 % -> E6 56.7 % (mean), 13.3 points lower; lower on every seed (-10, -15, -15 points, i.e. 2 to 3 of the 20 severe photos).
 V1 as shipped has 75.0 % on the same photos (a different training run from E0). E5 shows the same drop (53.3 %).
 **Likely cause (from the code, not tested):** `training/acne_v2.py` sets `class_weight = None` whenever `ordinal` is on, so E6 trained without class weights like E5, even though its `metadata.json` lists `"class_weight": true`.
-Without weights, the smaller severe class (20 photos here) is under-called. That `metadata.json` entry is therefore misleading; it is left unchanged because it is the exported file. A re-run with ordinal loss and class weights is the obvious next experiment, but nothing was retrained.
+Without weights, the smaller severe class (20 photos here) is under-called. That `metadata.json` entry was misleading and was corrected on 23 December 2026 (original value recorded in the file). The follow-up experiment, E7 (ordinal loss with class weights), is prepared but **not yet run**: [ACNE_E7_EXPERIMENT.md](ACNE_E7_EXPERIMENT.md).
 
 **Limits.** 163 photos; severe has 20 (one photo = 5 points); ACNE04 has no patient IDs; photos are side-view close-ups. Seed spread shows training noise, not uncertainty about new photos.
 Independent evaluation is still required before any change of default: [ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md](ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md).

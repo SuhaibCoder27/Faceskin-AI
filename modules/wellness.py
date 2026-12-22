@@ -9,7 +9,7 @@ WELLNESS = ["Plan the week's meals and shopping", "5 to 10 minutes of quiet brea
             "Rest and an easy stroll"]
 MEAL_GUIDANCE = {
     "breakfast": ("Breakfast", "Protein and fibre together (for example idli with sambar, dal chilla, "
-                  "upma with vegetables, or eggs) keep energy steadier than sugary foods alone.",
+                  "or upma with vegetables) keep energy steadier than sugary foods alone.",
                   "Anchors your morning and is easy to make with vegetables.",
                   "Skip if it contains anything on your allergy list."),
     "mid_morning": ("Mid-morning snack", "A fruit, a handful of roasted chana or a small portion of nuts "

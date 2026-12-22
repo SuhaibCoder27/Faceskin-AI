@@ -18,7 +18,7 @@ Nothing below is a promise. No V2 result exists. Evidence marked **measured** co
 | Side view vs front view | **Documented.** ACNE04 is side-view close-ups; the app sends front-face crops. **Not tested** on selfies. | Real-world accuracy risk. Cannot be fixed with this dataset. |
 | Training vs inference framing | **Measured:** the model was trained on whole ACNE04 photos with no face crop. The app gives it a face crop with a 15 % margin. | Mismatch is intentional but unmeasured. The model never saw front-face crops. |
 | Image resolution | Photos are median 3112 x 3456 px and are squeezed to 224. Small lesions may vanish. **Not tested.** | Plausible; test 300 px input with EfficientNetB3 or tiles, **but it needs a matching app change**. |
-| Learning rate / augmentation / architecture | Not tested; V1 used one setting. | Unknown. Experiments E1, E2, E7, E8, E9. |
+| Learning rate / augmentation / architecture | Not tested; V1 used one setting. | Unknown. Experiments E1, E2, E10, E8, E9. |
 | Confidence calibration | **Measured (descriptive, on test):** gap between confidence and accuracy about 4.5 points. Confidence 0.8 or above: 78 % right (46 images). Below 0.5: 42 % right (73 images). | Calibration is **not** the problem; the model is weak, and the 0.6 threshold behaves sensibly. |
 
 ## 2. Priorities (supported by evidence)
@@ -26,7 +26,7 @@ Nothing below is a promise. No V2 result exists. Evidence marked **measured** co
 1. **Ordinal head (E6) and class-weight choice (E4, E5).** The errors are adjacent-grade errors and severe is
    over-predicted; metrics that respect order (quadratic kappa, within-one) fit the data.
 2. **Regularisation and less aggressive fine-tuning (E2, E3).** Train-validation gap is 13 points.
-3. **Learning-rate schedule (E1) and architecture (E7, ResNet50).** Cheap to try, uncertain benefit.
+3. **Learning-rate schedule (E1) and architecture (E10, ResNet50).** Cheap to try, uncertain benefit.
 4. **Augmentation strength (E8, E9).** Cheap, uncertain.
 5. **Higher resolution and consistent framing.** Possibly large effect but need app and preprocessing changes; do only after steps 1-4.
 6. **Better data (the largest likely gain, not an experiment).** Front-view photos labelled by a dermatologist, with person IDs. Collect a **new independent test set**.

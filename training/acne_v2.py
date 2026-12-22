@@ -23,9 +23,12 @@ EXPERIMENTS = {
     "E4_focal_loss": dict(loss="focal"),
     "E5_no_class_weights": dict(class_weight=False),
     "E6_ordinal_severity": dict(ordinal=True),
-    "E7_resnet50": dict(backbone="resnet50"),
+    "E10_resnet50": dict(backbone="resnet50"),
     "E8_light_augmentation": dict(augmentation="light"),
     "E9_strong_augmentation": dict(augmentation="strong"),
+    # E6 plus class weighting. E6 trained WITHOUT class weights (see ordinal_sample_weights), so this isolates the weighting.
+    # "ordinal_weighted" is deliberately not in BASELINE: the saved E0-E6 records have no such key and must stay comparable.
+    "E7_weighted_ordinal_severity": dict(ordinal=True, ordinal_weighted=True),
 }
 
 # Order to run them in. Stage 1 is the simplest first look; each idea is backed by the V1 error analysis
@@ -34,11 +37,49 @@ EXPERIMENTS = {
 STAGES = {
     "stage1": ["E0_baseline_V1_recipe", "E6_ordinal_severity", "E3_regularised_dropout_labelsmooth", "E5_no_class_weights"],
     "stage2": ["E0_baseline_V1_recipe", "E6_ordinal_severity", "E3_regularised_dropout_labelsmooth", "E5_no_class_weights"],
+    # The one extra controlled experiment: baseline, ordinal without weights, ordinal with weights.
+    "e7": ["E0_baseline_V1_recipe", "E6_ordinal_severity", "E7_weighted_ordinal_severity"],
 }
 
 
 def settings(name: str) -> dict:
     return {**BASELINE, **EXPERIMENTS[name]}
+
+
+def class_weights(y, classes=4) -> dict:
+    """Inverse-frequency weights n / (K * n_c): the same formula E0 used. Training labels only."""
+    counts = np.bincount(y, minlength=classes)
+    return {i: len(y) / (classes * counts[i]) for i in range(classes)}
+
+
+def ordinal_sample_weights(y, cw: dict) -> np.ndarray:
+    """One weight per training photo for the ordinal loss.
+
+    Why E6 had no class weights: Keras `class_weight=` only works for one integer label per photo. The ordinal model is
+    trained on three 0/1 targets per photo, so the notebook code set class_weight=None for it, and E6 was therefore
+    unweighted although its settings said class_weight=True.
+
+    The loss per photo is the mean of 3 binary cross-entropies (one per threshold "grade > k"). Multiplying that photo's
+    loss by cw[its grade] is exactly the class-weighted expected loss E0 minimises, so every grade carries the same total
+    weight (n/K) whatever its size. Mean of the weights over the training set is 1, so the learning rate keeps its scale.
+    """
+    return np.array([cw[int(label)] for label in y], dtype=np.float32)
+
+
+def weighting_applied(cfg: dict) -> str:
+    """What actually weighted the loss in a run (the settings key alone is not enough to know)."""
+    if not cfg["class_weight"]:
+        return "none"
+    if cfg["ordinal"]:
+        return "ordinal_sample_weights" if cfg.get("ordinal_weighted") else "none"
+    return "focal_alpha" if cfg["loss"] == "focal" else "class_weight"
+
+
+def effective_settings(cfg: dict) -> dict:
+    """Copy of the settings whose class_weight flag tells the truth (E6 says True but trained unweighted)."""
+    fixed = dict(cfg)
+    fixed["class_weight"] = weighting_applied(cfg) != "none"
+    return fixed
 
 
 # ------------------------------------------------------------ model
@@ -132,6 +173,49 @@ def validation_metrics(probs: np.ndarray, y: np.ndarray) -> dict:
             "within_one_grade": float((abs(pred - y) <= 1).mean())}
 
 
+def detailed_metrics(probs: np.ndarray, y: np.ndarray, temperature: float = None) -> dict:
+    """Balanced view of one run on VALIDATION data: per-class results, grading errors and calibration."""
+    from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
+    pred = probs.argmax(axis=1)
+    precision, recall, f1, _ = precision_recall_fscore_support(y, pred, labels=range(4), zero_division=0)
+    names = ["mild", "moderate", "severe", "very_severe"]
+    wrong = pred != y
+    out = {
+        "macro_precision": float(precision.mean()), "macro_recall": float(recall.mean()), "macro_f1": float(f1.mean()),
+        "per_class_recall": dict(zip(names, map(float, recall))),
+        "per_class_precision": dict(zip(names, map(float, precision))),
+        "severe_recall": float(recall[2]), "very_severe_recall": float(recall[3]),
+        "severe_or_above_recall": float((pred[y >= 2] >= 2).mean()),
+        "confusion_matrix": confusion_matrix(y, pred, labels=range(4)).tolist(),
+        "undergrading_rate": float((pred < y).mean()), "overgrading_rate": float((pred > y).mean()),
+        "undergraded_by_2_or_more": float((y - pred >= 2).mean()), "overgraded_by_2_or_more": float((pred - y >= 2).mean()),
+        "mean_absolute_grade_error": float(np.abs(pred - y).mean()),
+        "severe_or_above_undergraded_below_severe": float((pred[y >= 2] < 2).mean()),
+    }
+    out.update(calibration_metrics(probs, y, 1.0))
+    if temperature:
+        out["at_fitted_temperature"] = {"temperature": float(temperature), **calibration_metrics(probs, y, temperature)}
+    return out
+
+
+def calibration_metrics(probs: np.ndarray, y: np.ndarray, temperature: float = 1.0, bins: int = 10) -> dict:
+    """Negative log-likelihood, Brier score and expected calibration error (ECE) after temperature scaling."""
+    p = np.power(np.clip(probs, 1e-12, 1.0), 1.0 / temperature)
+    p = p / p.sum(axis=1, keepdims=True)
+    confidence, hit = p.max(axis=1), (p.argmax(axis=1) == y)
+    edges = np.linspace(0, 1, bins + 1)
+    ece = 0.0
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        inside = (confidence > lo) & (confidence <= hi)
+        if inside.any():
+            ece += inside.mean() * abs(hit[inside].mean() - confidence[inside].mean())
+    onehot = np.eye(4)[y]
+    return {"nll": float(-np.log(np.clip(p[np.arange(len(y)), y], 1e-12, 1)).mean()),
+            "brier": float(((p - onehot) ** 2).sum(axis=1).mean()), "ece": float(ece),
+            "mean_confidence": float(confidence.mean()), "share_confident_0_6": float((confidence >= 0.6).mean()),
+            "accuracy_when_confident": float(hit[confidence >= 0.6].mean()) if (confidence >= 0.6).any() else None}
+
+
 # ------------------------------------------------------------ one run
 LAST_EXPORT_MODEL = None     # set by run_experiment(keep_model=True), for exporting one chosen candidate
 
@@ -150,12 +234,13 @@ def run_experiment(name: str, data: dict, seed: int, weights="imagenet", batch_s
     keras.utils.set_random_seed(seed)
     (x_tr, y_tr), (x_va, y_va) = data["arrays"]["train"], data["arrays"]["validation"]
     train_model, export_model, backbone = build(cfg, weights)
-    counts = np.bincount(y_tr, minlength=4)
-    cw = {i: len(y_tr) / (4 * counts[i]) for i in range(4)} if cfg["class_weight"] else None
+    cw = class_weights(y_tr) if cfg["class_weight"] else None
     alpha = [cw[i] for i in range(4)] if cw else None
     if cfg["ordinal"]:
         target_tr, target_va = ordinal_targets(y_tr), ordinal_targets(y_va)
-        loss, class_weight = "binary_crossentropy", None     # plain loss, ordered outputs
+        loss, class_weight = "binary_crossentropy", None     # Keras class_weight cannot take 3 targets per photo
+        # E6 stops here (unweighted). E7 passes one weight per photo instead; the validation data stays unweighted.
+        sample_weight = ordinal_sample_weights(y_tr, cw) if (cw and cfg.get("ordinal_weighted")) else None
         metric = "mae"
     else:
         target_tr, target_va = y_tr, y_va
@@ -163,6 +248,7 @@ def run_experiment(name: str, data: dict, seed: int, weights="imagenet", batch_s
             keras.losses.SparseCategoricalCrossentropy(label_smoothing=cfg["label_smoothing"]) \
             if cfg["label_smoothing"] else "sparse_categorical_crossentropy"
         class_weight = None if cfg["loss"] == "focal" else cw
+        sample_weight = None
         metric = "accuracy"
     steps = int(np.ceil(len(y_tr) / batch_size))
     best = {"val_loss": 9e9, "weights": None}
@@ -179,7 +265,8 @@ def run_experiment(name: str, data: dict, seed: int, weights="imagenet", batch_s
         if schedule == "plateau":
             cbs.append(keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7))
         return train_model.fit(x_tr.astype(np.float32), target_tr, validation_data=(x_va.astype(np.float32), target_va),
-                               epochs=epochs, batch_size=batch_size, class_weight=class_weight, callbacks=cbs, verbose=0)
+                               epochs=epochs, batch_size=batch_size, class_weight=class_weight,
+                               sample_weight=sample_weight, callbacks=cbs, verbose=0)
 
     fit(cfg["head_lr"], cfg["head_epochs"], "plateau" if cfg["schedule"] == "plateau" else "cosine")
     backbone.trainable = True
@@ -195,7 +282,9 @@ def run_experiment(name: str, data: dict, seed: int, weights="imagenet", batch_s
     if keep_model:
         LAST_EXPORT_MODEL = export_model
     result = {"experiment": name, "seed": seed, "settings": cfg, "validation": validation_metrics(probs, y_va),
-              "best_val_loss": best["val_loss"], "split": "validation only"}
+              "best_val_loss": best["val_loss"], "split": "validation only",
+              "weighting_applied": weighting_applied(cfg), "detailed": detailed_metrics(probs, y_va),
+              "validation_probabilities": np.round(probs, 5).tolist()}
     if path and not keep_model:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(result, indent=2))

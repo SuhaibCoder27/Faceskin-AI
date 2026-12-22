@@ -5,8 +5,9 @@
   "licence_note": "Trained on ACNE04, which is free for academic use only. Do not use commercially.",
   "files": {
     "class_labels.json": "3ecf46f785ddb76cd0eeb99171e25e22dd64f21ef898622f0c28f4f3858b52f5",
-    "metadata.json": "5094b8dc55bd61c77f9f5c6089549a0b9d6a3f4c4e536c797395165f0e1a7e5f",
+    "metadata.json": "7154140e52375a4edaa964f64fdeb460ca02c21ab8fab114a92d0893870cf52b",
     "model.keras": "335f34b6eb6f0c9fc334fdeed64ed000def1f5741243668064dc8668aed3c841",
     "preprocessing.json": "0f1ccfdbbd760c8577c2c098281e1d50f35a4c06788213f694e7cbb3da4242da"
-  }
+  },
+  "metadata_original_sha256": "5094b8dc55bd61c77f9f5c6089549a0b9d6a3f4c4e536c797395165f0e1a7e5f"
 }
