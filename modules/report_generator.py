@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (Image, KeepTogether, ListFlowable, ListItem, Paragraph,
                                 SimpleDocTemplate, Spacer, Table, TableStyle)
@@ -14,8 +14,14 @@ from reportlab.platypus import (Image, KeepTogether, ListFlowable, ListItem, Par
 from modules.face_regions import LABELS
 from modules.model_performance import acne_performance, skin_performance
 
-TEAL = colors.HexColor("#0f766e")
-SOFT = colors.HexColor("#e6f4f1")
+# Same palette as the website (static/css/fs.css)
+SAGE = colors.HexColor("#527563")
+SOFT = colors.HexColor("#e4eae3")
+SAND = colors.HexColor("#dcc3b0")
+INK = colors.HexColor("#222c28")
+MUTED = colors.HexColor("#55625b")
+LINE = colors.HexColor("#d8ddd5")
+TEAL = SAGE   # kept so older imports still work
 
 LIMITATIONS = [
     "Image measurements change with lighting, camera and make-up. They are not clinical tests.",
@@ -28,14 +34,15 @@ DISCLAIMER = ("This report is for awareness and general wellness only. It is not
               "diagnosis or treatment plan and does not replace a dermatologist, doctor or dietitian.")
 
 _styles = getSampleStyleSheet()
-TITLE = _styles["Title"]
-H2 = _styles["Heading2"]
-H2.textColor = TEAL
-H3 = _styles["Heading3"]
-for _style in (H2, H3):
-    _style.keepWithNext = 1      # a heading is never left alone at the bottom of a page
-BODY = _styles["BodyText"]
-SMALL = _styles["BodyText"].clone("small", fontSize=8, leading=10)
+# Editorial serif for headings, clean sans for text (ReportLab built-in fonts, so nothing to embed or license).
+TITLE = ParagraphStyle("fs_title", fontName="Times-Roman", fontSize=34, leading=38, textColor=colors.white, spaceAfter=4)
+H2 = ParagraphStyle("fs_h2", fontName="Times-Roman", fontSize=18, leading=22, textColor=SAGE, spaceBefore=18, spaceAfter=7, keepWithNext=1)
+H3 = ParagraphStyle("fs_h3", fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=INK, spaceBefore=9, spaceAfter=3, keepWithNext=1)
+BODY = ParagraphStyle("fs_body", fontName="Helvetica", fontSize=9.5, leading=14, textColor=INK, spaceAfter=4)
+SMALL = ParagraphStyle("fs_small", parent=BODY, fontSize=8.5, leading=11.5, textColor=MUTED)
+TH = ParagraphStyle("fs_th", parent=SMALL, fontName="Helvetica-Bold", textColor=INK)
+COVER_SUB = ParagraphStyle("fs_cover_sub", parent=BODY, fontSize=11, leading=15, textColor=colors.HexColor("#e4eae3"))
+COVER_MINI = ParagraphStyle("fs_cover_mini", parent=BODY, fontSize=8, leading=11, textColor=colors.HexColor("#e4eae3"))
 
 
 def _p(text, style=BODY) -> Paragraph:
@@ -52,14 +59,29 @@ def _numbered(items) -> ListFlowable:
 
 
 def _table(rows, widths) -> Table:
-    table = Table([[_p(cell, SMALL) for cell in row] for row in rows],
+    table = Table([[_p(cell, TH if n == 0 else SMALL) for cell in row] for n, row in enumerate(rows)],
                   colWidths=widths, repeatRows=1)
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), SOFT),
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cfe0dc")),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
     ]))
     return table
+
+
+def _cover(today) -> Table:
+    """A sage banner at the top of page one with the wordmark, tagline and date."""
+    inner = [[_p("FaceSkin AI", TITLE)], [_p("Analyse Your Skin. Personalize Your Wellness.", COVER_SUB)],
+             [Spacer(1, 6 * mm)], [_p(f"Your personal wellness report  |  {today:%d %B %Y}", COVER_MINI)],
+             [_p("Awareness and general wellness only. Not a medical diagnosis.", COVER_MINI)]]
+    banner = Table(inner, colWidths=[174 * mm])
+    banner.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), SAGE), ("LEFTPADDING", (0, 0), (-1, -1), 9 * mm),
+                                ("TOPPADDING", (0, 0), (0, 0), 9 * mm), ("BOTTOMPADDING", (0, -1), (-1, -1), 8 * mm),
+                                ("TOPPADDING", (0, 1), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -2), 2),
+                                ("LINEBELOW", (0, -1), (-1, -1), 4, SAND)]))
+    return banner
 
 
 def _prediction_text(result: dict) -> str:
@@ -73,11 +95,15 @@ def _prediction_text(result: dict) -> str:
 
 def _footer(canvas, document):
     canvas.saveState()
-    canvas.setFillColor(TEAL)
-    canvas.rect(0, A4[1] - 8 * mm, A4[0], 8 * mm, stroke=0, fill=1)
+    canvas.setStrokeColor(SAGE)
+    canvas.setLineWidth(2)
+    canvas.line(18 * mm, A4[1] - 10 * mm, A4[0] - 18 * mm, A4[1] - 10 * mm)
+    canvas.setLineWidth(0.4)
+    canvas.setStrokeColor(LINE)
+    canvas.line(18 * mm, 15 * mm, A4[0] - 18 * mm, 15 * mm)
     canvas.setFont("Helvetica", 8)
-    canvas.setFillColor(colors.grey)
-    canvas.drawString(18 * mm, 10 * mm, "FaceSkin AI - awareness only, not a medical diagnosis")
+    canvas.setFillColor(MUTED)
+    canvas.drawString(18 * mm, 10 * mm, "FaceSkin AI  |  awareness only, not a medical diagnosis")
     canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Page {document.page}")
     canvas.restoreState()
 
@@ -89,19 +115,20 @@ def _wellness_sections(w, story):
     story.append(_p(f"Skin type: {r['skin_type']} ({r['skin_source']}). Acne: {r['acne'].replace('_', ' ')} "
                     f"({r['acne_source']}). {r['examples_note']}", SMALL))
     for p in r["products"]:
-        story += [_p(f"{p['name'].replace(' (optional)', '')} ({'essential' if p['kind'] == 'core' else 'optional'})", H3),
+        story += [KeepTogether([_p(f"{p['name'].replace(' (optional)', '')} ({'essential' if p['kind'] == 'core' else 'optional'})", H3),
                   _bullets([f"Type: {p['formulation']}", "Look for: " + ", ".join(p["look_for"]),
                             "Avoid: " + ", ".join(p["avoid"]), "Why: " + p["why"], "How to apply: " + p["how"],
                             f"Order: {p['order']}. Time: {', '.join(p['when'])}. How often: {p['frequency']}"]
-                           + ["Precaution: " + x for x in p["precautions"]] + ([p["note"]] if p["note"] else []))]
+                           + ["Precaution: " + x for x in p["precautions"]] + ([p["note"]] if p["note"] else []))])]
     story += [_bullets(r["notes"] + r["skipped"] + r["avoid_combinations"])] if (r["notes"] or r["skipped"]) else []
     story.append(_p("Morning and night routine", H2))
     for title, steps, when in (("Morning", r["morning"], r["timing"]["morning"]),
                                ("Night", r["night"], r["timing"]["night"])):
-        story += [_p(f"{title} - {when}", H3),
-                  _numbered(f"{x['step']}: {x['product']}. {x['how']}" for x in steps)]
+        story += [KeepTogether([_p(f"{title} - {when}", H3),
+                  _numbered(f"{x['step']}: {x['product']}. {x['how']}" for x in steps)])]
     story += [_p("Care tips and precautions", H3), _bullets(r["tips"] + r["precautions"] + r["hygiene"]),
-              _p("Dermatologist: " + r["dermatologist"]), _p("See a doctor if you notice:", H3), _bullets(r["see_doctor"])]
+              _p("Dermatologist: " + r["dermatologist"]),
+              KeepTogether([_p("See a doctor if you notice:", H3), _bullets(r["see_doctor"])])]
 
     fp = w["packs"]
     story.append(_p("Optional homemade face packs", H2))
@@ -110,12 +137,14 @@ def _wellness_sections(w, story):
                         else "No face pack fits your answers safely. Face packs are never required."))
     else:
         story.append(_p(f"Optional. {fp['schedule']['pack']} on {' and '.join(fp['schedule']['days'])} is enough.", SMALL))
+        lead = [story.pop(-2), story.pop(-1)]      # heading and intro stay with the first pack
         for pk in fp["packs"]:
-            story += [_p(pk["name"], H3), _bullets(
+            story += [KeepTogether(lead + [_p(pk["name"], H3), _bullets(
                 ["Ingredients: " + "; ".join(f"{i['item']} ({i['quantity']})" for i in pk["ingredients"]),
                  "Preparation: " + pk["preparation"], "Apply: " + pk["application"],
                  f"Leave on: {pk['duration'].rstrip('.')}. How often: {pk['frequency']}. When: {pk['time']}",
-                 "Do not use if: " + "; ".join(pk["do_not_use"])])]
+                 "Do not use if: " + "; ".join(pk["do_not_use"])])])]
+            lead = []
     story += [_p("Patch test: " + fp["patch_test"], SMALL),
               _p("Never use: " + ", ".join(fp["never_use"]) + ". Do not use a pack on broken, infected or very irritated skin. "
                  "Face packs do not cure any skin condition.", SMALL)]
@@ -143,10 +172,9 @@ def _wellness_sections(w, story):
 def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
                   bmi_result=None, include_photo=False, wellness=None) -> io.BytesIO:
     story = [
-        _p("FaceSkin AI", TITLE),
-        _p("Analyse Your Skin. Personalize Your Wellness."),
-        _p(f"Report date: {datetime.date.today():%d %B %Y}"),
-        Spacer(1, 4 * mm),
+        _cover(datetime.date.today()),
+        _p(f"Report date: {datetime.date.today():%d %B %Y}", SMALL),
+        Spacer(1, 2 * mm),
     ]
 
     story.append(_p("Facial analysis", H2))
@@ -165,7 +193,7 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
         story += [_p(warning, SMALL) for warning in analysis.get("warnings", [])]
         if include_photo:
             data = base64.b64decode(analysis["image"].split(",", 1)[1])
-            width = 65 * mm
+            width = 50 * mm
             height = width * analysis["image_height"] / analysis["image_width"]
             story += [Spacer(1, 3 * mm), Image(io.BytesIO(data), width=width, height=height)]
         story.append(_p("Facial region measurements (measured values)", H3))
@@ -258,7 +286,7 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
     output = io.BytesIO()
     document = SimpleDocTemplate(output, pagesize=A4, title="FaceSkin AI Report",
                                  leftMargin=18 * mm, rightMargin=18 * mm,
-                                 topMargin=16 * mm, bottomMargin=18 * mm)
+                                 topMargin=16 * mm, bottomMargin=20 * mm)
     document.build(story, onFirstPage=_footer, onLaterPages=_footer)
     output.seek(0)
     return output

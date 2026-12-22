@@ -22,11 +22,6 @@ FILES = {
     config.LANDMARK_MODEL:
         "https://storage.googleapis.com/mediapipe-models/face_landmarker/"
         "face_landmarker/float16/1/face_landmarker.task",
-    VENDOR / "bootstrap.min.css": f"{CDN}/bootstrap@5.3.3/dist/css/bootstrap.min.css",
-    VENDOR / "bootstrap.bundle.min.js": f"{CDN}/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",
-    VENDOR / "bootstrap-icons.min.css": f"{CDN}/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css",
-    VENDOR / "fonts" / "bootstrap-icons.woff2": f"{CDN}/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2",
-    VENDOR / "fonts" / "bootstrap-icons.woff": f"{CDN}/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff",
     VENDOR / "chart.umd.js": f"{CDN}/chart.js@4.4.6/dist/chart.umd.js",
 }
 

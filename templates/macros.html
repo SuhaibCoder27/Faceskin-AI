@@ -1,89 +1,97 @@
 {# Reusable building blocks used by many pages #}
 
-{% macro page_header(title, subtitle) %}
-<div class="mb-4">
-  <h1 class="mb-1">{{ title }}</h1>
-  <p class="text-muted mb-0">{{ subtitle }}</p>
-</div>
+{% macro icon(name, size='') %}<svg class="ico {{ size }}" aria-hidden="true"><use href="{{ url_for('static', filename='img/sprite.svg') }}#i-{{ name }}"/></svg>{% endmacro %}
+
+{% macro page_header(title, subtitle, eyebrow=None) %}
+<header class="page-head container">
+  {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+  <h1>{{ title }}</h1>
+  <p class="lead">{{ subtitle }}</p>
+</header>
 {% endmacro %}
 
-{% macro empty_state(icon, title, text, link=None, label=None) %}
-<div class="card empty-state">
-  <div><i class="bi bi-{{ icon }}" aria-hidden="true"></i></div>
-  <h2 class="mt-3">{{ title }}</h2>
-  <p class="text-muted">{{ text }}</p>
-  {% if link %}<div><a class="btn btn-primary" href="{{ link }}">{{ label }}</a></div>{% endif %}
+{% macro plan_tabs() %}
+<nav class="plan-tabs" aria-label="Plan pages">
+  {% for endpoint, label in [('questions','My questions'), ('my_plan','My wellness plan'), ('skincare_page','Skincare'), ('diet_page','Diet plan'), ('exercise_page','Exercise'), ('lifestyle_page','Lifestyle'), ('bmi_page','BMI calculator'), ('report_page','Report')] %}
+    <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ t(label) }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro empty_state(title, text, link=None, label=None) %}
+<div class="stack measure" style="padding-block: var(--s-6)">
+  <h2>{{ title }}</h2>
+  <p class="lead">{{ text }}</p>
+  {% if link %}<p><a class="btn" href="{{ link }}">{{ label }}</a></p>{% endif %}
 </div>
 {% endmacro %}
 
 {% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
 
 {% macro radios(name, legend, options, selected) %}
-<fieldset class="mb-3">
-  <legend class="form-label fs-6 fw-semibold">{{ legend }}</legend>
+<fieldset class="field">
+  <legend>{{ legend }}</legend>
+  <div class="choices">
   {% for value, label in options %}
-    <div class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="{{ name }}" id="{{ name }}-{{ value or 'none' }}" value="{{ value }}" {{ 'checked' if (selected or '') == value }}>
-      <label class="form-check-label" for="{{ name }}-{{ value or 'none' }}">{{ label }}</label>
-    </div>
+    <label class="choice"><input type="radio" name="{{ name }}" id="{{ name }}-{{ value or 'none' }}" value="{{ value }}" {{ 'checked' if (selected or '') == value }}><span>{{ label }}</span></label>
   {% endfor %}
+  </div>
 </fieldset>
 {% endmacro %}
 
 {% macro checks(name, legend, options, selected) %}
-<fieldset class="mb-3">
-  <legend class="form-label fs-6 fw-semibold">{{ legend }}</legend>
+<fieldset class="field">
+  <legend>{{ legend }}</legend>
+  <div class="choices">
   {% for value, label in options %}
-    <div class="form-check form-check-inline">
-      <input class="form-check-input" type="checkbox" name="{{ name }}" id="{{ name }}-{{ value }}" value="{{ value }}" {{ 'checked' if value in (selected or []) }}>
-      <label class="form-check-label" for="{{ name }}-{{ value }}">{{ label }}</label>
-    </div>
+    <label class="choice"><input type="checkbox" name="{{ name }}" id="{{ name }}-{{ value }}" value="{{ value }}" {{ 'checked' if value in (selected or []) }}><span>{{ label }}</span></label>
   {% endfor %}
+  </div>
 </fieldset>
 {% endmacro %}
 
 {% macro field(name, label, value, type='number', min=None, max=None, step=None, required=False, help=None) %}
-<div class="mb-3">
-  <label class="form-label fw-semibold" for="{{ name }}">{{ label }}</label>
-  <input class="form-control" type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
     {% if min is not none %}min="{{ min }}"{% endif %} {% if max is not none %}max="{{ max }}"{% endif %}
     {% if step %}step="{{ step }}"{% endif %} {% if required %}required{% endif %}>
-  {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+  {% if help %}<div class="hint">{{ help }}</div>{% endif %}
 </div>
 {% endmacro %}
 
+{% macro photo(file, alt, caption=None, kind='') %}
+<figure class="photo {{ kind }}">
+  <img src="{{ url_for('static', filename='img/photos/' ~ file) }}" alt="{{ alt }}" width="1200" height="900" loading="lazy" decoding="async">
+  {% if caption %}<figcaption>{{ caption }} · <a href="{{ url_for('about') }}#photo-credits">Photo credit</a></figcaption>{% endif %}
+</figure>
+{% endmacro %}
+
 {% macro prediction(title, result, performance=None) %}
-<div class="card p-3 h-100">
-  <div class="d-flex justify-content-between align-items-start gap-2">
-    <h3 class="mb-1">{{ title }}</h3><span class="tag tag-model">Model prediction</span>
-  </div>
+<div class="prediction">
+  <h4>{{ title }} <span class="source source-model">Model prediction</span></h4>
   {% if not result or not result.available %}
-    <p class="mb-0 text-muted"><i class="bi bi-hourglass-split"></i> {{ result.message if result else 'Not analysed yet' }}</p>
+    <p class="muted small">{{ result.message if result else 'Not analysed yet' }}</p>
   {% else %}
-    <p class="fs-4 fw-bold mb-1">{{ 'Uncertain' if result.uncertain else result.label|replace('_', ' ')|title }}</p>
-    <p class="small text-muted mb-2">
+    <p class="big">{{ 'Uncertain' if result.uncertain else result.label|replace('_', ' ')|title }}</p>
+    <p class="small muted">
       Model confidence: {{ result.confidence }}%
       {% if result.uncertain %} (too low to rely on; closest class: {{ result.label }}){% endif %}
     </p>
     {% for name, percent in result.probabilities.items() %}
-      <div class="d-flex justify-content-between small"><span>{{ name|replace('_', ' ')|title }}</span><span>{{ percent }}%</span></div>
-      <div class="progress mb-1" style="height:6px" role="progressbar" aria-label="{{ name }}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
-        <div class="progress-bar" style="width: {{ percent }}%; background: var(--fs-primary)"></div>
-      </div>
+      <div class="prob"><span>{{ name|replace('_', ' ')|title }}</span><div class="progress" role="progressbar" aria-label="{{ name }}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><span style="--w: {{ percent }}%"></span></div><span>{{ percent }}%</span></div>
     {% endfor %}
-    {% for note in result.notes %}<p class="small text-muted mb-0 mt-2"><i class="bi bi-info-circle"></i> {{ note }}</p>{% endfor %}
+    {% for note in result.notes %}<p class="small muted" style="margin-top: var(--s-2)">{{ note }}</p>{% endfor %}
   {% endif %}
   {% if result and result.spot_check %}
-    <p class="small text-muted mb-0 mt-2"><span class="tag">Experimental clear-skin check</span>
+    <p class="small muted" style="margin-top: var(--s-3)"><strong>Experimental clear-skin check:</strong>
       {{ result.spot_check.spots }} acne-like spot(s) found (needs {{ result.spot_check.needed }}). Thresholds are unvalidated; it can be wrong.</p>
   {% endif %}
   {% if result and result.available and result.needs_confirmation and result.uncertain %}
-    <p class="small mb-0 mt-2"><i class="bi bi-person-check"></i> Too uncertain to use for advice. Enter your own on the <a href="{{ url_for('skincare_page') }}">Skincare page</a>.</p>
+    <p class="small">Too uncertain to use for advice. Enter your own on the <a href="{{ url_for('skincare_page') }}">Skincare page</a>.</p>
   {% elif result and result.available and result.needs_confirmation %}
-    <p class="small mb-0 mt-2"><i class="bi bi-person-check"></i> Used for advice only after you accept it on the <a href="{{ url_for('skincare_page') }}">Skincare page</a>.</p>
+    <p class="small">Used for advice only after you accept it on the <a href="{{ url_for('skincare_page') }}">Skincare page</a>.</p>
   {% endif %}
-  {% if performance %}
-    <p class="small text-muted mb-0 mt-2"><i class="bi bi-graph-up"></i> {{ performance.summary }}</p>
-  {% endif %}
+  {% if performance %}<p class="small muted">{{ performance.summary }}</p>{% endif %}
 </div>
 {% endmacro %}

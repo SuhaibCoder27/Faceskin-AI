@@ -1,0 +1,14 @@
+<svg class="illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" role="img" aria-labelledby="t"><title id="t">Line illustration of a face with five marked skin regions and leaves</title>
+<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M300 120c-86 0-132 66-132 160 0 112 60 214 132 214s132-102 132-214c0-94-46-160-132-160z" stroke-width="3"/>
+<path d="M168 280c-18-6-24 26-8 40M432 280c18-6 24 26 8 40"/>
+<path d="M226 300q28-14 56 0M318 300q28-14 56 0"/>
+<path d="M254 306q0 0 0 0M346 306q0 0 0 0"/>
+<path d="M300 300c-6 36-14 62-18 72 10 8 26 8 36 0"/>
+<path d="M262 420q38 22 76 0"/>
+<path d="M186 188q114-90 228 0" stroke-dasharray="3 9"/>
+<g stroke-dasharray="4 8" opacity=".75"><ellipse cx="300" cy="190" rx="70" ry="28"/><ellipse cx="228" cy="352" rx="34" ry="42"/><ellipse cx="372" cy="352" rx="34" ry="42"/><ellipse cx="300" cy="352" rx="18" ry="46"/><ellipse cx="300" cy="462" rx="34" ry="22"/></g>
+<path d="M60 640c20-90 70-150 150-190M60 640c56-10 96-40 120-92M60 640c-20-40-14-90 10-126" opacity=".6"/>
+<path d="M540 660c-14-70-50-120-110-150M540 660c-40-8-72-30-92-70M540 660c14-34 12-76-6-108" opacity=".6"/>
+<circle cx="300" cy="190" r="4" fill="currentColor"/><circle cx="228" cy="352" r="4" fill="currentColor"/><circle cx="372" cy="352" r="4" fill="currentColor"/><circle cx="300" cy="352" r="4" fill="currentColor"/><circle cx="300" cy="462" r="4" fill="currentColor"/>
+</g></svg>

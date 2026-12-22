@@ -2,24 +2,29 @@
 {% import "macros.html" as ui %}
 {% block title %}{{ t('Face scanner') }}{% endblock %}
 {% block content %}
-{{ ui.page_header(t('Face scanner'), 'Take a photo with your webcam. Tick consent first, then start the camera.') }}
-<div class="row g-3">
-  <div class="col-lg-7">
-    <div class="card p-3 h-100">
-      <div class="camera">
-        <div class="camera-placeholder" id="placeholder"><i class="bi bi-camera-video-off fs-1"></i><span>Camera is off</span></div>
-        <video id="video" class="d-none" playsinline muted></video>
-        <img id="shot" class="d-none" alt="Captured photo">
-        <div class="guide d-none" id="guide"></div>
+{{ ui.page_header(t('Face scanner'), 'Take a photo with your webcam. Tick consent first, then start the camera.', 'Step 1') }}
+<div class="container capture-grid" style="padding-bottom: var(--s-7)">
+  <div>
+    <div class="stage" id="stage">
+      <div class="stage-empty" id="stage-empty">
+        <svg class="ico" style="width:2rem;height:2rem;margin:0 auto var(--s-3)" aria-hidden="true"><use href="{{ url_for('static', filename='img/sprite.svg') }}#i-camera"/></svg>
+        <p style="font-weight:700;margin-bottom:var(--s-1)">Camera is off</p>
+        <p class="small muted" style="margin:0">Your photo is only taken when you press the button.</p>
       </div>
-      <div class="d-flex justify-content-center gap-2 mt-3">
-        <button class="btn btn-primary" id="start"><i class="bi bi-camera-video"></i> {{ t('Start camera') }}</button>
-        <button class="btn btn-primary d-none" id="capture"><i class="bi bi-camera"></i> {{ t('Take photo') }}</button>
-        <button class="btn btn-outline-primary d-none" id="retake"><i class="bi bi-arrow-repeat"></i> {{ t('Retake') }}</button>
-      </div>
+      <video id="video" playsinline muted hidden></video>
+      <img id="shot" class="shot" alt="Captured photo" hidden>
+      <div class="stage-guide" id="guide" hidden aria-hidden="true"></div>
+      <div class="scan-line" aria-hidden="true"></div>
     </div>
+    <p class="small muted center" style="margin-top: var(--s-3)">Line your face up inside the dotted oval.</p>
+    <div class="cluster" style="justify-content:center; margin-top: var(--s-3)">
+      <button class="btn" id="start" type="button">{{ t('Start camera') }}</button>
+      <button class="btn" id="capture" type="button" hidden>{{ t('Take photo') }}</button>
+      <button class="btn btn-quiet" id="retake" type="button" hidden>{{ t('Retake') }}</button>
+    </div>
+    <p class="center" style="margin-top: var(--s-4)"><a class="link-arrow small" href="{{ url_for('upload') }}">Upload a photo instead {{ ui.icon('arrow', 'ico-sm') }}</a></p>
   </div>
-  <div class="col-lg-5">{% include "partials/capture_side.html" %}</div>
+  <div>{% include "partials/capture_side.html" %}</div>
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>{% endblock %}

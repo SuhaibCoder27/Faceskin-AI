@@ -10,14 +10,11 @@
     const done = [...boxes].filter((b) => b.checked);
     localStorage.setItem(key, JSON.stringify(done.map((b) => b.dataset.planCheck)));
     const percent = Math.round((100 * done.length) / boxes.length);
-    bar.style.width = percent + "%";
+    bar.style.setProperty("--w", percent + "%");
     bar.parentElement.setAttribute("aria-valuenow", percent);
     text.textContent = done.length + " of " + boxes.length + " done";
   };
-  boxes.forEach((box) => {
-    box.checked = saved.has(box.dataset.planCheck);
-    box.addEventListener("change", update);
-  });
+  boxes.forEach((box) => { box.checked = saved.has(box.dataset.planCheck); box.addEventListener("change", update); });
   document.getElementById("plan-reset").addEventListener("click", () => {
     boxes.forEach((box) => { box.checked = false; });
     update();

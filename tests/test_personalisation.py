@@ -210,7 +210,7 @@ def _pdf_text(**extra):
     def walk(node):
         if hasattr(node, "getPlainText"):
             out.append(node.getPlainText())
-        for attr in ("_flowables", "_cellvalues"):
+        for attr in ("_flowables", "_cellvalues", "_content"):   # _content: KeepTogether blocks
             for child in getattr(node, attr, []) or []:
                 for item in (child if isinstance(child, (list, tuple)) else [child]):
                     walk(item)

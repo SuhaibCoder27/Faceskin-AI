@@ -2,73 +2,68 @@
 {% import "macros.html" as ui %}
 {% block title %}{{ t('Skincare') }}{% endblock %}
 {% block content %}
-{{ ui.page_header(t('Skincare'), 'A general routine from your skin type, acne level and preferences.') }}
-<div class="row g-3">
-  <div class="col-lg-4">
-    <form class="card p-3" method="post">
-      {{ ui.csrf() }}
-      <p class="small text-muted">Your own answers are used unless you accept an AI suggestion below.</p>
-      {{ ui.radios('skin_type', 'Your skin type', [('oily','Oily'), ('dry','Dry'), ('normal','Normal'), ('combination','Combination'), ('','Not sure')], profile.skin_type) }}
-      {% set s = analysis.skin_type if analysis else None %}
-      {% if s and s.available and s.needs_confirmation %}
-      <div class="border rounded p-2 mb-3 small">
-        <span class="tag tag-model">Experimental AI skin type suggestion</span>
-        {% if s.uncertain %}
-          <p class="mb-0 mt-1">The photo result is too uncertain to use (closest: {{ s.label }}). Choose your skin type above.</p>
-        {% else %}
-          <p class="mb-1 mt-1">Photo suggests <strong>{{ s.label }}</strong> skin. It can be wrong. To correct it, choose your skin type above and answer "No".</p>
-          {{ ui.radios('skin_ai', 'Use this skin type for my plan?', [('accept','Yes, it is right'), ('reject','No, use my own answer'), ('','Not decided')], profile.skin_ai) }}
-          <p class="text-muted mb-0">Nothing is taken from the photo until you accept it.</p>
-        {% endif %}
-      </div>
+{{ ui.page_header(t('Skincare'), 'A general routine from your skin type, acne level and preferences.', 'Your plan') }}
+<div class="container" style="padding-bottom: var(--s-7)">
+{{ ui.plan_tabs() }}
+<div class="plan-layout">
+  <form class="panel panel-form" method="post">
+    {{ ui.csrf() }}
+    <h3>Your details</h3>
+    <p class="small muted">Your own answers are used unless you accept an AI suggestion below.</p>
+    {{ ui.radios('skin_type', 'Your skin type', [('oily','Oily'), ('dry','Dry'), ('normal','Normal'), ('combination','Combination'), ('','Not sure')], profile.skin_type) }}
+    {% set s = analysis.skin_type if analysis else None %}
+    {% if s and s.available and s.needs_confirmation %}
+    <div class="note note-warn small">
+      <p><span class="source source-model">Experimental AI skin type suggestion</span></p>
+      {% if s.uncertain %}
+        <p>The photo result is too uncertain to use (closest: {{ s.label }}). Choose your skin type above.</p>
+      {% else %}
+        <p>Photo suggests <strong>{{ s.label }}</strong> skin. It can be wrong. To correct it, choose your skin type above and answer "No".</p>
+        {{ ui.radios('skin_ai', 'Use this skin type for my plan?', [('accept','Yes, it is right'), ('reject','No, use my own answer'), ('','Not decided')], profile.skin_ai) }}
+        <p class="muted">Nothing is taken from the photo until you accept it.</p>
       {% endif %}
-      {{ ui.radios('acne_level', 'Acne you see now', [('none','None'), ('mild','Mild'), ('moderate','Moderate'), ('severe','Severe'), ('','Not sure')], profile.acne_level) }}
-      {% set a = analysis.acne if analysis else None %}
-      {% if a and a.available and a.needs_confirmation %}
-      <div class="border rounded p-2 mb-3 small">
-        <span class="tag tag-model">Experimental AI suggestion</span>
-        <p class="mb-1 mt-1">Photo suggests <strong>{{ a.label|replace('_',' ') }}</strong> acne{% if a.uncertain %} (low confidence){% endif %}. This is not a diagnosis and can be wrong.</p>
-        {{ ui.radios('acne_ai', 'Use this suggestion for my plan?', [('accept','Yes, use it'), ('reject','No, it is wrong'), ('','Not decided')], profile.acne_ai) }}
-        {% if a.label in ('severe', 'very_severe') %}<p class="mb-1"><i class="bi bi-hospital"></i> If the photo looks right to you, please see a dermatologist soon: severe acne needs medical care and can scar. This applies whether or not you accept the suggestion.</p>{% endif %}
-        <p class="text-muted mb-0">Until you accept it, acne advice follows only what you select above.</p>
-      </div>
-      {% endif %}
-      {{ ui.radios('sensitivity', 'Is your skin sensitive?', [('yes','Yes'), ('no','No')], profile.sensitivity) }}
-      {{ ui.checks('skin_preferences', 'Preferences', [('fragrance_free','Fragrance-free'), ('budget','Budget-friendly'), ('minimal','Minimal routine'), ('natural','Prefer natural')], profile.skin_preferences) }}
-      <button class="btn btn-primary" type="submit">{{ t('Save and show plan') }}</button>
-    </form>
-  </div>
-  <div class="col-lg-8">
-    <div class="card p-3 mb-3">
-      <div class="d-flex flex-wrap gap-2 align-items-center">
-        <strong>Based on:</strong>
-        <span class="tag">{{ t('Skin type') }}: {{ routine.skin_type }} ({{ routine.skin_source }})</span>
-        <span class="tag">Acne: {{ routine.acne }} ({{ routine.acne_source }})</span>
-      </div>
     </div>
-    <div class="row g-3">
-      {% for title, icon, steps in [(t('Morning routine'), 'sunrise', routine.morning), (t('Evening routine'), 'moon', routine.evening)] %}
-      <div class="col-md-6">
-        <div class="card p-3 h-100">
-          <h2><i class="bi bi-{{ icon }} text-brand"></i> {{ title }}</h2>
-          <ol class="mb-0">{% for step, text in steps %}<li class="mb-2"><strong>{{ step }}.</strong> {{ text }}</li>{% endfor %}</ol>
-        </div>
+    {% endif %}
+    {{ ui.radios('acne_level', 'Acne you see now', [('none','None'), ('mild','Mild'), ('moderate','Moderate'), ('severe','Severe'), ('','Not sure')], profile.acne_level) }}
+    {% set a = analysis.acne if analysis else None %}
+    {% if a and a.available and a.needs_confirmation %}
+    <div class="note note-warn small">
+      <p><span class="source source-model">Experimental AI suggestion</span></p>
+      <p>Photo suggests <strong>{{ a.label|replace('_',' ') }}</strong> acne{% if a.uncertain %} (low confidence){% endif %}. This is not a diagnosis and can be wrong.</p>
+      {{ ui.radios('acne_ai', 'Use this suggestion for my plan?', [('accept','Yes, use it'), ('reject','No, it is wrong'), ('','Not decided')], profile.acne_ai) }}
+      {% if a.label in ('severe', 'very_severe') %}<p>If the photo looks right to you, please see a dermatologist soon: severe acne needs medical care and can scar. This applies whether or not you accept the suggestion.</p>{% endif %}
+      <p class="muted">Until you accept it, acne advice follows only what you select above.</p>
+    </div>
+    {% endif %}
+    {{ ui.radios('sensitivity', 'Is your skin sensitive?', [('yes','Yes'), ('no','No')], profile.sensitivity) }}
+    {{ ui.checks('skin_preferences', 'Preferences', [('fragrance_free','Fragrance-free'), ('budget','Budget-friendly'), ('minimal','Minimal routine'), ('natural','Prefer natural')], profile.skin_preferences) }}
+    <button class="btn" type="submit">{{ t('Save and show plan') }}</button>
+  </form>
+
+  <div>
+    <p class="cluster small muted"><strong>Based on:</strong>
+      <span>{{ t('Skin type') }}: {{ routine.skin_type }} ({{ routine.skin_source }})</span> ·
+      <span>Acne: {{ routine.acne }} ({{ routine.acne_source }})</span></p>
+    <div class="routine" style="margin-top: var(--s-5)">
+      {% for title, icon, steps in [(t('Morning routine'), 'sun', routine.morning), (t('Evening routine'), 'moon', routine.evening)] %}
+      <div class="reveal">
+        <h2>{{ ui.icon(icon) }} {{ title }}</h2>
+        <ol class="routine-steps">{% for step, text in steps %}<li><span><strong>{{ step }}.</strong> {{ text }}</span></li>{% endfor %}</ol>
       </div>
       {% endfor %}
+    </div>
+    <div class="grid-2" style="margin-top: var(--s-6)">
       {% for title, items in [('Care tips', routine.tips), ('For sensitive skin', routine.sensitive_tips), ('Hygiene', routine.hygiene), ('Precautions', routine.precautions)] %}
-      {% if items %}
-      <div class="col-md-6"><div class="card p-3 h-100"><h3>{{ title }}</h3><ul class="mb-0 small">{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></div></div>
-      {% endif %}
+      {% if items %}<div><h3>{{ title }}</h3><ul class="rule-list small">{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
       {% endfor %}
-      <div class="col-12">
-        <div class="card p-3 border-warning">
-          <h3><i class="bi bi-hospital text-warning-emphasis"></i> When to see a dermatologist</h3>
-          <p class="mb-2">{{ routine.dermatologist }}</p>
-          <ul class="small mb-0">{% for item in routine.see_doctor %}<li>{{ item }}</li>{% endfor %}</ul>
-        </div>
-      </div>
     </div>
-    <p class="small text-muted mt-2"><i class="bi bi-hourglass"></i> {{ routine.validation_status }}</p>
+    <div class="note note-warn" style="margin-top: var(--s-6)">
+      <h3>When to see a dermatologist</h3>
+      <p>{{ routine.dermatologist }}</p>
+      <ul class="small">{% for item in routine.see_doctor %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+    <p class="small muted">{{ routine.validation_status }}</p>
   </div>
+</div>
 </div>
 {% endblock %}

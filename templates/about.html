@@ -3,25 +3,35 @@
 {% block title %}{{ t('About') }}{% endblock %}
 {% block content %}
 {{ ui.page_header(t('About'), 'Final-year B.Tech Information Technology project.') }}
-<div class="card p-4 mb-3">
-  <h2>AI-Powered Facial Skin Condition Analysis and Personalized Skincare, Diet, Exercise and Wellness Recommendation System using OpenCV and Deep Learning</h2>
-  <p class="mb-0"><strong>Team:</strong> Dhanush Kumar J, Mathesh T<br>
-  <strong>Guide:</strong> Mr. L.P. Narayanan<br>
-  <strong>Department:</strong> Information Technology<br>
-  <strong>University:</strong> Dr. M.G.R. Educational and Research Institute</p>
-</div>
-<div class="row g-3">
-  <div class="col-md-6"><div class="card p-3 h-100">
-    <h3>Technology</h3>
-    <p class="small mb-0">Python, Flask, OpenCV (YuNet DNN detector), MediaPipe Face Landmarker, TensorFlow/Keras (MobileNetV2 and EfficientNetB0), NumPy, Pandas, scikit-learn, SQLite, ReportLab, Bootstrap and Chart.js.</p>
-  </div></div>
-  <div class="col-md-6"><div class="card p-3 h-100">
-    <h3>Base paper</h3>
-    <p class="small mb-0">Y. Lao et al., "Dynamic Personalized Recipe Recommendations Based on Facial Health Recognition," <em>Applied Sciences</em>, vol. 14, no. 11, 4473, 2024. DOI: 10.3390/app14114473</p>
-  </div></div>
-  <div class="col-12"><div class="card p-3">
-    <h3>What this project adds</h3>
-    <p class="small mb-0">OpenCV facial analysis, skin type classification, acne severity grading, skincare routines, Indian food recommendations, exercise plans and lifestyle guidance in one web application.</p>
-  </div></div>
+<div class="container" style="padding-bottom: var(--s-7)">
+  <div class="stack measure">
+    <h2>AI-Powered Facial Skin Condition Analysis and Personalized Skincare, Diet, Exercise and Wellness Recommendation System using OpenCV and Deep Learning</h2>
+    <p><strong>Team:</strong> Dhanush Kumar J, Mathesh T<br>
+    <strong>Guide:</strong> Mr. L.P. Narayanan<br>
+    <strong>Department:</strong> Information Technology<br>
+    <strong>University:</strong> Dr. M.G.R. Educational and Research Institute</p>
+  </div>
+  <div class="grid-2" style="margin-top: var(--s-7)">
+    <div><h3>Technology</h3>
+      <p class="small">Python, Flask, OpenCV (YuNet DNN detector), MediaPipe Face Landmarker, TensorFlow/Keras (MobileNetV2 and EfficientNetB0), NumPy, Pandas, scikit-learn, SQLite, ReportLab and Chart.js. Typefaces: Playfair Display and Manrope (SIL Open Font License).</p></div>
+    <div><h3>Base paper</h3>
+      <p class="small">Y. Lao et al., "Dynamic Personalized Recipe Recommendations Based on Facial Health Recognition," <em>Applied Sciences</em>, vol. 14, no. 11, 4473, 2024. DOI: 10.3390/app14114473</p></div>
+    <div><h3>What this project adds</h3>
+      <p class="small">OpenCV facial analysis, skin type classification, acne severity grading, skincare routines, Indian food recommendations, exercise plans and lifestyle guidance in one web application.</p></div>
+  </div>
+
+  <section id="photo-credits" style="margin-top: var(--s-7)">
+    <h2>Photo credits</h2>
+    <p class="muted measure">Photographs come from Wikimedia Commons under Creative Commons licences. Each was cropped to 4:3 and converted to WebP; no other change was made. The line illustrations were drawn for this project. Pictures are general and do not show your own meals or products.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Photograph</th><th>Author</th><th>Licence</th><th>File</th></tr></thead>
+      <tbody>
+      <tr><td><a href="https://commons.wikimedia.org/wiki/File:Idly_upma_01.jpg" rel="noopener">Idly upma 01.jpg</a></td><td>Nandhinikandhasamy</td><td><a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></td><td class="small">food-upma.webp</td></tr>
+      <tr><td><a href="https://commons.wikimedia.org/wiki/File:Gudalur_fruit_stand,_India.jpg" rel="noopener">Gudalur fruit stand, India.jpg</a></td><td>Prof. Mohamed Shareef from Mysore</td><td><a href="https://creativecommons.org/licenses/by-sa/2.0" rel="noopener">CC BY-SA 2.0</a></td><td class="small">food-fruit-stall.webp</td></tr>
+      <tr><td><a href="https://commons.wikimedia.org/wiki/File:Fresh_Leafy_Greens,_Spinach,_and_Local_Vegetables_at_a_Traditional_Indian_Market.jpg" rel="noopener">Fresh Leafy Greens, Spinach, and Local Vegetables at a Traditional Indian Market.jpg</a></td><td>Compassfoodie</td><td><a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></td><td class="small">food-greens.webp</td></tr>
+      <tr><td><a href="https://commons.wikimedia.org/wiki/File:Aloe_vera_leaf_showing_the_gel_(1).JPG" rel="noopener">Aloe vera leaf showing the gel (1).JPG</a></td><td>Ellywa</td><td><a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></td><td class="small">care-aloe-gel.webp</td></tr>
+      <tr><td><a href="https://commons.wikimedia.org/wiki/File:Gram_flour_AvL.jpg" rel="noopener">Gram flour AvL.jpg</a></td><td>AlexanderVanLoon</td><td><a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener">CC BY-SA 3.0</a></td><td class="small">care-gram-flour.webp</td></tr>
+      </tbody></table></div>
+  </section>
 </div>
 {% endblock %}
