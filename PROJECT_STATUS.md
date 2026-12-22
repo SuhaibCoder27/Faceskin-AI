@@ -2,7 +2,13 @@
 
 Last updated: 22 December 2026 (Acne V2 candidate verified locally, experimental switch added)
 
-## Latest session (22 December 2026, Acne V2 candidate verification)
+## Latest session (22 December 2026, experiment verification and testing guide)
+
+* `acne_v2_experiments` ZIP verified (integrity, 12 runs, summary identical). Every Colab figure confirmed; E3 macro-F1 is 61.7 %. E6 beat E0 on every seed for accuracy and kappa, but **severe recall fell 70.0 % to 56.7 %** (likely because the ordinal run used no class weights). Details in [MODEL_EVALUATION.md](documentation/MODEL_EVALUATION.md). Nothing retrained.
+* App started at http://127.0.0.1:5000 with V1 as the default; V2 stays off unless `FACESKIN_EXPERIMENTAL_ACNE_V2=1`.
+* [MANUAL_TESTING_GUIDE.md](documentation/MANUAL_TESTING_GUIDE.md) and [ACNE_INDEPENDENT_DATASET_OPTIONS.md](documentation/ACNE_INDEPENDENT_DATASET_OPTIONS.md) added. **No suitable external dataset was verified; nothing downloaded.**
+
+## Earlier session (22 December 2026, Acne V2 candidate verification)
 
 | Task | State |
 |---|---|

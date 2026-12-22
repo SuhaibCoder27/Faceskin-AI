@@ -1,0 +1,28 @@
+{
+  "experiment": "E0_baseline_V1_recipe",
+  "seed": 7,
+  "settings": {
+    "backbone": "efficientnet",
+    "loss": "ce",
+    "class_weight": true,
+    "dropout": 0.3,
+    "label_smoothing": 0.0,
+    "augmentation": "standard",
+    "head_lr": 0.001,
+    "finetune_lr": 1e-05,
+    "schedule": "plateau",
+    "ordinal": false,
+    "unfreeze": 30,
+    "head_epochs": 15,
+    "finetune_epochs": 15
+  },
+  "validation": {
+    "accuracy": 0.6073619631901841,
+    "macro_f1": 0.6212926276485599,
+    "severe_recall": 0.65,
+    "quadratic_kappa": 0.7369732622505464,
+    "within_one_grade": 0.9693251533742331
+  },
+  "best_val_loss": 0.8774065971374512,
+  "split": "validation only"
+}

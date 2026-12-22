@@ -246,9 +246,7 @@ Report: `evaluation/acne_v2/local_validation.json`. **These are validation resul
 
 Notes:
 * **No Colab/local difference was found.** Batch size 1 and 32 give the same grades; five repeat runs give identical probabilities.
-* The earlier summary table (E0 61.6 %, E3 60.9 %, E5 67.1 %, E6 68.1 %) is 3-seed means from the experiments folder, which was **not available** for
-  checking (only `acne_v2_candidate` was downloaded). E0's 61.6 % is close to the 62.0 % measured here for V1 (a different seed), but the E3
-  macro-F1 and every other experiment number remain **unverified**.
+* The experiment table is now verified: see the next section.
 * Confusion matrix (rows true, columns predicted; mild, moderate, severe, very severe): V2 [[33,24,0,0],[12,53,5,0],[0,3,12,5],[0,1,2,13]].
   V2 rarely over-calls moderate as severe (5 vs V1's 19) but calls more mild photos moderate (24 vs 17).
 * Temperature 0.85 is what validation prefers (best of 0.5 to 2.0), cross-entropy 0.686 raw, 0.679 calibrated.
@@ -259,3 +257,37 @@ Notes:
   models have the same architecture; the absolute time is slow on this machine and the V1/V2 gap is likely noise. Not measured on a GPU or another PC.
 * Compatible with the existing OpenCV pipeline: same input (224 x 224 RGB, 0-255, INTER_AREA), same class order, same loader checks.
   Colab trained V2 on whole ACNE04 photos (`face_crop: false`), like V1; the app feeds it a face crop, as it does V1.
+
+## Acne V2 experiments: verified results (22 December 2026)
+
+Source: `acne_v2_experiments-20261222T060512Z-1-001.zip` (9,005 bytes, SHA-256 `9893fe48bbad19638b3f7e820ef0165337d4c609471c9e64fa8a31821e0c5c0e`, integrity test passed).
+Its 12 run files and `summary_validation.csv` are copied to `evaluation/acne_v2/experiments/`. `python scripts/summarise_acne_v2_experiments.py` recomputes everything from the 12 files:
+**no difference from `summary_validation.csv`, and every run's settings equal `training/acne_v2.py`**, each marked "validation only". Mean +/- standard deviation over seeds 7, 42, 123.
+**All numbers are validation results (163 photos), not test results.**
+
+| Experiment | Accuracy | Macro-F1 | Quad. kappa | Severe recall | Within one grade |
+|---|---:|---:|---:|---:|---:|
+| E0 baseline (V1 recipe) | 61.6 +/- 2.1 % | 62.6 +/- 1.8 % | 0.738 +/- 0.010 | **70.0 +/- 4.1 %** | 96.5 % |
+| E3 dropout 0.5 + label smoothing | 60.9 +/- 2.0 % | 61.7 +/- 2.1 % | 0.732 +/- 0.015 | 68.3 +/- 6.2 % | 96.5 % |
+| E5 no class weights | 67.1 +/- 1.0 % | 65.4 +/- 1.5 % | 0.785 +/- 0.011 | 53.3 +/- 4.7 % | 99.0 % |
+| **E6 ordinal severity** | **68.1 +/- 0.0 %** | **67.7 +/- 0.6 %** | **0.800 +/- 0.002** | 56.7 +/- 4.7 % | **99.4 %** |
+
+![Validation accuracy](../evaluation/acne_v2/validation_accuracy_chart.png)
+
+Per seed (7 / 42 / 123): accuracy E0 60.7 / 64.4 / 59.5 %, E6 68.1 / 68.1 / 68.1 %; severe recall E0 65 / 75 / 70 %, E6 50 / 60 / 60 %.
+
+**Against what was reported earlier:** every number in the Colab table matches (E0 61.6, E3 60.9, E5 67.1, E6 68.1 %; macro-F1 62.6, 65.4, 67.7; kappa 0.738, 0.785, 0.800; severe recall 70.0, 68.3, 53.3, 56.7 %). The one gap is E3's macro-F1, which was "to verify": it is **61.7 %**.
+The candidate exported for the app is E6 seed 42 (accuracy 68.1 %, severe recall 60.0 %, tied for the best severe recall of the three E6 seeds).
+
+**Was E6 a reasonable choice?** For the stated goal (overall grade accuracy and agreement), yes: it has the best accuracy, macro-F1, kappa and within-one-grade, and it beat E0 **on every seed**
+(accuracy +3.7 to +8.6 points, kappa +0.05 to +0.07). It has the smallest spread between seeds. Cautions: (1) E6 and E5 differ by about one point, inside E5's spread, so E6 is not clearly better than simply dropping class weights;
+(2) all seeds use the same 163 photos, so agreement across seeds does not measure how the model behaves on new photos; the weights were also kept at the best validation loss, so the figures are a little optimistic;
+(3) E6 was chosen on overall scores, and **severe recall was not a selection criterion**.
+
+**Reduction in severe recall.** E0 70.0 % -> E6 56.7 % (mean), 13.3 points lower; lower on every seed (-10, -15, -15 points, i.e. 2 to 3 of the 20 severe photos).
+V1 as shipped has 75.0 % on the same photos (a different training run from E0). E5 shows the same drop (53.3 %).
+**Likely cause (from the code, not tested):** `training/acne_v2.py` sets `class_weight = None` whenever `ordinal` is on, so E6 trained without class weights like E5, even though its `metadata.json` lists `"class_weight": true`.
+Without weights, the smaller severe class (20 photos here) is under-called. That `metadata.json` entry is therefore misleading; it is left unchanged because it is the exported file. A re-run with ordinal loss and class weights is the obvious next experiment, but nothing was retrained.
+
+**Limits.** 163 photos; severe has 20 (one photo = 5 points); ACNE04 has no patient IDs; photos are side-view close-ups. Seed spread shows training noise, not uncertainty about new photos.
+Independent evaluation is still required before any change of default: [ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md](ACNE_V2_INDEPENDENT_EVALUATION_PLAN.md).

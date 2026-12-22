@@ -1,0 +1,28 @@
+{
+  "experiment": "E3_regularised_dropout_labelsmooth",
+  "seed": 123,
+  "settings": {
+    "backbone": "efficientnet",
+    "loss": "ce",
+    "class_weight": true,
+    "dropout": 0.5,
+    "label_smoothing": 0.1,
+    "augmentation": "standard",
+    "head_lr": 0.001,
+    "finetune_lr": 1e-05,
+    "schedule": "plateau",
+    "ordinal": false,
+    "unfreeze": 30,
+    "head_epochs": 15,
+    "finetune_epochs": 15
+  },
+  "validation": {
+    "accuracy": 0.5950920245398773,
+    "macro_f1": 0.6030051084236865,
+    "severe_recall": 0.7,
+    "quadratic_kappa": 0.7162381190595297,
+    "within_one_grade": 0.9570552147239264
+  },
+  "best_val_loss": 0.9993110299110413,
+  "split": "validation only"
+}

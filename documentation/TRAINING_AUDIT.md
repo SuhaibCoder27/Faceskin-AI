@@ -141,5 +141,6 @@ Full suite: see PROJECT_STATUS.md. The Colab bundle was regenerated after these 
 | Was V1's test result touched? | No. 57.0 % and the V1 archive are unchanged (hash-checked by `tests/test_model_versions.py`) |
 | Same split as V1? | Yes by the metadata ("official fold 0, same split as V1"); the 163 validation photos reproduce the recorded metrics exactly |
 | Do the validation photos leak from training? | Same caveat as V1: ACNE04 has no patient IDs |
-| Missing evidence | The `acne_v2_experiments` archive was not found in Downloads, so per-experiment JSON files, seeds and the E3 macro-F1 were not inspected |
+| Experiment archive | Received 22 Dec 2026 and verified: 12 run files and the summary agree; seeds 7/42/123; all marked validation only; settings match the code (see MODEL_EVALUATION.md) |
+| Metadata caveat | E6 trained with no class weights (the code ignores them for the ordinal loss) but `metadata.json` says `class_weight: true` |
 | Severe grade | V2 is worse than V1 on severe recall (60 % vs 75 %, 20 photos, intervals overlap widely) and on mild vs moderate; better on moderate and on over-calling severe |

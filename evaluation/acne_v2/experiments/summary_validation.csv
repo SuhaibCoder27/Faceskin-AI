@@ -1,0 +1,5 @@
+experiment,seeds,accuracy,accuracy_sd,macro_f1,macro_f1_sd,severe_recall,severe_recall_sd,quadratic_kappa,quadratic_kappa_sd,within_one_grade,within_one_grade_sd
+E6_ordinal_severity,3,0.681,0.0,0.677,0.006,0.567,0.047,0.8,0.002,0.994,0.0
+E5_no_class_weights,3,0.671,0.01,0.654,0.015,0.533,0.047,0.785,0.011,0.99,0.003
+E0_baseline_V1_recipe,3,0.616,0.021,0.626,0.018,0.7,0.041,0.738,0.01,0.965,0.003
+E3_regularised_dropout_labelsmooth,3,0.609,0.02,0.617,0.021,0.683,0.062,0.732,0.015,0.965,0.006

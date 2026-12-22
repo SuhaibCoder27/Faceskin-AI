@@ -1,0 +1,28 @@
+{
+  "experiment": "E6_ordinal_severity",
+  "seed": 42,
+  "settings": {
+    "backbone": "efficientnet",
+    "loss": "ce",
+    "class_weight": true,
+    "dropout": 0.3,
+    "label_smoothing": 0.0,
+    "augmentation": "standard",
+    "head_lr": 0.001,
+    "finetune_lr": 1e-05,
+    "schedule": "plateau",
+    "ordinal": true,
+    "unfreeze": 30,
+    "head_epochs": 15,
+    "finetune_epochs": 15
+  },
+  "validation": {
+    "accuracy": 0.6809815950920245,
+    "macro_f1": 0.6822840190584639,
+    "severe_recall": 0.6,
+    "quadratic_kappa": 0.8018828313186449,
+    "within_one_grade": 0.9938650306748467
+  },
+  "best_val_loss": 0.23195037245750427,
+  "split": "validation only"
+}

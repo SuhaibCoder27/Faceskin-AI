@@ -77,3 +77,6 @@ copy the folder from Google Drive `FaceSkin/acne_v2_candidate/` (or unzip the do
 **Experimental mode.** `FACESKIN_EXPERIMENTAL_ACNE_V2=1` (default 0) adds a separate, labelled panel in Results > Technical details with V2's grade
 and whether it agrees with V1. It is stored under `analysis["acne_v2_experimental"]`, never in `analysis["acne"]`, goes through the same
 clear-skin spot check, shows no accuracy figure, and is not used by the questionnaire, plan, PDF or accept/reject step.
+
+Experiment table, selection reasoning and the severe-recall drop (E0 70.0 % to E6 56.7 %, every seed) are verified in
+[MODEL_EVALUATION.md](MODEL_EVALUATION.md). The candidate is E6 seed 42.
