@@ -5,7 +5,7 @@ import re
 import pytest
 
 from app import app
-from conftest import png_bytes
+from conftest import png_bytes, sign_in
 
 PAGES = ["/", "/dashboard", "/scanner", "/upload", "/results", "/skincare", "/diet",
          "/exercise", "/lifestyle", "/bmi", "/report", "/about", "/privacy", "/settings"]
@@ -14,7 +14,7 @@ PAGES = ["/", "/dashboard", "/scanner", "/upload", "/results", "/skincare", "/di
 @pytest.fixture
 def client():
     app.config["TESTING"] = True
-    return app.test_client()
+    return sign_in(app.test_client())
 
 
 def token(client) -> str:

@@ -1,6 +1,7 @@
 """Accounts, saved plans, progress, reminders, e-mail and privacy (all offline: e-mail is only previewed)."""
 import datetime as dt
 import re
+from urllib.parse import urlparse
 
 import pytest
 
@@ -39,6 +40,13 @@ class Browser:
     def login(self, email="ana@example.com", password=PASSWORD, **extra):
         return self.post("/login", {"email": email, "password": password, **extra})
 
+    def verify(self, email="ana@example.com"):
+        """Confirm the e-mail address directly (the app only opens for verified accounts)."""
+        with self.app.app_context():
+            user = User.query.filter_by(email=email).first()
+            user.email_verified_at = clock.utcnow()
+            db.session.commit()
+
     def questionnaire(self, **extra):
         return self.post("/questions", {**ANSWERS, **extra})
 
@@ -58,12 +66,14 @@ def user_of(email="ana@example.com"):
 # ---------------------------------------------------------------- registration and sign-in
 def test_register_hashes_the_password_and_signs_in(web):
     response = web.register()
-    assert response.status_code == 302 and response.headers["Location"].endswith("/account")
+    assert response.status_code == 302 and response.headers["Location"].endswith("/verify-pending")   # must confirm the e-mail first
     with web.app.app_context():
         user = user_of()
         assert user.password_hash != PASSWORD and PASSWORD not in user.password_hash
         assert user.password_hash.startswith(("scrypt:", "pbkdf2:"))
         assert user.privacy_ack_at is not None and not user.verified
+    assert web.get("/account").status_code == 302            # closed until the e-mail address is confirmed
+    web.verify()
     assert web.get("/account").status_code == 200
 
 
@@ -93,6 +103,7 @@ def test_duplicate_email_is_refused_even_with_different_case(web):
 
 def test_login_logout_and_protected_pages(web):
     web.register()
+    web.verify()
     web.post("/logout")
     assert "/login" in web.get("/account").headers["Location"]
     assert web.login().status_code == 302
@@ -111,13 +122,14 @@ def test_wrong_password_and_unknown_email_look_the_same(web):
 
 
 @pytest.mark.parametrize("target,expected", [
-    ("/diet", "/diet"), ("//evil.example/x", "/account"), ("https://evil.example", "/account"),
-    ("/\\evil.example", "/account"), ("javascript:alert(1)", "/account")])
+    ("/diet", "/diet"), ("//evil.example/x", "/"), ("https://evil.example", "/"),
+    ("/\\evil.example", "/"), ("javascript:alert(1)", "/")])
 def test_redirect_after_login_is_only_ever_on_this_site(web, target, expected):
     web.register()
+    web.verify()
     web.post("/logout")
     response = web.login(next=target)
-    assert response.headers["Location"].endswith(expected)
+    assert urlparse(response.headers["Location"]).path == expected
 
 
 def test_post_without_csrf_token_is_refused(web):
@@ -202,6 +214,7 @@ def test_password_reset_works_once_and_is_generic(web):
 
 def test_change_password_needs_the_current_one(web):
     web.register()
+    web.verify()
     web.post("/account/password", {"current": "wrong wrong wrong", "password": "new passphrase here", "confirm": "new passphrase here"})
     web.post("/logout")
     assert web.login().status_code == 302
@@ -213,6 +226,7 @@ def test_change_password_needs_the_current_one(web):
 # ---------------------------------------------------------------- saved plans and progress
 def make_plan(web, **register_extra):
     web.register(**register_extra)
+    web.verify(register_extra.get("email", "ana@example.com"))
     web.questionnaire()
     with web.app.app_context():
         return plans.active_plan(user_of()).id
@@ -324,6 +338,7 @@ def test_one_user_cannot_see_or_change_anothers_plan(web):
     web.post("/logout")
     bob = Browser(web.app)
     bob.register(email="bob@example.com", name="Bob Das")
+    bob.verify("bob@example.com")
     bob.questionnaire(diet_type="nonveg")
     for url, method in ((f"/plan/{plan_id}", "get"), (f"/plan/{plan_id}/review", "get")):
         assert bob.get(url).status_code == 404
@@ -370,6 +385,7 @@ def test_day7_job_is_created_only_with_consent_at_0900_local(web):
 
 def test_worker_sends_nothing_early_then_exactly_once(web):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()
@@ -387,6 +403,7 @@ def test_worker_sends_nothing_early_then_exactly_once(web):
 
 def test_day7_email_content_and_subject(web):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()
@@ -404,6 +421,7 @@ def test_day7_email_content_and_subject(web):
 
 def test_two_workers_cannot_claim_the_same_job(web):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()
@@ -415,6 +433,7 @@ def test_two_workers_cannot_claim_the_same_job(web):
 
 def test_failed_sending_is_retried_then_marked_failed(web, monkeypatch):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()
@@ -438,6 +457,7 @@ def test_failed_sending_is_retried_then_marked_failed(web, monkeypatch):
 
 def test_crashed_worker_claim_is_recovered(web):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()
@@ -449,6 +469,7 @@ def test_crashed_worker_claim_is_recovered(web):
 
 def test_opting_out_or_replacing_the_plan_cancels_pending_reminders(web):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()
@@ -472,6 +493,7 @@ def test_opting_out_or_replacing_the_plan_cancels_pending_reminders(web):
 
 def test_unsubscribe_link_turns_reminders_off_without_signing_in(web):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         token = tokens.make("unsub", user_of().id)
@@ -486,7 +508,11 @@ def test_unsubscribe_link_turns_reminders_off_without_signing_in(web):
 
 def test_unconfirmed_email_never_receives_a_reminder(web):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
+    with web.app.app_context():                     # the address was confirmed to make the plan, then it is not confirmed any more
+        user_of().email_verified_at = None
+        db.session.commit()
     clock.set_offset(dt.timedelta(days=7))
     with web.app.app_context():
         assert reminders.process_due() == {"cancelled": 1}
@@ -543,6 +569,7 @@ def test_deleting_one_account_leaves_the_other_untouched(web):
     web.post("/logout")
     bob = Browser(web.app)
     bob.register(email="bob@example.com", name="Bob Das")
+    bob.verify("bob@example.com")
     bob.questionnaire()
     bob.post("/account/delete", {"password": PASSWORD, "confirm": "yes"})
     with web.app.app_context():
@@ -585,6 +612,7 @@ def test_changing_language_keeps_the_plan_answers_and_progress(web):
 
 def test_day7_email_is_sent_in_the_users_language(web):
     web.register(language="ta", reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()

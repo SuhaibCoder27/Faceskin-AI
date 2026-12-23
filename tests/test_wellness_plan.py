@@ -183,7 +183,8 @@ def client():
     from app import app
     app.config["TESTING"] = True
     with app.test_client() as c:
-        yield c
+        from conftest import sign_in
+        yield sign_in(c)
 
 
 def token(client):

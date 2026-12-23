@@ -117,6 +117,40 @@ def template_values():
             "js_messages": json.dumps(js, ensure_ascii=False) if js else ""}
 
 
+# Pages anyone may open without signing in. Everything else needs a signed-in, e-mail-verified account.
+PUBLIC_ENDPOINTS = {
+    "static", "about", "privacy",
+    "account.login", "account.register", "account.verify", "account.forgot", "account.reset",
+    "account.set_language", "account.unsubscribe",
+}
+# A signed-in account that has not confirmed its e-mail address may only do these.
+UNVERIFIED_ENDPOINTS = {"account.pending", "account.resend_verification", "account.logout"}
+
+
+def wants_json() -> bool:
+    return request.path.startswith("/api/") or request.path == "/analyse" \
+        or request.headers.get("X-CSRF-Token") is not None or request.is_json
+
+
+@app.before_request
+def require_verified_account():
+    """The server-side gate: it protects pages and API endpoints alike (hiding links is not enough)."""
+    endpoint = request.endpoint
+    if endpoint is None or endpoint in PUBLIC_ENDPOINTS:
+        return None
+    if not current_user.is_authenticated:
+        if wants_json():
+            return jsonify(errors=[translate("Please sign in to continue.")], login=url_for("account.login")), 401
+        target = request.full_path.rstrip("?") if request.method == "GET" and request.path != "/" else None
+        return redirect(url_for("account.login", next=target) if target else url_for("account.login"))
+    if not current_user.verified and endpoint not in UNVERIFIED_ENDPOINTS:
+        if wants_json():
+            return jsonify(errors=[translate("Please confirm your e-mail address to continue.")],
+                           verify=url_for("account.pending")), 403
+        return redirect(url_for("account.pending"))
+    return None
+
+
 @app.before_request
 def check_csrf():
     """Every POST must carry the token from our own pages."""

@@ -1,0 +1,292 @@
+[
+ {
+  "check": "desktop: root URL shows the login screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login"
+ },
+ {
+  "check": "desktop: login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: photo panel shown",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: protected URL redirects to login",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login?next=/results"
+ },
+ {
+  "check": "desktop: show/hide password toggles",
+  "pass": true,
+  "info": "text/password"
+ },
+ {
+  "check": "desktop: wrong credentials show an error and stay on login",
+  "pass": true,
+  "info": "401"
+ },
+ {
+  "check": "desktop: new account lands on the verification-pending screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/verify-pending"
+ },
+ {
+  "check": "desktop: unverified account cannot open the app",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/verify-pending"
+ },
+ {
+  "check": "desktop: verification e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: resend works from the pending screen",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "desktop: resend created a second e-mail",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: verification link opens the homepage",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/"
+ },
+ {
+  "check": "desktop: refresh keeps the session",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/upload"
+ },
+ {
+  "check": "desktop: signed-in person skips the login screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/"
+ },
+ {
+  "check": "desktop: sign out returns to the login screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login"
+ },
+ {
+  "check": "desktop: forgot-password is open without sign-in",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: reset e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: reset sends the person back to sign in",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login"
+ },
+ {
+  "check": "desktop: verified sign-in opens the homepage",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/"
+ },
+ {
+  "check": "desktop: remember-me cookie set",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: login screen in ta",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: ta login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: login screen in hi",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: hi login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: login screen in te",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: te login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: register page keeps the chosen language",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop: dark mode works on login",
+  "pass": true,
+  "info": "dark"
+ },
+ {
+  "check": "desktop: no JavaScript errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile: root URL shows the login screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login"
+ },
+ {
+  "check": "mobile: login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: photo panel hidden",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: protected URL redirects to login",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login?next=/results"
+ },
+ {
+  "check": "mobile: show/hide password toggles",
+  "pass": true,
+  "info": "text/password"
+ },
+ {
+  "check": "mobile: wrong credentials show an error and stay on login",
+  "pass": true,
+  "info": "401"
+ },
+ {
+  "check": "mobile: new account lands on the verification-pending screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/verify-pending"
+ },
+ {
+  "check": "mobile: unverified account cannot open the app",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/verify-pending"
+ },
+ {
+  "check": "mobile: verification e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: resend works from the pending screen",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "mobile: resend created a second e-mail",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: verification link opens the homepage",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/"
+ },
+ {
+  "check": "mobile: refresh keeps the session",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/upload"
+ },
+ {
+  "check": "mobile: signed-in person skips the login screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/"
+ },
+ {
+  "check": "mobile: sign out returns to the login screen",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login"
+ },
+ {
+  "check": "mobile: forgot-password is open without sign-in",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: reset e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: reset sends the person back to sign in",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/login"
+ },
+ {
+  "check": "mobile: verified sign-in opens the homepage",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/"
+ },
+ {
+  "check": "mobile: remember-me cookie set",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: login screen in ta",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: ta login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: login screen in hi",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: hi login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: login screen in te",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: te login has no horizontal scrolling",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: register page keeps the chosen language",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile: dark mode works on login",
+  "pass": true,
+  "info": "dark"
+ },
+ {
+  "check": "mobile: no JavaScript errors",
+  "pass": true,
+  "info": "[]"
+ }
+]

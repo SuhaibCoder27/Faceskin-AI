@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fs.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='icons/logo.svg') }}" type="image/svg+xml">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 {% set icons = url_for('static', filename='img/sprite.svg') %}
+{% set in_app = current_user.is_authenticated and current_user.verified %}
 {% set main_nav = [('index','Home'), ('upload','Analyse'), ('results','Results'), ('my_plan','My wellness plan'), ('about','About')] %}
 {% set plan_nav = [('questions','My questions'), ('my_plan','My wellness plan'), ('skincare_page','Skincare'), ('diet_page','Diet plan'), ('exercise_page','Exercise'), ('lifestyle_page','Lifestyle'), ('bmi_page','BMI calculator'), ('report_page','Report')] %}
 {% set analyse_pages = ['upload', 'scanner', 'dashboard'] %}
@@ -25,16 +26,16 @@
     <a class="wordmark" href="{{ url_for('index') }}" aria-label="FaceSkin AI, home">
       <svg class="ico" aria-hidden="true"><use href="{{ icons }}#i-leaf"/></svg>FaceSkin<em>AI</em>
     </a>
-    <nav class="primary-nav" aria-label="Main navigation">
+    {% if in_app %}<nav class="primary-nav" aria-label="Main navigation">
       {% for endpoint, label in main_nav %}
         {% set here = request.endpoint == endpoint or (endpoint == 'upload' and request.endpoint in analyse_pages) or (endpoint == 'my_plan' and request.endpoint in plan_pages) %}
         <a href="{{ url_for(endpoint) }}" {% if here %}aria-current="page"{% endif %}>{{ t(label) }}</a>
       {% endfor %}
-    </nav>
+    </nav>{% endif %}
     <div class="header-tools">
-      {% if current_user.is_authenticated %}
+      {% if in_app %}
         <a class="account-link" href="{{ url_for('account.home') }}" {% if request.endpoint and request.endpoint.startswith('account.') %}aria-current="page"{% endif %}>{{ t('My account') }}</a>
-      {% else %}
+      {% elif not current_user.is_authenticated %}
         <a class="account-link" href="{{ url_for('account.login') }}">{{ t('Sign in') }}</a>
       {% endif %}
       <details class="lang-menu">
@@ -57,6 +58,7 @@
 
 <nav class="nav-sheet" id="nav-sheet" aria-label="Menu">
   <div class="container">
+    {% if in_app %}
     <p class="nav-group">Analyse</p>
     {% for endpoint, label in [('index','Home'), ('upload','Upload photo'), ('scanner','Face scanner'), ('results','Results')] %}
       <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ t(label) }}</a>
@@ -65,10 +67,11 @@
     {% for endpoint, label in plan_nav %}
       <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ t(label) }}</a>
     {% endfor %}
+    {% endif %}
     <p class="nav-group">Account</p>
     {% if current_user.is_authenticated %}
-      <a href="{{ url_for('account.home') }}">{{ t('My account') }}</a>
-      <a href="{{ url_for('account.profile') }}">{{ t('Profile and reminders') }}</a>
+      {% if in_app %}<a href="{{ url_for('account.home') }}">{{ t('My account') }}</a>
+      <a href="{{ url_for('account.profile') }}">{{ t('Profile and reminders') }}</a>{% endif %}
       <form method="post" action="{{ url_for('account.logout') }}" class="signout-row"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ t('Sign out') }}</button></form>
     {% else %}
       <a href="{{ url_for('account.login') }}">{{ t('Sign in') }}</a>
@@ -80,7 +83,7 @@
       {% for code, name in languages.items() %}<button type="submit" name="language" value="{{ code }}" lang="{{ code }}" {% if code == language %}aria-current="true"{% endif %}>{{ name }}</button>{% endfor %}
     </form>
     <p class="nav-group">More</p>
-    {% for endpoint, label in [('dashboard','Dashboard'), ('about','About'), ('privacy','Privacy'), ('settings','Settings')] %}
+    {% for endpoint, label in ([('dashboard','Dashboard'), ('about','About'), ('privacy','Privacy'), ('settings','Settings')] if in_app else [('about','About'), ('privacy','Privacy')]) %}
       <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ t(label) }}</a>
     {% endfor %}
   </div>
@@ -106,8 +109,8 @@
     <nav class="footer-links" aria-label="Footer">
       <a href="{{ url_for('privacy') }}">{{ t('Privacy') }}</a>
       <a href="{{ url_for('about') }}">{{ t('About') }}</a>
-      <a href="{{ url_for('dashboard') }}">{{ t('Dashboard') }}</a>
-      <a href="{{ url_for('settings') }}">{{ t('Settings') }}</a>
+      {% if in_app %}<a href="{{ url_for('dashboard') }}">{{ t('Dashboard') }}</a>
+      <a href="{{ url_for('settings') }}">{{ t('Settings') }}</a>{% endif %}
     </nav>
   </div>
 </footer>

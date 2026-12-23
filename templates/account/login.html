@@ -1,14 +1,47 @@
 {% extends "base.html" %}
 {% import "macros.html" as ui %}
 {% block title %}{{ t('Sign in') }}{% endblock %}
+{% block body_class %}auth-page{% endblock %}
 {% block content %}
-{{ ui.page_header(t('Sign in'), t('Welcome back. Your saved plan and progress are waiting.')) }}
-<div class="container"><form method="post" class="auth-card stack-form">
-  {{ ui.csrf() }}<input type="hidden" name="next" value="{{ next }}">
-  <div class="field"><label for="email">{{ t('E-mail address') }}</label><input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" required autofocus></div>
-  <div class="field"><label for="password">{{ t('Password') }}</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
-  <div class="field"><label class="check"><input type="checkbox" name="remember" value="yes"><span>{{ t('Keep me signed in on this device') }}</span></label></div>
-  <button class="btn btn-lg" type="submit">{{ t('Sign in') }}</button>
-  <p class="auth-links"><a href="{{ url_for('account.forgot') }}">{{ t('Forgot your password?') }}</a><a href="{{ url_for('account.register') }}">{{ t('Create an account') }}</a></p>
-</form></div>
+<div class="auth-split">
+  <aside class="auth-visual" aria-label="{{ t('FaceSkin AI') }}">
+    <img src="{{ url_for('static', filename='img/photos/care-aloe-gel.webp') }}" alt="" width="1200" height="900" fetchpriority="high" decoding="async">
+    <div class="auth-visual-text">
+      <p class="auth-brand"><svg class="ico" aria-hidden="true"><use href="{{ url_for('static', filename='img/sprite.svg') }}#i-leaf"/></svg>FaceSkin<em>AI</em></p>
+      <h2>{{ t('Healthy skin begins with small, steady habits.') }}</h2>
+      <p>{{ t('Gentle, personal wellness guidance for your skin.') }}</p>
+      <a class="photo-credit" href="{{ url_for('about') }}#photo-credits">{{ t('Photo credit') }}</a>
+    </div>
+  </aside>
+  <section class="auth-panel" aria-labelledby="login-title">
+    <div class="auth-panel-inner">
+      <div class="auth-top">
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="{{ t('Switch light or dark mode') }}">
+          <svg class="ico ico-moon" aria-hidden="true"><use href="{{ url_for('static', filename='img/sprite.svg') }}#i-moon"/></svg>
+          <svg class="ico ico-sun" aria-hidden="true"><use href="{{ url_for('static', filename='img/sprite.svg') }}#i-sun"/></svg>
+        </button>
+      </div>
+      <h1 id="login-title">{{ t('Welcome back') }}</h1>
+      <p class="lead">{{ t('Sign in to open your skin wellness plan.') }}</p>
+      <form method="post" class="stack-form" action="{{ url_for('account.login') }}">
+        {{ ui.csrf() }}<input type="hidden" name="next" value="{{ next }}">
+        <div class="field"><label for="email">{{ t('E-mail address') }}</label><input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" required autofocus></div>
+        <div class="field"><label for="password">{{ t('Password') }}</label>
+          <div class="pw-wrap"><input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" data-pw-toggle="password" data-show="{{ t('Show') }}" data-hide="{{ t('Hide') }}" aria-pressed="false" aria-label="{{ t('Show password') }}">{{ t('Show') }}</button></div></div>
+        <div class="auth-row">
+          <label class="check"><input type="checkbox" name="remember" value="yes"><span>{{ t('Remember me') }}</span></label>
+          <a href="{{ url_for('account.forgot') }}">{{ t('Forgot your password?') }}</a>
+        </div>
+        <button class="btn btn-lg" type="submit">{{ t('Sign in') }}</button>
+      </form>
+      <p class="auth-create">{{ t('New to FaceSkin AI?') }} <a href="{{ url_for('account.register') }}"><strong>{{ t('Create an account') }}</strong></a></p>
+      <form method="post" action="{{ url_for('account.set_language') }}" class="lang-row auth-lang" aria-label="{{ t('Language') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="/login">
+        {% for code, name in languages.items() %}<button type="submit" name="language" value="{{ code }}" lang="{{ code }}" {% if code == language %}aria-current="true"{% endif %}>{{ name }}</button>{% endfor %}
+      </form>
+    </div>
+  </section>
+</div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

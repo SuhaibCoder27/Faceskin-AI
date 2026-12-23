@@ -90,6 +90,12 @@ def start_session(user, remember=False) -> None:
     db.session.commit()
 
 
+def landing(user=None):
+    """Where a signed-in person goes: the homepage, or the confirmation screen if the e-mail is unconfirmed."""
+    user = user or current_user
+    return url_for("index") if user.verified else url_for("account.pending")
+
+
 def dev_preview_link(link: str):
     """In preview mode, on this computer only, show the link that would have been e-mailed."""
     if mailer.mode() == "preview" and request.remote_addr in ("127.0.0.1", "::1"):
@@ -127,7 +133,7 @@ def set_language():
 @bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("account.home"))
+        return redirect(landing())
     form = request.form
     if request.method == "POST":
         name = " ".join(form.get("full_name", "").split())[:120]
@@ -165,15 +171,15 @@ def register():
             flash(T("Your account was created, but the confirmation e-mail could not be sent. You can ask for it again after signing in."), "warning")
         start_session(user)
         session["verify_preview"] = verify_link(user) if mailer.mode() == "preview" else None
-        flash(T("Welcome! Your account is ready."), "success")
-        return redirect(url_for("account.home"))
+        flash(T("Welcome! Your account is ready. Please confirm your e-mail address to continue."), "success")
+        return redirect(url_for("account.pending"))
     return render_template("account/register.html", form=form, languages=LANGUAGES)
 
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("account.home"))
+        return redirect(landing())
     nxt = request.values.get("next", "")
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
@@ -191,7 +197,9 @@ def login():
         LoginAttempt.query.filter_by(key=email_key(email)).delete()
         db.session.commit()
         start_session(user, remember=request.form.get("remember") == "yes")
-        return redirect(safe_next(nxt) or url_for("account.home"))
+        if not user.verified:
+            return redirect(url_for("account.pending"))
+        return redirect(safe_next(nxt) or url_for("index"))
     return render_template("account/login.html", next=nxt, email="")
 
 
@@ -203,10 +211,11 @@ def logout():
     if sid:
         session_store.delete(sid)           # the in-memory photo and answers go too
     session.clear()
+    session["_remember"] = "clear"           # logout_user() asked for this, but clearing the session dropped it: the cookie must go
     if lang:
         session["language"] = lang
     flash(T("You have been signed out."), "success")
-    return redirect(url_for("index"))
+    return redirect(url_for("account.login"))
 
 
 @bp.route("/verify/<token>")
@@ -220,7 +229,7 @@ def verify(token):
         user.email_verified_at = clock.utcnow()
         db.session.commit()
     flash(T("Your e-mail address is confirmed."), "success")
-    return redirect(url_for("account.home") if current_user.is_authenticated else url_for("account.login"))
+    return redirect(url_for("index") if current_user.is_authenticated else url_for("account.login"))
 
 
 @bp.route("/verify/resend", methods=["POST"])
@@ -238,7 +247,16 @@ def resend_verification():
                 session["verify_preview"] = verify_link(current_user) if mailer.mode() == "preview" else None
             except mailer.MailError:
                 flash(T("The e-mail could not be sent. Please try again later."), "warning")
-    return redirect(url_for("account.home"))
+    return redirect(landing())
+
+
+@bp.route("/verify-pending")
+@login_required
+def pending():
+    """Shown to a signed-in account whose e-mail address is not confirmed yet."""
+    if current_user.verified:
+        return redirect(url_for("index"))
+    return render_template("account/pending.html", verify_preview=session.get("verify_preview"))
 
 
 @bp.route("/forgot", methods=["GET", "POST"])
@@ -475,7 +493,7 @@ def delete_account():
         session_store.delete(sid)
     session.clear()
     flash(T("Your account and all of its data were deleted."), "success")
-    return redirect(url_for("index"))
+    return redirect(url_for("account.login"))
 
 
 @bp.route("/unsubscribe/<token>", methods=["GET", "POST"])
@@ -484,7 +502,7 @@ def unsubscribe(token):
     user = db.session.get(User, found[0]) if found else None
     if not user:
         flash(T("This link is not valid."), "danger")
-        return redirect(url_for("index"))
+        return redirect(url_for("account.login"))
     if request.method == "POST":
         prefs = plans.preferences_for(user)
         prefs.reminders_enabled = False

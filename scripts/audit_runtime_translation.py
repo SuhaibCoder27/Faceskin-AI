@@ -31,10 +31,32 @@ from app import app  # noqa: E402
 from modules import i18n  # noqa: E402
 
 PAGES = ["/", "/upload", "/scanner", "/results", "/questions", "/my-plan", "/skincare", "/diet", "/exercise",
-         "/lifestyle", "/bmi", "/report", "/dashboard", "/settings", "/about", "/privacy", "/login", "/register", "/forgot"]
+         "/lifestyle", "/bmi", "/report", "/dashboard", "/settings", "/about", "/privacy"]
+PUBLIC_PAGES = ["/login", "/register", "/forgot", "/about", "/privacy"]      # what a visitor sees before signing in
+
+
+def signed_in(client, verified=True):
+    """A signed-in session for the sample person (the whole app needs a verified account)."""
+    from extensions import db
+    from models import User
+    from modules import clock
+    email = "audit@example.com" if verified else "pending@example.com"
+    with app.app_context():
+        user = User.query.filter_by(email=email).first()
+        if user is None:
+            user = User(email=email, full_name="Audit Person", language="en", password_hash="x", privacy_ack_at=clock.utcnow(),
+                        email_verified_at=clock.utcnow() if verified else None)
+            db.session.add(user)
+            db.session.commit()
+        uid = user.id
+    with client.session_transaction() as session:
+        session["_user_id"] = str(uid)
+        session["_fresh"] = True
+    return client
 ALLOWED = {"FaceSkin", "kcal", "SPF", "PDF", "WHO", "UTC", "BMI", "OpenCV", "Surya", "Namaskar", "PA", "URL", "MB", "JPG",
            "PNG", "WEBP", "AI", "ACNE", "MediaPipe", "Keras", "TensorFlow", "Asia", "Kolkata", "DermNet", "ICCV", "USDA",
            "Hayashi", "CSRF", "SMTP", "Gmail", "CC", "BY", "SA", "GL", "IST", "Noto", "Sans", "non", "comedogenic", "pH", "PCA", "UVA", "UVB", "INDB", "kaolin", "Multani", "mitti", "fuller", "earth", "Sobel", "CIELAB", "Local", "Binary", "Patterns", "LBP", "Playfair", "Display", "Manrope", "Flask", "Python", "NumPy", "Pandas", "scikit", "learn", "SQLite", "ReportLab", "YuNet", "DNN", "MobileNetV2", "EfficientNetB0", "Chart", "DOI", "app", "WebP", "Wikimedia", "Commons", "Creative", "SIL", "Open", "Font", "License", "FoodData", "Central", "macro", "SR", "Legacy", "Language", "Deep", "Learning", "Powered", "Facial", "Applied", "Sciences", "Educational", "Research", "Institute", "Lao", "Dynamic", "Personalized", "Recipe", "Recommendations", "Based", "Recognition", "Technology", "TensorFlow", "MediaPipe", "OpenCV", "Landmarker", "Face", "Information", "Tech"}
+ALLOWED |= {"pending", "example", "com", "Audit", "Person"}          # the sample accounts' own names and e-mail addresses
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 CREDIT = re.compile(r"\.(webp|jpg|JPG)\b|^(AlexanderVanLoon|Ellywa|Compassfoodie|Nandhinikandhasamy|Mohamed Shareef|Narayanan|Prof\.|Dhanush)")
 RAW_PREFIXES = ("Allergy ingredients to look for", "Allergies you typed are matched")
@@ -86,7 +108,7 @@ def audit(langs, count=40):
     found = {}
     from werkzeug.datastructures import MultiDict  # noqa: F401
     for idx, persona in enumerate(personas(count)):
-        client = app.test_client()
+        client = signed_in(app.test_client())
         if idx % 2 == 0:                       # half of the people also upload a photo
             client.post("/analyse", data={"consent": "yes", "image": (__import__("io").BytesIO(photo), "f.png")},
                         headers={"X-CSRF-Token": _tok(client)}, content_type="multipart/form-data")
@@ -94,8 +116,12 @@ def audit(langs, count=40):
         data["csrf_token"] = _tok(client)
         client.post("/questions", data=data)
         pages = PAGES if idx < 6 else ["/my-plan", "/skincare", "/diet", "/exercise", "/lifestyle", "/results"]
-        for url in pages:
-            body = client.get(url).get_data(as_text=True)
+        visits = [(client, url) for url in pages]
+        if idx < 6:                            # the screens that come before the app opens
+            visits += [(app.test_client(), url) for url in PUBLIC_PAGES]
+            visits += [(signed_in(app.test_client(), verified=False), "/verify-pending")]
+        for browser, url in visits:
+            body = browser.get(url).get_data(as_text=True)
             for node in text_nodes(body):
                 for unit in _units(node):
                     for lang in langs:

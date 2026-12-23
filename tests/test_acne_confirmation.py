@@ -1,4 +1,5 @@
 """An experimental AI acne grade must not drive advice until the person accepts it."""
+from conftest import sign_in
 from modules import diet, skincare
 
 SEVERE = {"available": True, "label": "severe", "uncertain": False, "confidence": 85,
@@ -40,6 +41,6 @@ def test_skincare_page_offers_accept_or_reject(monkeypatch):
     monkeypatch.setattr(app_module, "current", lambda: {"analysis": {"acne": SEVERE, "skin_type": {"available": False}},
                                                         "profile": {}})
     app_module.app.config["TESTING"] = True
-    page = app_module.app.test_client().get("/skincare").get_data(as_text=True)
+    page = sign_in(app_module.app.test_client()).get("/skincare").get_data(as_text=True)
     assert "Experimental AI suggestion" in page and 'value="accept"' in page and 'value="reject"' in page
     assert "not a diagnosis" in page

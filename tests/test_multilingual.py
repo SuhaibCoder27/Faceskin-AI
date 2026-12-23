@@ -76,7 +76,8 @@ def _token(client):
 
 
 def test_language_selector_is_in_the_desktop_header_and_the_mobile_menu(account_env):
-    page = account_env.test_client().get("/").get_data(as_text=True)
+    from conftest import sign_in
+    page = sign_in(account_env.test_client()).get("/").get_data(as_text=True)
     assert 'class="lang-menu"' in page and 'class="lang-row"' in page
     for name in ("English", "தமிழ்", "हिन्दी", "తెలుగు"):
         assert page.count(name) >= 2
@@ -134,6 +135,7 @@ def test_saved_plan_pdf_in_every_language(account_env, lang):
     from models import User, WellnessPlan
     b = Browser(account_env)
     b.register(language=lang)
+    b.verify()
     b.questionnaire()
     with account_env.app_context():
         pdf = report_generator.create_saved_plan_report(WellnessPlan.query.first(), User.query.first()).getvalue()

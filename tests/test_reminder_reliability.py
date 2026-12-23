@@ -17,6 +17,7 @@ SCRIPT = {"ta": r"[\u0B80-\u0BFF]", "hi": r"[\u0900-\u097F]", "te": r"[\u0C00-\u
 
 def _ready(web, **extra):
     web.register(reminders="yes", **extra)
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         verify_user()
@@ -86,6 +87,7 @@ def test_worker_main_sends_without_any_browser_session(web, monkeypatch):
 @pytest.mark.parametrize("lang", ["ta", "hi", "te"])
 def test_reminder_verification_and_reset_emails_follow_the_profile_language(web, lang):
     web.register(language=lang, reminders="yes")
+    web.verify()
     web.questionnaire()
     with web.app.app_context():
         subjects = [r.subject for r in EmailDeliveryRecord.query.filter_by(kind="verify")]

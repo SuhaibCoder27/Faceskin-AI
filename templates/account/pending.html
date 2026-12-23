@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Confirm your e-mail address') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Confirm your e-mail address'), t('We sent a confirmation link to {email}. Open it to start using FaceSkin AI.', email=current_user.email), t('One more step')) }}
+<div class="container"><div class="auth-card stack-form pending-card">
+  <ol class="pending-steps">
+    <li>{{ t('Open the e-mail from FaceSkin AI. Check your spam folder too.') }}</li>
+    <li>{{ t('Select the Confirm e-mail address button.') }}</li>
+    <li>{{ t('Come back here and continue.') }}</li>
+  </ol>
+  {% if verify_preview %}<div class="dev-preview"><strong>{{ t('Development preview (no e-mail was sent).') }}</strong><br><a href="{{ verify_preview }}">{{ verify_preview }}</a></div>{% endif %}
+  <form method="post" action="{{ url_for('account.resend_verification') }}">{{ ui.csrf() }}<button class="btn btn-lg" type="submit">{{ t('Send the e-mail again') }}</button></form>
+  <a class="btn btn-quiet" href="{{ url_for('index') }}">{{ t('I have confirmed my e-mail address') }}</a>
+  <form method="post" action="{{ url_for('account.logout') }}">{{ ui.csrf() }}<button class="btn btn-quiet btn-sm" type="submit">{{ t('Sign out') }}</button></form>
+</div></div>
+{% endblock %}

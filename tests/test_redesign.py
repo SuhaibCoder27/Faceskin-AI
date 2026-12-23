@@ -107,7 +107,8 @@ def client():
     from app import app
     app.config["TESTING"] = True
     with app.test_client() as c:
-        yield c
+        from conftest import sign_in
+        yield sign_in(c)
 
 
 def test_header_and_skip_link_on_every_page(client):
@@ -119,7 +120,7 @@ def test_header_and_skip_link_on_every_page(client):
 
 def test_questionnaire_is_five_steps_and_still_one_form(client):
     page = client.get("/questions").get_data(as_text=True)
-    assert page.count('class="wizard-step') == 5 and len(__import__("re").findall(r'<form(?![^>]*/language)', page)) == 1   # the two language switchers are separate forms
+    assert page.count('class="wizard-step') == 5 and len(__import__("re").findall(r'<form(?![^>]*/(?:language|logout))', page)) == 1   # the two language switchers and the sign-out button are separate forms
     for field in ("age_range", "diet_type", "skin_feel", "tight_after_wash", "wake", "sleep"):
         assert f'name="{field}"' in page, field
 

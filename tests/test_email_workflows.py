@@ -47,7 +47,7 @@ def test_unwritable_preview_folder_is_reported_not_a_500(web, monkeypatch):
     monkeypatch.setattr(mailer.Path, "write_bytes", boom)
     r = web.register()
     assert r.status_code == 302                                    # the account exists and the page still loads
-    page = web.get("/account").get_data(as_text=True)
+    page = web.get("/verify-pending").get_data(as_text=True)       # the sign-in screen for unconfirmed accounts
     assert "could not be sent" in page or "confirm" in page.lower()
     with web.app.app_context():
         assert User.query.count() == 1
@@ -214,9 +214,8 @@ def test_application_logging_is_not_disabled():
 # ---- Day-7 reminder end to end with the new mailer
 def test_day7_reminder_survives_a_failed_attempt_then_sends_once(web, monkeypatch):
     web.register(reminders="yes")
+    web.verify()
     web.questionnaire()
-    with web.app.app_context():
-        verify_user()
     clock.set_offset(dt.timedelta(days=7))
     real = mailer.Path.write_bytes
     monkeypatch.setattr(mailer.Path, "write_bytes", lambda *a, **k: (_ for _ in ()).throw(OSError("disk")))
