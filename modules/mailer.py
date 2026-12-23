@@ -4,12 +4,16 @@ MAIL_MODE=preview (the default): the message is written to instance/mail_preview
 computer. The delivery record says "previewed", never "sent".
 MAIL_MODE=smtp: the message is handed to the SMTP server named in the environment. Credentials are never logged.
 """
+import hashlib
+import html as htmllib
 import logging
+import os
 import re
 import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
+from pathlib import Path
 
 import config
 from extensions import db
@@ -30,6 +34,42 @@ def mode() -> str:
 
 class MailError(Exception):
     pass
+
+
+_SAGE, _SAGE_DARK, _IVORY, _INK, _MUTED = "#4f7560", "#3d5d4c", "#f8f6f1", "#222c28", "#5c6a63"
+
+
+def _branded_html(lang: str, subject: str, lines: list, button_label: str, link: str, T) -> str:
+    """Table-based HTML that survives Gmail and phones: sage banner, ivory page, one clear button, plain link below."""
+    esc = lambda x: htmllib.escape(str(x), quote=True)          # noqa: E731
+    font = ("'Noto Sans Tamil','Noto Sans Devanagari','Noto Sans Telugu','Segoe UI',Helvetica,Arial,sans-serif")
+    body = []
+    for line in lines:
+        if line.startswith("http"):
+            if line != link:                                      # e.g. the unsubscribe link of the Day-7 reminder
+                body.append(f'<p style="margin:0 0 14px;font-size:14px;word-break:break-all"><a href="{esc(line)}" style="color:{_SAGE_DARK}">{esc(line)}</a></p>')
+            continue                                              # the main link is the button and a plain link below
+        body.append(f'<p style="margin:0 0 14px;font-size:16px;line-height:1.7;color:{_INK}">{esc(line)}</p>')
+    action = ""
+    if link:
+        action = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr>'
+                  f'<td style="background:{_SAGE};border-radius:8px"><a href="{esc(link)}" style="display:inline-block;'
+                  f'padding:13px 26px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none">{esc(button_label)}</a>'
+                  f'</td></tr></table>'
+                  f'<p style="margin:0 0 6px;font-size:13px;line-height:1.6;color:{_MUTED}">{esc(T("If the button does not work, copy this link into your browser:"))}</p>'
+                  f'<p style="margin:0;font-size:13px;line-height:1.6;word-break:break-all"><a href="{esc(link)}" style="color:{_SAGE_DARK}">{esc(link)}</a></p>')
+    footer = esc(T("Awareness and general wellness only. Not a medical diagnosis."))
+    return (f'<!doctype html><html lang="{esc(lang)}"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(subject)}</title></head>'
+            f'<body style="margin:0;padding:0;background:{_IVORY};font-family:{font}">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{_IVORY}"><tr><td align="center" style="padding:24px 12px">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e3e6df">'
+            f'<tr><td style="background:{_SAGE};padding:22px 28px"><span style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:.2px">FaceSkin AI</span><br>'
+            f'<span style="font-size:13px;color:#e4eee8">{esc(T("Analyse Your Skin. Personalize Your Wellness."))}</span></td></tr>'
+            f'<tr><td style="padding:28px">{"".join(body)}{action}</td></tr>'
+            f'<tr><td style="padding:16px 28px;background:{_IVORY};font-size:12px;line-height:1.6;color:{_MUTED}">{footer}</td></tr>'
+            f'</table></td></tr></table></body></html>')
+
 
 
 def render(kind: str, lang: str, **v) -> tuple:
@@ -59,34 +99,57 @@ def render(kind: str, lang: str, **v) -> tuple:
     else:
         raise ValueError(kind)
     text = "\n\n".join(lines)
-    html_lines = []
-    for line in lines:
-        if line.startswith("http"):
-            html_lines.append(f'<p><a href="{line}">{line}</a></p>')
-        else:
-            html_lines.append("<p>" + line.replace("&", "&amp;").replace("<", "&lt;") + "</p>")
-    font = "'Noto Sans Tamil','Noto Sans Devanagari','Noto Sans Telugu',Segoe UI,Arial,sans-serif"
-    html = (f'<!doctype html><html lang="{lang}"><body style="font-family:{font};color:#222C28;line-height:1.7;'
-            f'max-width:34rem;margin:auto;padding:1rem">{"".join(html_lines)}</body></html>')
+    button = {"verify": ("Confirm e-mail address", v.get("link")), "reset": ("Choose a new password", v.get("link")),
+              "day7": ("Open my dashboard", v.get("link"))}[kind]
+    html = _branded_html(lang, subject, lines, T(button[0]), button[1], T)
     return subject, text, html
 
 
+def _long(path: Path) -> Path:
+    """Windows stops at 260 characters; this project folder is deep, so use the extended-length form."""
+    if os.name == "nt":
+        absolute = str(path.resolve())
+        if not absolute.startswith("\\\\?\\"):
+            return Path("\\\\?\\" + absolute)
+    return path
+
+
+def _fail(record, error) -> None:
+    """Keep a clear record of a failed message (no address, no secret), then tell the caller."""
+    record.status = "failed"
+    record.error = (type(error).__name__ + ": " + re.sub(r"\S*@\S*", "<address>", str(error)))[:290]
+    db.session.add(record)
+    db.session.commit()
+    log.warning("E-mail '%s' failed: %s", record.kind, record.error)
+    raise MailError(record.error) from None
+
+
 def send(kind: str, to: str, user_id: int, lang: str, job_id=None, **values) -> EmailDeliveryRecord:
-    """Deliver or preview one message and record what happened. Raises MailError if SMTP fails."""
-    subject, text, html = render(kind, lang, **values)
-    msg = EmailMessage()
-    msg["Subject"], msg["From"], msg["To"] = subject, config.MAIL_FROM, to
-    msg["Date"], msg["Message-ID"] = formatdate(localtime=False), make_msgid(domain="faceskin.local")
-    msg.set_content(text)
-    msg.add_alternative(html, subtype="html")
-    record = EmailDeliveryRecord(user_id=user_id, job_id=job_id, kind=kind, subject=subject,
-                                 mode=mode(), status="previewed")
+    """Deliver or preview one message and record what happened. Raises MailError if it could not be done.
+
+    Whatever goes wrong (template, SMTP, or writing the preview file) is recorded as a failed message and raised as
+    MailError, so the website can show a clear message instead of an error page."""
+    record = EmailDeliveryRecord(user_id=user_id, job_id=job_id, kind=kind, subject=kind, mode=mode(), status="previewed")
+    try:
+        subject, text, html = render(kind, lang, **values)
+        record.subject = subject[:200]
+        msg = EmailMessage()
+        msg["Subject"], msg["From"], msg["To"] = subject, config.MAIL_FROM, to
+        msg["Date"], msg["Message-ID"] = formatdate(localtime=False), make_msgid(domain="faceskin.local")
+        msg.set_content(text)
+        msg.add_alternative(html, subtype="html")
+    except Exception as error:
+        _fail(record, error)
     if mode() == "preview":
-        config.MAIL_PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
-        stamp = clock.utcnow().strftime("%Y%m%d-%H%M%S-%f")
-        safe = re.sub(r"[^a-z0-9]+", "_", to.lower())
-        (config.MAIL_PREVIEW_DIR / f"{stamp}_{kind}_{safe}.eml").write_bytes(bytes(msg))
-        (config.MAIL_PREVIEW_DIR / f"{stamp}_{kind}_{safe}.html").write_text(html, encoding="utf-8")
+        try:
+            folder = _long(config.MAIL_PREVIEW_DIR)
+            folder.mkdir(parents=True, exist_ok=True)
+            tag = hashlib.sha1(to.lower().encode()).hexdigest()[:6]
+            stem = f"{clock.utcnow():%m%d-%H%M%S%f}_{kind}_{tag}"
+            (folder / f"{stem}.eml").write_bytes(bytes(msg))
+            (folder / f"{stem}.html").write_text(html, encoding="utf-8")
+        except OSError as error:
+            _fail(record, error)
         db.session.add(record)
         db.session.commit()
         log.info("Preview e-mail '%s' written (nothing was sent).", kind)
@@ -98,14 +161,9 @@ def send(kind: str, to: str, user_id: int, lang: str, job_id=None, **values) -> 
             if config.SMTP_USERNAME:
                 server.login(config.SMTP_USERNAME, config.SMTP_PASSWORD)
             server.send_message(msg)
-        record.status = "sent"
     except Exception as error:                          # never include credentials in the message
-        record.status = "failed"
-        record.error = type(error).__name__ + ": " + re.sub(r"\S*@\S*", "<address>", str(error))[:200]
-        db.session.add(record)
-        db.session.commit()
-        log.warning("E-mail '%s' failed: %s", kind, record.error)
-        raise MailError(record.error)
+        _fail(record, error)
+    record.status = "sent"
     db.session.add(record)
     db.session.commit()
     return record

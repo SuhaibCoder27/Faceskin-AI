@@ -85,3 +85,19 @@ one-click unsubscribe link.
 closed, but only while the worker is running on a computer that is on and online. If the computer is switched off,
 nothing is sent; overdue reminders are sent when the worker starts again. Gmail has daily sending limits (about
 500 messages a day for a personal account), which is plenty for a student project but not for a public service.
+
+## Troubleshooting: "Error 500" when registering (fixed)
+Symptom: registering produced HTTP 500, the account was created, no confirmation e-mail arrived and "Send the e-mail
+again" also gave 500, although `send-test-email` worked.
+
+Cause: the website process that answered was still in **preview mode** (it had been started before `.env` was changed;
+`.env` is read only when a program starts) and preview mode wrote the e-mail file to
+`instance/mail_preview/<long name containing the address>.eml`. This project sits in a very deep Windows folder, so the
+full path passed Windows' 260-character limit and `write_bytes` raised `FileNotFoundError`. That error was not a
+`MailError`, so nothing handled it. (Two servers were also listening on port 5000, so requests could reach either.)
+The CLI command never touches the preview folder, which is why it worked.
+
+Fixes: short preview file names (no address), Windows long-path form, every e-mail failure (template, SMTP or file) is
+stored as a failed delivery record and shown as a normal message, and logging is no longer switched off by the
+database-migration step (that is why no traceback had appeared in the server log).
+**After any change to `.env`, stop the website and the worker and start them again.** Run only one website process.
