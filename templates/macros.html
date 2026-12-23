@@ -88,7 +88,7 @@
       {{ result.spot_check.spots }} acne-like spot(s) found (needs {{ result.spot_check.needed }}). Thresholds are unvalidated; it can be wrong.</p>
   {% endif %}
   {% if result and result.available and result.needs_confirmation and result.uncertain %}
-    <p class="small">Too uncertain to use for advice. Enter your own on the <a href="{{ url_for('skincare_page') }}">Skincare page</a>.</p>
+    <p class="small">Too uncertain to use for advice. <a href="{{ url_for('skincare_page') }}">Enter your own on the Skincare page.</a></p>
   {% elif result and result.available and result.needs_confirmation %}
     <p class="small">Used for advice only after you accept it on the <a href="{{ url_for('skincare_page') }}">Skincare page</a>.</p>
   {% endif %}

@@ -37,7 +37,7 @@ def classify(strings):
     return need, skip
 
 
-KEEP = {"FaceSkin", "kcal", "SPF", "PDF", "WHO", "UTC", "BMI", "OpenCV", "Surya", "Namaskar", "Tadasana", "Vrikshasana", "Balasana", "PA", "URL", "MB", "JPG", "PNG", "WEBP"}
+KEEP = {"Tech", "WebP", "FoodData", "Central", "SIL", "Open", "Font", "License", "Wikimedia", "Commons", "Creative", "Playfair", "Display", "Manrope", "non", "comedogenic", "Language", "macro", "Legacy", "ACNE", "FaceSkin", "kcal", "SPF", "PDF", "WHO", "UTC", "BMI", "OpenCV", "Surya", "Namaskar", "Tadasana", "Vrikshasana", "Balasana", "PA", "URL", "MB", "JPG", "PNG", "WEBP"}
 
 
 def fully(text, lang):
@@ -58,7 +58,7 @@ def main():
             whole = [s for s in need if fully(s, lang)]
             row[lang] = (f"{len(whole)} / {len(need)} fully translated ({100 * len(whole) // max(1, len(need))}%); "
                          f"{len(done) - len(whole)} partly")
-            row["missing_" + lang] = [s for s in need if i18n.translate_text(s, lang) == s]
+            row["missing_" + lang] = [s for s in need if not fully(s, lang)]       # untranslated or only partly translated
         report[name] = row
     out = ROOT / "documentation" / "i18n" / "coverage.json"
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -109,3 +109,31 @@ def send(kind: str, to: str, user_id: int, lang: str, job_id=None, **values) -> 
     db.session.add(record)
     db.session.commit()
     return record
+
+
+def status() -> dict:
+    """What the mail settings are, without any secret (for `flask email-status`)."""
+    return {"mode": mode(), "MAIL_MODE": config.MAIL_MODE, "SMTP_HOST": config.SMTP_HOST or "(not set)",
+            "SMTP_PORT": config.SMTP_PORT, "TLS": config.SMTP_USE_TLS,
+            "SMTP_USERNAME set": bool(config.SMTP_USERNAME), "SMTP_PASSWORD set": bool(config.SMTP_PASSWORD),
+            "MAIL_FROM": config.MAIL_FROM}
+
+
+def send_test(to: str) -> None:
+    """Send one plain test message over SMTP. Only `flask send-test-email --confirm` calls this."""
+    if not smtp_ready():
+        raise MailError("MAIL_MODE is not 'smtp' or SMTP_HOST/MAIL_FROM is empty, so nothing was sent.")
+    msg = EmailMessage()
+    msg["Subject"], msg["From"], msg["To"] = "FaceSkin AI test e-mail", config.MAIL_FROM, to
+    msg["Date"], msg["Message-ID"] = formatdate(localtime=False), make_msgid(domain="faceskin.local")
+    msg.set_content("This is a test message from your FaceSkin AI installation. Mail delivery works. "
+                    "You can ignore this message.")
+    try:
+        with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as server:
+            if config.SMTP_USE_TLS:
+                server.starttls(context=ssl.create_default_context())
+            if config.SMTP_USERNAME:
+                server.login(config.SMTP_USERNAME, config.SMTP_PASSWORD)
+            server.send_message(msg)
+    except Exception as error:
+        raise MailError(type(error).__name__ + ": " + re.sub(r"\S*@\S*", "<address>", str(error))[:200])

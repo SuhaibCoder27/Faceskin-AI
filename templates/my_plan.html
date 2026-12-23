@@ -57,12 +57,12 @@
             {% if analysis.under_eye %}{% for name, f in analysis.under_eye.features.items() %}<tr><td>{{ analysis.under_eye.labels[name] }}</td><td>{{ f.redness }}</td><td>{{ f.shine }}</td><td>{{ f.brightness }}</td><td>{{ f.texture }}</td></tr>{% endfor %}{% endif %}
             </tbody></table></div>
           {% if analysis.unavailable %}<p class="small"><strong>Not measured:</strong> {% for name, reason in analysis.unavailable.items() %}{{ labels.get(name) or (analysis.under_eye.labels[name] if analysis.under_eye and name in analysis.under_eye.labels else name) }} ({{ reason }}){{ ' ' }}{% endfor %}</p>{% endif %}
-          <p class="small muted">These are pixel measurements, not findings. They change with light and camera, and they are <strong>not</strong> used to decide your skin type or to name any skin problem. {{ analysis.warnings|join(' ') }}</p>
+          <p class="small muted">These are pixel measurements, not findings. They change with light and camera, and they are not used to decide your skin type or to name any skin problem. {{ analysis.warnings|join(' ') }}</p>
         </div>
       </details>
       <p class="small">The AI models were not accurate enough to rely on (acne 57.0 %, skin type about 40 %), so your plan follows your own answers. <a href="{{ url_for('results') }}">Full results</a> · <a href="{{ url_for('about') }}">Model details</a></p>
       {% else %}
-      <p class="small muted">No photo analysed. <a href="{{ url_for('upload') }}">Add one</a> to see region measurements.</p>
+      <p class="small muted">No photo analysed. <a href="{{ url_for('upload') }}">Add a photo to see region measurements.</a></p>
       {% endif %}
       {% if r.dermatologist %}<div class="note note-warn small">{{ r.dermatologist }}</div>{% endif %}
     </div>

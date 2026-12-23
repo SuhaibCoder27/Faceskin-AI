@@ -4,6 +4,7 @@ Start with:  python app.py   then open http://127.0.0.1:5000
 """
 import datetime
 import hmac
+import click
 import json
 import logging
 import secrets
@@ -440,6 +441,31 @@ def send_reminders_command():
     """Send every reminder that is due now (run this from a scheduler, or use worker.py)."""
     from modules import reminders
     print(reminders.process_due())
+
+
+@app.cli.command("email-status")
+def email_status_command():
+    """Show the mail settings (never the password) and whether real sending is switched on."""
+    from modules import mailer
+    for key, value in mailer.status().items():
+        print(f"{key}: {value}")
+
+
+@app.cli.command("send-test-email")
+@click.option("--to", required=True, help="The test recipient you approved.")
+@click.option("--confirm", is_flag=True, help="Required. Without it nothing is sent.")
+def send_test_email_command(to, confirm):
+    """Send ONE test e-mail over SMTP. Refuses in preview mode and without --confirm."""
+    from modules import mailer
+    if not confirm:
+        print("Nothing sent. Add --confirm once you have approved the sender and this recipient.")
+        return
+    try:
+        mailer.send_test(to)
+    except mailer.MailError as error:
+        print("Not sent:", error)
+        raise SystemExit(1)
+    print("Test e-mail handed to the mail server.")
 
 
 def ensure_schema() -> None:

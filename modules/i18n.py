@@ -54,21 +54,10 @@ def translate(text: str, lang: str = "en", **values) -> str:
 
 
 def translate_dynamic(text: str, lang: str = "en") -> str:
-    """For stored plan text such as 'Idli, sambar. Drink water.': try the whole text, then piece by piece."""
+    """For stored or composed text such as 'Idli, sambar. Drink water.': whole text, then sentence by sentence."""
     if lang == "en" or not text:
         return text
-    cat = catalogue(lang)
-    if text in cat:
-        return cat[text]
-    parts = _SPLIT.split(text)
-    if len(parts) == 1:
-        return text
-    joiner = {", ": ", ", ". ": ". ", ": ": ": ", " and ": " " + cat.get("and", "and") + " ",
-              " or ": " " + cat.get("or", "or") + " "}
-    out = []
-    for i, part in enumerate(parts):
-        out.append(joiner.get(part, part) if i % 2 else cat.get(part, cat.get(part.strip(), part)))
-    return "".join(out)
+    return translate_text(text, lang)
 
 
 def missing(lang: str, texts) -> list:
@@ -105,24 +94,100 @@ clear_cache = _clear_all
 _EDGE = re.compile(r"^([\s—·→•-]*)(.*?)([\s·→•]*)$", re.S)
 
 
+COLLECT = None      # the audit script sets this to a set to learn which pieces have no translation
+_SENTENCES = re.compile(r"(?<=[.!?]) +(?=[A-Z0-9\"'(])")
+_PARENS = re.compile(r"^(.*) \(([^()]*)\)([.,;]?)$", re.S)
+_STOP = {"hi": "।"}
+
+
+def _lookup(text: str, lang: str, cat: dict):
+    """Exact match, with or without a final full stop."""
+    if text in cat:
+        return cat[text]
+    if text[-1:] in (".", ";") and text[:-1] in cat:
+        return cat[text[:-1]] + (_STOP.get(lang, ".") if text[-1] == "." else ";")
+    return None
+
+
 def translate_text(text: str, lang: str) -> str:
-    """Exact match, then a {placeholder} pattern, then piece by piece. Leading/trailing separators are kept."""
+    """Exact match, then a {placeholder} pattern, then sentence by sentence, then clause by clause.
+    Leading/trailing separators are kept. Anything that cannot be translated stays in English."""
     cat = catalogue(lang)
     if not cat or not text:
         return text
-    if text in cat:
-        return cat[text]
+    found = _lookup(text, lang, cat)
+    if found is not None:
+        return found
     lead, core, trail = _EDGE.match(text).groups()
     if (lead or trail) and core:
         return lead + translate_text(core, lang) + trail
-    for regex, target in _patterns(lang):
-        m = regex.match(text)
-        if m:
-            try:
-                return target.format(**{k: translate_text(v, lang) for k, v in m.groupdict().items()})
-            except (KeyError, IndexError, ValueError):
-                break
-    return translate_dynamic(text, lang)
+    stop = text[-1] == "." and not text.endswith("..")
+    for candidate, tail in ((text, ""), (text[:-1], _STOP.get(lang, ".")) if stop else (None, "")):
+        if candidate is None:
+            continue
+        for regex, target in _patterns(lang):
+            m = regex.match(candidate)
+            if m:
+                try:
+                    return target.format(**{k: (v if k.startswith("raw") else translate_text(v, lang))
+                                            for k, v in m.groupdict().items()}) + tail
+                except (KeyError, IndexError, ValueError):
+                    break
+    sentences = _SENTENCES.split(text)
+    if len(sentences) > 1:
+        return " ".join(translate_text(x, lang) for x in sentences)
+    end = text[-1] if text[-1] in ".;" else ""
+    body = text[:-1] if end else text
+    for sep in ("; ", ": ", ", "):
+        if len(_split_top(body, sep)) > 1:
+            return _join(body, sep, end, lang, cat)
+    m = _PARENS.match(body)
+    if m:                                       # "Name (reason)"
+        return f"{translate_text(m.group(1), lang)} ({translate_text(m.group(2), lang)}){m.group(3)}{_STOP.get(lang, '.') if end == '.' else end}"
+    for sep in (" and ", " or "):
+        if len(_split_top(body, sep)) > 1:
+            return _join(body, sep, end, lang, cat)
+    if end == "." and not body.endswith("."):         # "15 minutes." -> pattern or entry for "15 minutes"
+        inner = translate_text(body, lang)
+        if inner != body:
+            return inner + _STOP.get(lang, ".")
+    return text
+
+
+def _split_top(text: str, sep: str) -> list:
+    """Split at a separator that is not inside brackets, so 'Lemon rice (Pulihora, Chitranna)' stays whole."""
+    pieces, depth, start, i = [], 0, 0, 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif depth == 0 and text.startswith(sep, i):
+            pieces.append(text[start:i])
+            i += len(sep)
+            start = i
+            continue
+        i += 1
+    pieces.append(text[start:])
+    return pieces
+
+
+def _join(body: str, sep: str, end: str, lang: str, cat: dict) -> str:
+    pieces = _split_top(body, sep)
+    sources = pieces[:-1] + [pieces[-1] + end]          # the last piece keeps its full stop for the lookup
+    done = [translate_text(p, lang) for p in sources]
+    changed = [d != p for d, p in zip(done, sources)]
+    if not any(changed):
+        return body + end
+    if sep in (" and ", " or "):
+        word = cat.get(sep.strip(), sep.strip())
+        out = done[0]
+        for i in range(1, len(done)):
+            glue = f" {word} " if changed[i - 1] and changed[i] else sep
+            out += glue + done[i]
+        return out
+    return sep.join(done)
 
 
 @lru_cache(maxsize=20000)

@@ -1,0 +1,802 @@
+[
+ {
+  "check": "desktop-en-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-en-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-en-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"62.4px\", \"lh\": \"66.144px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-en-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-en-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-en-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"38.4px\", \"lh\": \"46.08px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-en-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-en-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-en-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"38.4px\", \"lh\": \"46.08px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"31.28px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-en-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "desktop-en-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-en-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-en-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"62.4px\", \"lh\": \"66.144px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-en-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-en-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-en-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"38.4px\", \"lh\": \"46.08px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-en-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-en-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-en-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"38.4px\", \"lh\": \"46.08px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"31.28px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-en-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "desktop-ta-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-ta-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-ta-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"62.4px\", \"lh\": \"87.36px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-ta-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-ta-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-ta-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-ta-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-ta-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-ta-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-ta-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "desktop-ta-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-ta-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-ta-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"62.4px\", \"lh\": \"87.36px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-ta-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-ta-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-ta-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-ta-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-ta-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-ta-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-ta-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "desktop-hi-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-hi-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-hi-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"62.4px\", \"lh\": \"87.36px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-hi-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-hi-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-hi-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-hi-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-hi-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-hi-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-hi-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "desktop-hi-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-hi-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-hi-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"62.4px\", \"lh\": \"87.36px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-hi-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-hi-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-hi-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-hi-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-hi-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-hi-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-hi-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "desktop-te-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-te-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-te-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"62.4px\", \"lh\": \"87.36px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-te-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-te-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-te-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-te-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-te-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-te-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-te-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "desktop-te-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-te-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-te-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"62.4px\", \"lh\": \"87.36px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-te-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-te-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-te-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "desktop-te-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop-te-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop-te-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"38.4px\", \"lh\": \"53.76px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "desktop-te-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-en-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-en-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-en-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"36.4px\", \"lh\": \"38.584px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-en-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-en-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-en-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"27.2px\", \"lh\": \"32.64px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-en-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-en-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-en-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"27.2px\", \"lh\": \"32.64px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"31.28px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-en-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-en-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-en-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-en-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"36.4px\", \"lh\": \"38.584px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-en-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-en-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-en-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"27.2px\", \"lh\": \"32.64px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-en-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-en-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-en-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Playfair Display\", \"weight\": \"600\", \"size\": \"27.2px\", \"lh\": \"32.64px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"31.28px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"24.48px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-en-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-ta-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-ta-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-ta-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"31.2px\", \"lh\": \"43.68px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-ta-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-ta-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-ta-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-ta-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-ta-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-ta-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-ta-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-ta-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-ta-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-ta-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"31.2px\", \"lh\": \"43.68px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-ta-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-ta-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-ta-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-ta-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-ta-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-ta-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-ta-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-hi-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-hi-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-hi-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"31.2px\", \"lh\": \"43.68px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-hi-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-hi-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-hi-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-hi-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-hi-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-hi-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-hi-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-hi-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-hi-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-hi-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"31.2px\", \"lh\": \"43.68px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-hi-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-hi-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-hi-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-hi-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-hi-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-hi-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-hi-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-te-light-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-te-light-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-te-light-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"31.2px\", \"lh\": \"43.68px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-te-light-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-te-light-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-te-light-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-te-light-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-te-light-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-te-light-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-te-light no console errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile-te-dark-home lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-te-dark-home no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-te-dark-home weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"31.2px\", \"lh\": \"43.68px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": null, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-te-dark-questions lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-te-dark-questions no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-te-dark-questions weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"12.48px\", \"lh\": \"17.472px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"14.4px\", \"lh\": \"17.28px\"}}"
+ },
+ {
+  "check": "mobile-te-dark-register lang attr",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile-te-dark-register no horizontal overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile-te-dark-register weights 400-700",
+  "pass": true,
+  "info": "{\"h1\": {\"font\": \"Noto Sans Tamil\", \"weight\": \"700\", \"size\": \"28.86px\", \"lh\": \"40.404px\"}, \"nav\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"body\": {\"font\": \"Manrope\", \"weight\": \"500\", \"size\": \"18.4px\", \"lh\": \"33.12px\"}, \"label\": {\"font\": \"Manrope\", \"weight\": \"600\", \"size\": \"14.4px\", \"lh\": \"25.92px\"}, \"button\": {\"font\": \"Manrope\", \"weight\": \"700\", \"size\": \"16px\", \"lh\": \"19.2px\"}}"
+ },
+ {
+  "check": "mobile-te-dark no console errors",
+  "pass": true,
+  "info": "[]"
+ }
+]

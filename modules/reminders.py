@@ -20,10 +20,11 @@ RETRY_MINUTES = (5, 30)             # wait before the 2nd and 3rd attempt
 STALE_CLAIM_MINUTES = 10            # a claimed job older than this was abandoned by a crashed worker
 
 
-def run_at_for(plan, hhmm: str) -> dt.datetime:
+def run_at_for(plan, hhmm: str, timezone: str = None) -> dt.datetime:
+    """UTC time of hh:mm on the plan's last day, in the user's current timezone (the plan's own if none given)."""
     hour, minute = (int(x) for x in hhmm.split(":"))
     local = dt.datetime.combine(plan.end_date, dt.time(hour, minute))
-    return clock.to_utc_naive(local, plan.timezone)
+    return clock.to_utc_naive(local, timezone if clock.valid_timezone(timezone or "") else plan.timezone)
 
 
 def schedule_day7(plan) -> "EmailReminderJob | None":
@@ -33,7 +34,7 @@ def schedule_day7(plan) -> "EmailReminderJob | None":
     if prefs is None or not prefs.reminders_enabled:
         return None
     job = EmailReminderJob.query.filter_by(plan_id=plan.id, kind="day7").first()
-    when = run_at_for(plan, prefs.reminder_time)
+    when = run_at_for(plan, prefs.reminder_time, prefs.timezone)
     if job is None:
         job = EmailReminderJob(user_id=user.id, plan_id=plan.id, kind="day7", run_at=when)
         db.session.add(job)

@@ -54,7 +54,8 @@ def test_pattern_and_dynamic_translation():
     assert "5" in i18n.translate_text("5 minutes", "ta") and "நிமிட" in i18n.translate_text("5 minutes", "ta")
     mixed = i18n.translate_text("Breakfast, Lunch", "hi")
     assert "नाश्ता" in mixed and "दोपहर" in mixed
-    assert i18n.translate_text("Idli, Sambar", "ta") == "Idli, Sambar"          # dish names stay as they are
+    assert i18n.translate_text("Idli, Sambar", "ta") == "இட்லி, சாம்பார்"        # dish names are written in Tamil letters
+    assert i18n.translate_text("Idli, Sambar", "hi") == "इडली, सांभर"
     assert i18n.translate_text("— Hydration", "te").startswith("— ")
 
 
@@ -144,3 +145,19 @@ def test_saved_plan_pdf_in_every_language(account_env, lang):
 def test_translation_status_is_documented():
     text = (config.BASE_DIR / "documentation" / "MULTILINGUAL_SUPPORT.md").read_text(encoding="utf-8")
     assert "not been reviewed by native speakers" in text and "Tamil" in text and "Hindi" in text and "Telugu" in text
+
+
+def test_runtime_pages_have_no_untranslated_sentences_for_sample_users():
+    """Renders the real pages (with a photo for half of the users) in English and checks Tamil, Hindi and Telugu."""
+    import sys
+    from pathlib import Path
+    import config
+    saved = {k: getattr(config, k) for k in ("MIN_FACE_WIDTH", "BLUR_THRESHOLD", "MAIL_PREVIEW_DIR")}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    try:
+        import audit_runtime_translation as audit        # it relaxes the photo limits for its own sample photo
+        left = audit.audit(["ta", "hi", "te"], count=8)
+    finally:
+        for key, value in saved.items():                 # so other tests still see the real limits
+            setattr(config, key, value)
+    assert not left, sorted(left)[:10]

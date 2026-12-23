@@ -50,6 +50,39 @@ Jobs are claimed atomically (no duplicates even with two workers), retried after
 and a job claimed by a worker that crashed is released after 10 minutes. **Reminders are only sent while the web server
 (for the database) and the worker are running; if the computer is off, the reminder is sent when the worker next runs.**
 
+## Reminder reliability (verified with a simulated clock)
+
+`modules/clock.py` lets tests move time forward, so Day 7 is checked without waiting a week
+(`tests/test_accounts.py`, `tests/test_reminder_reliability.py`). Verified behaviours:
+
+| Behaviour | How it is checked |
+|---|---|
+| Day-7 date and the default 09:00 Asia/Kolkata time (03:30 UTC) | job `run_at` equals plan end date 09:00 IST |
+| Changing the reminder time or the timezone in the profile moves the pending job (no duplicate row) | 09:00 -> 18:30, India -> London |
+| Nothing is sent one minute early; it is sent one minute after the due time | simulated clock |
+| Consent: no job exists until reminders are switched on; unverified e-mail never receives one | tests |
+| No duplicates, even with two workers (one atomic database update claims a job) | tests |
+| A worker that was off (or a computer that was switched off) sends the missed reminder once when it starts again | clock moved 12 days |
+| A worker that crashed mid-send: the claim is released after 10 minutes and the job is retried | tests |
+| Failed sending is retried after 5 and 30 minutes, then marked failed (3 attempts) | tests |
+| Replacing the plan, opting out, the unsubscribe link, or deleting the account cancels pending jobs | tests |
+| Verification, reset and Day-7 e-mails are written in the profile language (Tamil, Hindi, Telugu) | script check on the subject and body |
+| The reminder is sent while nobody is signed in and no browser is open (`worker.py --once`) | test signs out first |
+| The Day-7 e-mail contains no skin, health or password data | test |
+| SMTP password never appears in logs or in the stored delivery record | test with a failing fake SMTP server |
+
+**What the worker needs.** The reminder is sent by `worker.py`, not by the browser, so a closed browser does not matter.
+The worker must be running on a computer that is switched on and online at the reminder time. If the computer is off,
+the reminder is **not** sent; it is sent as soon as the worker starts again. Real sending also needs `MAIL_MODE=smtp`
+(see `GMAIL_SMTP_SETUP.md`). In preview mode the e-mail is only written to `instance/mail_preview/`.
+
+**Running it continuously after deployment.** Windows: Task Scheduler "At log on" -> `start_worker.bat`, or every
+5 minutes -> `python worker.py --once`. Linux: a systemd service with `Restart=always`, or the cron line
+`*/5 * * * * python worker.py --once`. Use the same database and `.env` as the website.
+
+**Timezone rule.** The plan's day boundaries use the timezone saved with the plan when it was created; the reminder
+time uses the user's current timezone setting (so moving to another timezone moves the e-mail, not the plan days).
+
 ## Database and migrations
 
 The app applies migrations automatically when it starts. Manual commands:

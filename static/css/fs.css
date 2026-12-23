@@ -267,7 +267,9 @@ main { animation: page-in var(--t-slow) var(--ease) both; }
 .hero-grid { display: grid; gap: var(--s-7); align-items: center; }
 .hero h1 { font-size: var(--fs-3xl); line-height: 1.06; letter-spacing: -.02em; margin-bottom: var(--s-5); }
 .hero h1 em { font-style: italic; color: var(--c-accent-strong); }
+.hero-grid > * { min-width: 0; }
 .hero-art { position: relative; }
+.hero-art svg { max-width: 100%; height: auto; }
 .hero-art .illustration { border-radius: var(--r-md); background: var(--c-bg-alt); }
 @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.1fr .9fr; } }
 .steps { counter-reset: step; display: grid; gap: var(--s-6); list-style: none; padding: 0; margin: 0; }
@@ -511,3 +513,10 @@ html:not(.js) .todo button.mini { display: inline-flex; }
 .plan-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) 0; border-top: 1px solid var(--c-line); align-items: center; }
 .signout-top { display: flex; gap: var(--s-2); justify-content: flex-end; margin-bottom: var(--s-4); }
 .nav-sheet .signout-row button { display: block; width: 100%; text-align: left; padding: var(--s-3) 0; font: 600 1.25rem/1.4 var(--font-serif); color: var(--c-text); background: none; border: 0; border-bottom: 1px solid var(--c-line); cursor: pointer; }
+
+/* Indic scripts have taller, wider letters: a smaller largest-heading size on phones avoids mid-word breaks */
+@media (max-width: 600px) {
+  html[lang="ta"] .hero h1, html[lang="hi"] .hero h1, html[lang="te"] .hero h1,
+  html[lang="ta"] .display, html[lang="hi"] .display, html[lang="te"] .display { font-size: clamp(1.7rem, 8vw, 2.1rem); overflow-wrap: break-word; hyphens: manual; }
+  html[lang="ta"] h1, html[lang="hi"] h1, html[lang="te"] h1 { font-size: clamp(1.6rem, 7.4vw, 2rem); }
+}
