@@ -99,7 +99,7 @@ def test_both_models_work_through_the_whole_app(photo, small_face_allowed, monke
     post("/settings", {"language": "ta"})
     for url in ("/dashboard", "/skincare", "/diet", "/exercise", "/lifestyle", "/report"):
         assert client.get(url).status_code == 200
-    assert "சரும வகை" in client.get("/dashboard").get_data(as_text=True)
+    assert "சருமத்தின் வகை" in client.get("/dashboard").get_data(as_text=True)
 
     monkeypatch.setattr("reportlab.rl_config.pageCompression", 0)
     monkeypatch.setattr("reportlab.rl_config.useA85", 0)

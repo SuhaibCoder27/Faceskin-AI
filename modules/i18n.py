@@ -9,6 +9,17 @@ from functools import lru_cache
 
 import config
 
+JS_STRINGS = [
+    "Sending your photo to this computer's server…", "Sending your photo…",
+    "Checking photo quality and measuring your skin regions…", "Done. Opening your results…",
+    "Could not reach the server. Check that it is running and try again.", "Please retake the photo",
+    "That did not work", "Unknown error", "Please tick the consent box before starting the camera.",
+    "This browser cannot use the camera here. Open the app on http://127.0.0.1 or use photo upload.",
+    "Camera permission was denied. Allow it in the browser's address bar, or upload a photo.",
+    "No usable camera was found. Please upload a photo instead.", "Please choose a JPG, PNG or WEBP image.",
+    "The image must be smaller than {n} MB.", "Step {n} of {m}: {title}", "Please choose an answer for:",
+    "this question", "Could not save",
+]
 LANGUAGES = {"en": "English", "ta": "தமிழ்", "hi": "हिन्दी", "te": "తెలుగు"}
 _SPLIT = re.compile(r"(, | and | or |\. |: )")
 

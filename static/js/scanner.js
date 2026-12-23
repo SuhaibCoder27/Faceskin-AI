@@ -15,16 +15,16 @@
   async function startCamera() {
     ui.errors.hidden = true; photo = null; ready();
     // The camera is only requested after the user has agreed.
-    if (!ui.consent.checked) { showErrors(ui.errors, ["Please tick the consent box before starting the camera."]); return; }
+    if (!ui.consent.checked) { showErrors(ui.errors, [__("Please tick the consent box before starting the camera.")]); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showErrors(ui.errors, ["This browser cannot use the camera here. Open the app on http://127.0.0.1 or use photo upload."]); return;
+      showErrors(ui.errors, [__("This browser cannot use the camera here. Open the app on http://127.0.0.1 or use photo upload.")]); return;
     }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } } });
     } catch (error) {
       showErrors(ui.errors, [error.name === "NotAllowedError"
-        ? "Camera permission was denied. Allow it in the browser's address bar, or upload a photo."
-        : "No usable camera was found. Please upload a photo instead."]);
+        ? __("Camera permission was denied. Allow it in the browser's address bar, or upload a photo.")
+        : __("No usable camera was found. Please upload a photo instead.")]);
       return;
     }
     video.srcObject = stream;

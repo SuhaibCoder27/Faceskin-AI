@@ -509,3 +509,5 @@ html:not(.js) .todo button.mini { display: inline-flex; }
 .badge { display: inline-block; padding: .15rem .6rem; border-radius: var(--r-pill); background: var(--c-bg-alt); font: 600 var(--fs-xs)/1.5 var(--font-sans); }
 .badge-ok { background: var(--c-accent); color: var(--c-on-accent); }
 .plan-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) 0; border-top: 1px solid var(--c-line); align-items: center; }
+.signout-top { display: flex; gap: var(--s-2); justify-content: flex-end; margin-bottom: var(--s-4); }
+.nav-sheet .signout-row button { display: block; width: 100%; text-align: left; padding: var(--s-3) 0; font: 600 1.25rem/1.4 var(--font-serif); color: var(--c-text); background: none; border: 0; border-bottom: 1px solid var(--c-line); cursor: pointer; }

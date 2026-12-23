@@ -16,7 +16,7 @@
     });
     prev.hidden = i === 0;
     wizard.classList.toggle("is-last", i === steps.length - 1);
-    label.textContent = `Step ${i + 1} of ${steps.length}: ${steps[i].dataset.title}`;
+    label.textContent = __("Step {n} of {m}: {title}").replace("{n}", i + 1).replace("{m}", steps.length).replace("{title}", steps[i].dataset.title);
     bar.style.setProperty("--w", ((i + 1) / steps.length) * 100 + "%");
     bar.parentElement.setAttribute("aria-valuenow", i + 1);
     steps[i].querySelector("h2").focus({ preventScroll: true });
@@ -28,7 +28,7 @@
     error.hidden = true;
     for (const field of steps[index].querySelectorAll("[required]")) {
       if (!field.checkValidity()) {
-        error.textContent = "Please choose an answer for: " + (steps[index].querySelector(`label[for="${field.id}"]`) || { textContent: "this question" }).textContent + ".";
+        error.textContent = __("Please choose an answer for:") + " " + (steps[index].querySelector(`label[for="${field.id}"]`) || { textContent: __("this question") }).textContent + ".";
         error.hidden = false; field.focus(); return false;
       }
     }

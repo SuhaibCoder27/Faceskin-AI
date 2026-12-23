@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="color-scheme" content="light dark">
+  {% if js_messages %}<meta name="fs-i18n" content="{{ js_messages }}">{% endif %}
   <title>{% block title %}FaceSkin AI{% endblock %} · FaceSkin AI</title>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-latin-500-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -68,6 +69,7 @@
     {% if current_user.is_authenticated %}
       <a href="{{ url_for('account.home') }}">{{ t('My account') }}</a>
       <a href="{{ url_for('account.profile') }}">{{ t('Profile and reminders') }}</a>
+      <form method="post" action="{{ url_for('account.logout') }}" class="signout-row"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ t('Sign out') }}</button></form>
     {% else %}
       <a href="{{ url_for('account.login') }}">{{ t('Sign in') }}</a>
       <a href="{{ url_for('account.register') }}">{{ t('Create an account') }}</a>

@@ -19,9 +19,9 @@
     preview.hidden = true; empty.hidden = false; replace.hidden = true; 
     ui.errors.hidden = true;
     if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      showErrors(ui.errors, ["Please choose a JPG, PNG or WEBP image."]);
+      showErrors(ui.errors, [__("Please choose a JPG, PNG or WEBP image.")]);
     } else if (file && file.size > maxBytes) {
-      showErrors(ui.errors, [`The image must be smaller than ${zone.dataset.maxMb} MB.`]);
+      showErrors(ui.errors, [__("The image must be smaller than {n} MB.").replace("{n}", zone.dataset.maxMb)]);
     } else if (file) {
       chosen = file;
       preview.src = URL.createObjectURL(file);

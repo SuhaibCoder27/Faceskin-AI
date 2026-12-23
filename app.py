@@ -4,6 +4,7 @@ Start with:  python app.py   then open http://127.0.0.1:5000
 """
 import datetime
 import hmac
+import json
 import logging
 import secrets
 import threading
@@ -110,7 +111,9 @@ app.jinja_env.globals.update(t=translate, csrf_token=csrf_token,
 @app.context_processor
 def template_values():
     lang = getattr(g, "lang", "en")
-    return {"language": lang, "languages": i18n.LANGUAGES, "dynamic": lambda text: i18n.translate_dynamic(text, lang)}
+    js = {k: i18n.translate(k, lang) for k in i18n.JS_STRINGS} if lang != "en" else {}
+    return {"language": lang, "languages": i18n.LANGUAGES, "dynamic": lambda text: i18n.translate_dynamic(text, lang),
+            "js_messages": json.dumps(js, ensure_ascii=False) if js else ""}
 
 
 @app.before_request

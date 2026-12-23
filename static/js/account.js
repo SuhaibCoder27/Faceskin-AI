@@ -14,7 +14,7 @@
       const response = await fetch(box.dataset.url, { method: "POST", body, credentials: "same-origin",
         headers: { "X-CSRF-Token": token, "X-Requested-With": "fetch" } });
       const data = await response.json();
-      if (!response.ok) { box.checked = !box.checked; alert(data.error || "Could not save"); return; }
+      if (!response.ok) { box.checked = !box.checked; alert(data.error || __("Could not save")); return; }
       bar("day-bar", data.day_percent); bar("week-bar", data.week_percent);
       const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
       set("day-pct", data.day_percent + "%"); set("week-pct", data.week_percent + "%");

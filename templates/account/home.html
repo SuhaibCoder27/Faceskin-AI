@@ -4,6 +4,7 @@
 {% block content %}
 {{ ui.page_header(t('Hello, {name}', name=current_user.first_name), t('Your saved wellness plan and daily progress.'), t('My account')) }}
 <div class="container" style="padding-bottom: var(--s-8)">
+<form method="post" action="{{ url_for('account.logout') }}" class="signout-top">{{ ui.csrf() }}<a class="btn btn-sm btn-quiet" href="{{ url_for('account.profile') }}">{{ t('Profile and reminders') }}</a> <button class="btn btn-sm btn-quiet" type="submit">{{ t('Sign out') }}</button></form>
 
 {% if not current_user.verified %}
 <div class="note note-warn" role="status">

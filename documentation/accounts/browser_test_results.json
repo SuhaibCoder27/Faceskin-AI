@@ -1,0 +1,192 @@
+[
+ {
+  "check": "desktop register no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop generic login error",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop register lands on account",
+  "pass": true,
+  "info": "http://127.0.0.1:5002/account"
+ },
+ {
+  "check": "desktop dashboard no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop dashboard has activities",
+  "pass": true,
+  "info": "12"
+ },
+ {
+  "check": "desktop tick persists after reload",
+  "pass": true,
+  "info": "1"
+ },
+ {
+  "check": "desktop profile no overflow",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop switch to ta",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop ta plan intact",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop ta no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop switch to hi",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop hi plan intact",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop hi no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop switch to te",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop te plan intact",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop te no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "desktop B dashboard not showing A",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop anonymous redirected to login",
+  "pass": true,
+  "info": "http://127.0.0.1:5002/login?next=%2Faccount"
+ },
+ {
+  "check": "desktop console errors (401 from the deliberate bad login ignored)",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile register no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile generic login error",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile register lands on account",
+  "pass": true,
+  "info": "http://127.0.0.1:5002/account"
+ },
+ {
+  "check": "mobile dashboard no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile dashboard has activities",
+  "pass": true,
+  "info": "12"
+ },
+ {
+  "check": "mobile tick persists after reload",
+  "pass": true,
+  "info": "1"
+ },
+ {
+  "check": "mobile profile no overflow",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile switch to ta",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile ta plan intact",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile ta no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile switch to hi",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile hi plan intact",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile hi no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile switch to te",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile te plan intact",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile te no overflow",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "check": "mobile B dashboard not showing A",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile anonymous redirected to login",
+  "pass": true,
+  "info": "http://127.0.0.1:5002/login?next=%2Faccount"
+ },
+ {
+  "check": "mobile console errors (401 from the deliberate bad login ignored)",
+  "pass": true,
+  "info": "[]"
+ }
+]

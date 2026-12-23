@@ -1,3 +1,6 @@
+// Translation helper: the page puts the translated JavaScript messages in <meta name="fs-i18n"> (English pages have none).
+const __messages = (() => { try { return JSON.parse((document.querySelector('meta[name="fs-i18n"]') || {}).content || "{}"); } catch (e) { return {}; } })();
+const __ = (text) => __messages[text] || text;
 // Features shared by every page: theme, menu, reveal on scroll, tabs, checklist, photo upload.
 (function () {
   const root = document.documentElement;
@@ -122,37 +125,37 @@ function sendPhoto(blob, filename, ui) {
     ui.stage && ui.stage.classList.remove("is-scanning");
     ui.button.disabled = false;
   };
-  setStep("upload", "Sending your photo to this computer's server…");
+  setStep("upload", __("Sending your photo to this computer's server…"));
   ui.stage && ui.stage.classList.add("is-scanning");
 
   const request = new XMLHttpRequest();
   request.open("POST", "/analyse");
   request.setRequestHeader("X-CSRF-Token", document.querySelector('meta[name="csrf-token"]').content);
   request.upload.onprogress = (event) => {
-    if (event.lengthComputable) setStep("upload", "Sending your photo… " + Math.round((100 * event.loaded) / event.total) + "%");
+    if (event.lengthComputable) setStep("upload", __("Sending your photo…") + " " + Math.round((100 * event.loaded) / event.total) + "%");
   };
-  request.upload.onload = () => setStep("analyse", "Checking photo quality and measuring your skin regions…");
+  request.upload.onload = () => setStep("analyse", __("Checking photo quality and measuring your skin regions…"));
   request.onload = () => {
     let answer = {};
     try { answer = JSON.parse(request.responseText); } catch (error) { /* handled below */ }
     if (answer.redirect) {
-      setStep("done", "Done. Opening your results…");
+      setStep("done", __("Done. Opening your results…"));
       window.location.href = answer.redirect;
       return;
     }
     stop();
     showErrors(ui.errors, answer.errors, answer.retake);
   };
-  request.onerror = () => { stop(); showErrors(ui.errors, ["Could not reach the server. Check that it is running and try again."]); };
+  request.onerror = () => { stop(); showErrors(ui.errors, [__("Could not reach the server. Check that it is running and try again.")]); };
   request.send(data);
 }
 
 function showErrors(box, messages, retake) {
   box.textContent = "";
   const title = document.createElement("strong");
-  title.textContent = retake ? "Please retake the photo" : "That did not work";
+  title.textContent = retake ? __("Please retake the photo") : __("That did not work");
   const list = document.createElement("ul");
-  (messages || ["Unknown error"]).forEach((message) => {
+  (messages || [__("Unknown error")]).forEach((message) => {
     const item = document.createElement("li");
     item.textContent = message;
     list.appendChild(item);
