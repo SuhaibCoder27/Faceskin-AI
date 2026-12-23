@@ -8,11 +8,14 @@ import logging
 import secrets
 import threading
 
-from flask import (Flask, abort, flash, jsonify, redirect, render_template,
+from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
+from flask_login import current_user
 from werkzeug.exceptions import HTTPException
 
 import config
+from extensions import db, login_manager, migrate
+from modules import i18n, plans
 from modules import bmi, diet, exercise, lifestyle, pipeline, questionnaire, session_store, skincare, wellness
 from modules import face_landmarks, face_regions, feature_extraction
 from modules.acne_classifier import acne_model
@@ -30,7 +33,18 @@ app.config.update(
     MAX_CONTENT_LENGTH=(config.MAX_UPLOAD_MB + 1) * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=config.COOKIE_SECURE,
+    REMEMBER_COOKIE_HTTPONLY=True,
+    REMEMBER_COOKIE_SAMESITE="Lax",
+    REMEMBER_COOKIE_SECURE=config.COOKIE_SECURE,
+    SQLALCHEMY_DATABASE_URI=config.DATABASE_URL,
+    SQLALCHEMY_TRACK_MODIFICATIONS=False,
 )
+db.init_app(app)
+migrate.init_app(app, db, directory=str(config.BASE_DIR / "migrations"))
+login_manager.init_app(app)
+login_manager.login_view = "account.login"
+login_manager.login_message = None
 app.json.sort_keys = False      # keep facial regions in top-to-bottom order
 log = logging.getLogger("faceskin")
 
@@ -52,10 +66,31 @@ def csrf_token() -> str:
     return session["csrf"]
 
 
-def translate(text: str) -> str:
-    if session.get("language") == "ta":
-        return load_rules("translations_ta.json").get(text, text)
-    return text
+def current_language() -> str:
+    """Signed-in user's saved language, else this browser's choice (session or cookie), else English."""
+    if current_user.is_authenticated:
+        return i18n.normalise(current_user.language)
+    return i18n.normalise(session.get("language") or request.cookies.get("fs_lang"))
+
+
+def translate(text: str, **values) -> str:
+    return i18n.translate(text, getattr(g, "lang", None) or current_language(), **values)
+
+
+def date_label(day) -> str:
+    """A date with the weekday and month in the page language (numbers stay as digits)."""
+    names = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    months = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+              "October", "November", "December")
+    return f"{translate(names[day.weekday()])}, {day.day} {translate(months[day.month - 1])}"
+
+
+app.jinja_env.globals["date_label"] = date_label
+
+
+@app.before_request
+def pick_language():
+    g.lang = current_language()
 
 
 def model_status() -> dict:
@@ -74,7 +109,8 @@ app.jinja_env.globals.update(t=translate, csrf_token=csrf_token,
 
 @app.context_processor
 def template_values():
-    return {"language": session.get("language", "en")}
+    lang = getattr(g, "lang", "en")
+    return {"language": lang, "languages": i18n.LANGUAGES, "dynamic": lambda text: i18n.translate_dynamic(text, lang)}
 
 
 @app.before_request
@@ -97,6 +133,14 @@ def security_headers(response):
     response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
     if request.endpoint != "static":
         response.headers["Cache-Control"] = "no-store"   # results are private
+    lang = getattr(g, "lang", "en")
+    if lang != "en" and response.mimetype == "text/html" and not response.direct_passthrough:
+        response.set_data(i18n.translate_html(response.get_data(as_text=True), lang))
+    elif lang != "en" and response.is_json and request.path == "/analyse":
+        data = response.get_json(silent=True) or {}
+        if "errors" in data:
+            data["errors"] = [i18n.translate_text(e, lang) for e in data["errors"]]
+            response.set_data(app.json.dumps(data))
     return response
 
 
@@ -183,6 +227,7 @@ def questions():
     if request.method == "POST":
         try:
             session_store.update(session_id(), profile=questionnaire.parse(request.form))
+            remember_plan_for_account()
             return redirect(url_for("my_plan"))
         except FormError as error:
             flash(str(error), "danger")
@@ -194,6 +239,19 @@ def questions():
                            fitness_selected={"low": "beginner", "moderate": "some", "high": "regular"}.get(
                                data["profile"].get("activity_level"), "beginner"),
                            diet_types=diet.DIET_TYPES, schedule=wellness.schedule_of(data["profile"]))
+
+
+def remember_plan_for_account() -> None:
+    """Signed-in users: keep the answers, and save a seven-day plan if they do not already have a current one."""
+    if not current_user.is_authenticated:
+        return
+    data = current()
+    if plans.active_plan(current_user) is None:
+        plans.create_plan(current_user, data["analysis"], data["profile"])      # also saves the answers
+        flash(translate("Your seven-day plan is saved. Day 1 is today."), "success")
+    else:
+        plans.save_questionnaire(current_user, data["profile"])
+        flash(translate("Your answers are saved. Your current plan carries on; you can start a new one from your account page."), "success")
 
 
 @app.route("/my-plan")
@@ -323,6 +381,7 @@ def report_download():
         guidance=lifestyle.build_guidance(profile),
         bmi_result=bmi.calculate_bmi(height, weight, age) if height and weight and age else None,
         include_photo=request.form.get("include_photo") == "yes",
+        lang=g.lang,
     )
     name = f"FaceSkin_Report_{datetime.date.today():%Y-%m-%d}.pdf"
     return send_file(pdf, mimetype="application/pdf", as_attachment=True, download_name=name)
@@ -341,9 +400,7 @@ def privacy():
 @app.route("/settings", methods=["GET", "POST"])
 def settings():
     if request.method == "POST":
-        session["language"] = "ta" if request.form.get("language") == "ta" else "en"
-        flash("Language updated.", "success")
-        return redirect(url_for("settings"))
+        return accounts.apply_language(request.form.get("language"), url_for("settings"))
     return render_template("settings.html", models=model_status())
 
 
@@ -370,12 +427,36 @@ def unexpected_error(error):
                            message="Something went wrong. Please try again."), 500
 
 
+import accounts  # noqa: E402  (registered after the app and its helpers exist)
+
+app.register_blueprint(accounts.bp)
+
+
+@app.cli.command("send-reminders")
+def send_reminders_command():
+    """Send every reminder that is due now (run this from a scheduler, or use worker.py)."""
+    from modules import reminders
+    print(reminders.process_due())
+
+
+def ensure_schema() -> None:
+    """Create or upgrade the user database with the Alembic migrations in migrations/."""
+    from flask_migrate import upgrade
+    config.INSTANCE_DIR.mkdir(exist_ok=True)
+    if not (config.BASE_DIR / "migrations" / "env.py").exists():
+        return                      # first-time setup: run `flask db init` (see documentation)
+    with app.app_context():
+        upgrade()
+
+
 def warm_up() -> None:
     try:
         face_landmarks.warm_up()
     except Exception:
         log.warning("Face landmark model could not be preloaded", exc_info=True)
 
+
+ensure_schema()
 
 if __name__ == "__main__":
     threading.Thread(target=warm_up, daemon=True).start()

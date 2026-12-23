@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Sign in') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Sign in'), t('Welcome back. Your saved plan and progress are waiting.')) }}
+<div class="container"><form method="post" class="auth-card stack-form">
+  {{ ui.csrf() }}<input type="hidden" name="next" value="{{ next }}">
+  <div class="field"><label for="email">{{ t('E-mail address') }}</label><input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" required autofocus></div>
+  <div class="field"><label for="password">{{ t('Password') }}</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
+  <div class="field"><label class="check"><input type="checkbox" name="remember" value="yes"><span>{{ t('Keep me signed in on this device') }}</span></label></div>
+  <button class="btn btn-lg" type="submit">{{ t('Sign in') }}</button>
+  <p class="auth-links"><a href="{{ url_for('account.forgot') }}">{{ t('Forgot your password?') }}</a><a href="{{ url_for('account.register') }}">{{ t('Create an account') }}</a></p>
+</form></div>
+{% endblock %}

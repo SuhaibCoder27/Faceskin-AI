@@ -11,8 +11,8 @@
   </div>
   <form method="post">
     {{ ui.csrf() }}
-    {{ ui.radios('language', 'Language / மொழி', [('en','English'), ('ta','தமிழ்')], language) }}
-    <p class="small muted">Tamil covers menus, headings and buttons. Detailed advice and the PDF are in English.</p>
+    {{ ui.radios('language', 'Language / மொழி', [('en','English'), ('ta','தமிழ்'), ('hi','हिन्दी'), ('te','తెలుగు')], language) }}
+    <p class="small muted">Translations were machine-drafted and have not yet been reviewed by native speakers. Anything not yet translated appears in English.</p>
     <button class="btn" type="submit">Save</button>
   </form>
   <div>

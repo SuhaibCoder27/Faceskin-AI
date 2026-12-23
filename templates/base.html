@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}FaceSkin AI{% endblock %} · FaceSkin AI</title>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-  <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-latin-500-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fs.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='icons/logo.svg') }}" type="image/svg+xml">
 </head>
@@ -31,6 +31,18 @@
       {% endfor %}
     </nav>
     <div class="header-tools">
+      {% if current_user.is_authenticated %}
+        <a class="account-link" href="{{ url_for('account.home') }}" {% if request.endpoint and request.endpoint.startswith('account.') %}aria-current="page"{% endif %}>{{ t('My account') }}</a>
+      {% else %}
+        <a class="account-link" href="{{ url_for('account.login') }}">{{ t('Sign in') }}</a>
+      {% endif %}
+      <details class="lang-menu">
+        <summary aria-label="{{ t('Language') }}"><svg class="ico" aria-hidden="true"><use href="{{ icons }}#i-globe"/></svg><span>{{ languages[language] }}</span></summary>
+        <form method="post" action="{{ url_for('account.set_language') }}" class="lang-list">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+          {% for code, name in languages.items() %}<button type="submit" name="language" value="{{ code }}" lang="{{ code }}" {% if code == language %}aria-current="true"{% endif %}>{{ name }}</button>{% endfor %}
+        </form>
+      </details>
       <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="{{ t('Switch light or dark mode') }}">
         <svg class="ico ico-moon" aria-hidden="true"><use href="{{ icons }}#i-moon"/></svg>
         <svg class="ico ico-sun" aria-hidden="true"><use href="{{ icons }}#i-sun"/></svg>
@@ -52,6 +64,19 @@
     {% for endpoint, label in plan_nav %}
       <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ t(label) }}</a>
     {% endfor %}
+    <p class="nav-group">Account</p>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('account.home') }}">{{ t('My account') }}</a>
+      <a href="{{ url_for('account.profile') }}">{{ t('Profile and reminders') }}</a>
+    {% else %}
+      <a href="{{ url_for('account.login') }}">{{ t('Sign in') }}</a>
+      <a href="{{ url_for('account.register') }}">{{ t('Create an account') }}</a>
+    {% endif %}
+    <p class="nav-group">Language</p>
+    <form method="post" action="{{ url_for('account.set_language') }}" class="lang-row">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      {% for code, name in languages.items() %}<button type="submit" name="language" value="{{ code }}" lang="{{ code }}" {% if code == language %}aria-current="true"{% endif %}>{{ name }}</button>{% endfor %}
+    </form>
     <p class="nav-group">More</p>
     {% for endpoint, label in [('dashboard','Dashboard'), ('about','About'), ('privacy','Privacy'), ('settings','Settings')] %}
       <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ t(label) }}</a>

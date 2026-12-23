@@ -1,5 +1,7 @@
 """Builds the downloadable PDF report with ReportLab (in memory)."""
 import base64
+import contextvars
+import copy
 import datetime
 import io
 from xml.sax.saxutils import escape
@@ -11,6 +13,8 @@ from reportlab.lib.units import mm
 from reportlab.platypus import (Image, KeepTogether, ListFlowable, ListItem, Paragraph,
                                 SimpleDocTemplate, Spacer, Table, TableStyle)
 
+import config
+from modules import i18n
 from modules.face_regions import LABELS
 from modules.model_performance import acne_performance, skin_performance
 
@@ -45,9 +49,41 @@ COVER_SUB = ParagraphStyle("fs_cover_sub", parent=BODY, fontSize=11, leading=15,
 COVER_MINI = ParagraphStyle("fs_cover_mini", parent=BODY, fontSize=8, leading=11, textColor=colors.HexColor("#e4eae3"))
 
 
+# ---- language and fonts ----
+# Tamil, Hindi and Telugu need fonts that contain their letters. Noto Sans (SIL Open Font Licence) is embedded, and
+# shapable=True lets HarfBuzz join the letters correctly (conjuncts, vowel signs) instead of printing them one by one.
+_lang = contextvars.ContextVar("report_lang", default="en")
+FONT_NAMES = {"ta": "NotoSansTamil", "hi": "NotoSansDevanagari", "te": "NotoSansTelugu"}
+_fonts_ready = set()
+
+
+def register_fonts(lang: str) -> None:
+    if lang not in FONT_NAMES or lang in _fonts_ready:
+        return
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    name = FONT_NAMES[lang]
+    for weight in ("Regular", "Bold"):
+        path = config.BASE_DIR / "static" / "fonts" / "pdf" / f"{name}-{weight}.ttf"
+        pdfmetrics.registerFont(TTFont(f"{name}-{weight}", str(path), shapable=True))
+    _fonts_ready.add(lang)
+
+
+def _font_for(lang: str, bold: bool) -> str:
+    if lang not in FONT_NAMES:
+        return "Helvetica-Bold" if bold else "Helvetica"
+    return f"{FONT_NAMES[lang]}-{'Bold' if bold else 'Regular'}"
+
+
 def _p(text, style=BODY) -> Paragraph:
     # escape() stops user text from being read as ReportLab markup
-    return Paragraph(escape(str(text)), style)
+    lang = _lang.get()
+    text = str(text)
+    if lang != "en":
+        text = i18n.translate_text(text, lang)
+        style = copy.copy(style)
+        style.fontName = _font_for(lang, "Bold" in style.fontName or (style.fontName == "Times-Roman" and style.fontSize > 15))
+    return Paragraph(escape(text), style)
 
 
 def _bullets(items) -> ListFlowable:
@@ -74,7 +110,7 @@ def _table(rows, widths) -> Table:
 def _cover(today) -> Table:
     """A sage banner at the top of page one with the wordmark, tagline and date."""
     inner = [[_p("FaceSkin AI", TITLE)], [_p("Analyse Your Skin. Personalize Your Wellness.", COVER_SUB)],
-             [Spacer(1, 6 * mm)], [_p(f"Your personal wellness report  |  {today:%d %B %Y}", COVER_MINI)],
+             [Spacer(1, 6 * mm)], [_p(f"Your personal wellness report  |  {_date_text(today, _lang.get())}", COVER_MINI)],
              [_p("Awareness and general wellness only. Not a medical diagnosis.", COVER_MINI)]]
     banner = Table(inner, colWidths=[174 * mm])
     banner.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), SAGE), ("LEFTPADDING", (0, 0), (-1, -1), 9 * mm),
@@ -101,10 +137,13 @@ def _footer(canvas, document):
     canvas.setLineWidth(0.4)
     canvas.setStrokeColor(LINE)
     canvas.line(18 * mm, 15 * mm, A4[0] - 18 * mm, 15 * mm)
-    canvas.setFont("Helvetica", 8)
+    lang = _lang.get()
+    canvas.setFont(_font_for(lang, False), 8)
     canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, 10 * mm, "FaceSkin AI  |  awareness only, not a medical diagnosis")
-    canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Page {document.page}")
+    note = i18n.translate("awareness only, not a medical diagnosis", lang)
+    page = i18n.translate("Page", lang)
+    canvas.drawString(18 * mm, 10 * mm, f"FaceSkin AI  |  {note}")
+    canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"{page} {document.page}")
     canvas.restoreState()
 
 
@@ -170,10 +209,68 @@ def _wellness_sections(w, story):
 
 
 def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
+                  bmi_result=None, include_photo=False, wellness=None, lang="en") -> io.BytesIO:
+    lang = i18n.normalise(lang)
+    register_fonts(lang)
+    token = _lang.set(lang)
+    try:
+        return _build_report(analysis, routine, diet_plan, exercise_plan, guidance, bmi_result, include_photo,
+                             wellness)
+    finally:
+        _lang.reset(token)
+
+
+def _date_text(day, lang) -> str:
+    return f"{day:%d %B %Y}" if lang == "en" else f"{day:%d-%m-%Y}"
+
+
+def _finish(story) -> io.BytesIO:
+    output = io.BytesIO()
+    document = SimpleDocTemplate(output, pagesize=A4, title="FaceSkin AI Report",
+                                 leftMargin=18 * mm, rightMargin=18 * mm,
+                                 topMargin=16 * mm, bottomMargin=20 * mm)
+    document.build(story, onFirstPage=_footer, onLaterPages=_footer)
+    output.seek(0)
+    return output
+
+
+def create_saved_plan_report(plan, user) -> io.BytesIO:
+    """PDF of a saved seven-day plan with its progress, in the user's language."""
+    from modules import plans
+    lang = i18n.normalise(user.language)
+    register_fonts(lang)
+    token = _lang.set(lang)
+    try:
+        prog = plans.progress(plan)
+        day_word = i18n.translate("Day", lang)
+        story = [_cover(datetime.date.today()),
+                 _p(f"{_date_text(plan.start_date, lang)} - {_date_text(plan.end_date, lang)}  |  {plan.timezone}", SMALL),
+                 Spacer(1, 2 * mm), _p("Your seven-day plan", H2),
+                 _p(f"Skin type: {plan.skin_info['skin_type']}. Acne: {plan.skin_info['acne'].replace('_', ' ')}."),
+                 _p("Morning skincare: " + ", ".join(plan.summary["morning"])),
+                 _p("Night skincare: " + ", ".join(plan.summary["night"]))]
+        rows = [["Day", "Done", "Pending"]]
+        for d in prog["days"]:
+            rows.append([f"{day_word} {d['n']} ({_date_text(d['date'], lang)})", d["done"], d["total"] - d["done"]])
+        story += [_p("Progress", H2), _table(rows, [80 * mm, 40 * mm, 40 * mm]),
+                  _p("These figures count the items ticked. They are not a medical score and do not measure your skin.", SMALL)]
+        for d in prog["days"]:
+            story.append(_p(f"{day_word} {d['n']}  -  {_date_text(d['date'], lang)}", H3))
+            story.append(_table([["Item", "Details", "Status"]] + [
+                [a.label, a.detail or "", "Done" if a.id in prog["done_ids"] else "Pending"] for a in d["activities"]],
+                [40 * mm, 108 * mm, 26 * mm]))
+        story += [_p("Model limitations", H2), _bullets(LIMITATIONS), _p("Medical disclaimer", H2), _p(DISCLAIMER)]
+        return _finish(story)
+    finally:
+        _lang.reset(token)
+
+
+def _build_report(analysis, routine, diet_plan, exercise_plan, guidance,
                   bmi_result=None, include_photo=False, wellness=None) -> io.BytesIO:
+    lang = _lang.get()
     story = [
         _cover(datetime.date.today()),
-        _p(f"Report date: {datetime.date.today():%d %B %Y}", SMALL),
+        _p(f"Report date: {_date_text(datetime.date.today(), lang)}", SMALL),
         Spacer(1, 2 * mm),
     ]
 
@@ -283,10 +380,4 @@ def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
     story += [_p("Model limitations", H2), _bullets(LIMITATIONS),
               _p("Medical disclaimer", H2), _p(DISCLAIMER)]
 
-    output = io.BytesIO()
-    document = SimpleDocTemplate(output, pagesize=A4, title="FaceSkin AI Report",
-                                 leftMargin=18 * mm, rightMargin=18 * mm,
-                                 topMargin=16 * mm, bottomMargin=20 * mm)
-    document.build(story, onFirstPage=_footer, onLaterPages=_footer)
-    output.seek(0)
-    return output
+    return _finish(story)

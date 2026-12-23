@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('My plan') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(date_label(plan.start_date) ~ ' → ' ~ date_label(plan.end_date), t('A saved seven-day plan.'), t(plan.status|title)) }}
+<div class="container" style="padding-bottom: var(--s-8)">
+  <p class="cluster"><a class="btn btn-sm btn-quiet" href="{{ url_for('account.home') }}">{{ t('Back to my account') }}</a>
+    <a class="btn btn-sm btn-quiet" href="{{ url_for('account.plan_review', plan_id=plan.id) }}">{{ t('Week review') }}</a>
+    <form method="post" action="{{ url_for('account.plan_report', plan_id=plan.id) }}">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">{{ t('Download report') }}</button></form></p>
+  <p>{{ t('Completed') }}: <strong>{{ prog.done }} / {{ prog.total }} ({{ prog.percent }}%)</strong></p>
+  {% for d in prog.days %}
+  <details class="disclosure"><summary>{{ t('Day {n}', n=d.n) }} · {{ date_label(d.date) }} · {{ d.done }} / {{ d.total }}</summary>
+    <div class="disclosure-body">{% for a in d.activities %}<p><span class="badge {{ 'badge-ok' if a.id in prog.done_ids }}">{{ t('Done') if a.id in prog.done_ids else t('Pending') }}</span> <strong>{{ a.label }}</strong> — {{ a.detail }}</p>{% endfor %}</div>
+  </details>
+  {% endfor %}
+</div>
+{% endblock %}

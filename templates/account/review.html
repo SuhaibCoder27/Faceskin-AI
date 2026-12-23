@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Week review') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Your week in review'), t('Look back at the seven days, then decide what to do next.'), date_label(plan.start_date) ~ ' → ' ~ date_label(plan.end_date)) }}
+<div class="container" style="padding-bottom: var(--s-8); max-width: 48rem">
+  <div class="stat-row">
+    <div class="stat"><span class="small muted">{{ t('Completed') }}</span><b>{{ rev.done }}</b></div>
+    <div class="stat"><span class="small muted">{{ t('Pending') }}</span><b>{{ rev.pending }}</b></div>
+    <div class="stat"><span class="small muted">{{ t('This week') }}</span><b>{{ rev.percent }}%</b></div>
+  </div>
+  <p class="small muted">{{ t('These figures count the items you ticked. They are not a medical score and do not measure your skin.') }}</p>
+  <h2>{{ t('By area') }}</h2>
+  <dl class="kv">{% for kind, (done, total) in rev.by_kind.items() %}<dt>{{ t(kind) }}</dt><dd>{{ done }} / {{ total }}</dd>{% endfor %}</dl>
+  <h2>{{ t('Day by day') }}</h2>
+  <dl class="kv">{% for d in rev.days %}<dt>{{ t('Day {n}', n=d.n) }} · {{ date_label(d.date) }}</dt><dd>{{ d.done }} / {{ d.total }}</dd>{% endfor %}</dl>
+
+  {% if plan.status == 'active' %}
+    {% if not ready_to_review %}<div class="note">{{ t('Day 7 has not arrived yet. You can still look at your progress so far.') }}</div>{% endif %}
+    <form method="post" class="stack-form">{{ ui.csrf() }}
+      <div class="field"><label for="feedback">{{ t('How did the week go? (optional)') }}</label><textarea id="feedback" name="feedback" maxlength="1000"></textarea></div>
+      <button class="btn" type="submit">{{ t('Save my review') }}</button>
+    </form>
+  {% else %}
+    {% if plan.review_feedback %}<h2>{{ t('Your notes') }}</h2><p>{{ plan.review_feedback }}</p>{% endif %}
+  {% endif %}
+
+  <h2 style="margin-top: var(--s-7)">{{ t('What next?') }}</h2>
+  <p>{{ t('Nothing changes by itself. Update your answers if your routine, food or exercise needs have changed, then generate your next plan.') }}</p>
+  <p class="cluster"><a class="btn btn-quiet" href="{{ url_for('questions') }}">{{ t('Update my preferences') }}</a><a class="btn btn-quiet" href="{{ url_for('upload') }}">{{ t('Start a new analysis') }}</a></p>
+  <form method="post" action="{{ url_for('account.plan_next') }}" class="panel stack">{{ ui.csrf() }}
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required><span>{{ t('Yes, generate my next seven-day plan now.') }}</span></label>
+    <button class="btn" type="submit">{{ t('Generate next seven-day plan') }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Choose a new password') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Choose a new password'), t('Use at least 10 characters.')) }}
+<div class="container"><form method="post" class="auth-card stack-form">
+  {{ ui.csrf() }}
+  <div class="field"><label for="password">{{ t('New password') }}</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="field"><label for="confirm">{{ t('Confirm password') }}</label><input type="password" id="confirm" name="confirm" autocomplete="new-password" required></div>
+  <button class="btn btn-lg" type="submit">{{ t('Change password') }}</button>
+</form></div>
+{% endblock %}

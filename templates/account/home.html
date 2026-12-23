@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('My account') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Hello, {name}', name=current_user.first_name), t('Your saved wellness plan and daily progress.'), t('My account')) }}
+<div class="container" style="padding-bottom: var(--s-8)">
+
+{% if not current_user.verified %}
+<div class="note note-warn" role="status">
+  <p>{{ t('Please confirm your e-mail address using the link we sent you.') }}</p>
+  {% if verify_preview %}<div class="dev-preview"><strong>{{ t('Development preview (no e-mail was sent).') }}</strong><br><a href="{{ verify_preview }}">{{ verify_preview }}</a></div>{% endif %}
+  <form method="post" action="{{ url_for('account.resend_verification') }}" style="margin-top: var(--s-3)">{{ ui.csrf() }}<button class="btn btn-sm btn-quiet" type="submit">{{ t('Send the e-mail again') }}</button></form>
+</div>
+{% endif %}
+
+{% if not plan %}
+  <section class="panel stack" style="max-width: 44rem">
+    <h2>{{ t('You do not have a plan yet') }}</h2>
+    {% if can_create %}
+      <p>{{ t('Your answers are ready. Save them as a seven-day plan. Day 1 is today.') }}</p>
+      <form method="post" action="{{ url_for('account.plan_create') }}">{{ ui.csrf() }}<button class="btn btn-lg" type="submit">{{ t('Create my seven-day plan') }}</button></form>
+    {% else %}
+      <p>{{ t('Answer a few short questions (a photo is optional) and your seven-day plan will be saved here.') }}</p>
+      <p class="cluster"><a class="btn" href="{{ url_for('questions') }}">{{ t('Start the questions') }}</a><a class="btn btn-quiet" href="{{ url_for('upload') }}">{{ t('Analyse a photo first') }}</a></p>
+    {% endif %}
+  </section>
+{% else %}
+  {% set started = prog.today_n >= 1 %}
+  <p class="muted">{{ date_label(plan.start_date) }} → {{ date_label(plan.end_date) }} · {{ plan.timezone }}</p>
+  <div class="stat-row">
+    <div class="stat"><span class="small muted">{{ t('Day') }}</span><b>{{ [prog.today_n, 7]|min if started else 0 }} / 7</b></div>
+    <div class="stat"><span class="small muted">{{ t('Today') }}</span><b><span id="day-pct">{{ day.percent if day.n == prog.today_n else prog.days[[[prog.today_n,1]|max,7]|min - 1].percent }}%</span></b></div>
+    <div class="stat"><span class="small muted">{{ t('This week') }}</span><b><span id="week-pct">{{ prog.percent }}%</span></b>
+      <div class="progress" role="progressbar" aria-label="{{ t('This week') }}" aria-valuenow="{{ prog.percent }}" aria-valuemin="0" aria-valuemax="100"><span id="week-bar" style="--w: {{ prog.percent }}%"></span></div></div>
+    <div class="stat"><span class="small muted">{{ t('Done') }}</span><b><span id="week-count">{{ prog.done }} / {{ prog.total }}</span></b></div>
+  </div>
+  <p class="small muted">{{ t('These figures count the items you ticked. They are not a medical score and do not measure your skin.') }}</p>
+
+  {% if review_due %}
+  <div class="note" role="status"><strong>{{ t('It is Day 7 or later.') }}</strong> {{ t('Review your week and choose what comes next.') }}
+    <a class="btn btn-sm" style="margin-left: var(--s-3)" href="{{ url_for('account.plan_review', plan_id=plan.id) }}">{{ t('Review my week') }}</a></div>
+  {% endif %}
+
+  <div class="dash-grid">
+    <section aria-labelledby="day-h">
+      <h2 id="day-h">{{ t('Day {n}', n=day.n) }} <span class="small muted">· {{ date_label(day.date) }}</span>
+        {% if day.n == prog.today_n %}<span class="badge badge-ok">{{ t('Today') }}</span>{% endif %}</h2>
+      <nav class="day-strip" aria-label="{{ t('Plan days') }}">
+        {% for d in prog.days %}<a href="{{ url_for('account.home', day=d.n) }}" class="{{ 'is-future' if d.is_future }}" {% if d.n == day.n %}aria-current="page"{% endif %}>{{ t('Day {n}', n=d.n) }}<small>{{ d.percent }}%</small></a>{% endfor %}
+      </nav>
+      <p class="small muted"><span id="day-count">{{ day.done }} / {{ day.total }}</span> {{ t('done on this day') }}</p>
+      <div class="progress" role="progressbar" aria-label="{{ t('Today') }}" aria-valuenow="{{ day.percent }}" aria-valuemin="0" aria-valuemax="100"><span id="day-bar" style="--w: {{ day.percent }}%"></span></div>
+      <div style="margin-top: var(--s-4)">
+      {% for a in day.activities %}
+        <div class="todo">
+          <input type="checkbox" id="a{{ a.id }}" data-activity data-url="{{ url_for('account.activity_toggle', activity_id=a.id) }}" {{ 'checked' if a.id in prog.done_ids }} {{ 'disabled' if day.is_future or plan.status != 'active' }}>
+          <label for="a{{ a.id }}"><b>{{ a.label }}</b><span>{{ a.detail }}</span></label>
+          {% if not day.is_future and plan.status == 'active' %}<form method="post" action="{{ url_for('account.activity_toggle', activity_id=a.id) }}">{{ ui.csrf() }}<input type="hidden" name="done" value="{{ '0' if a.id in prog.done_ids else '1' }}"><button class="btn btn-sm btn-quiet mini" type="submit">{{ t('Undo') if a.id in prog.done_ids else t('Done') }}</button></form>{% endif %}
+        </div>
+      {% endfor %}
+      </div>
+      {% if day.is_future %}<p class="small muted">{{ t('This day has not started yet.') }}</p>{% endif %}
+    </section>
+
+    <aside class="stack">
+      <section class="panel stack">
+        <h3>{{ t('Your plan') }}</h3>
+        <dl class="kv">
+          <dt>{{ t('Skin type') }}</dt><dd>{{ t(plan.skin_info.skin_type|title) }}</dd>
+          <dt>{{ t('Acne') }}</dt><dd>{{ t(plan.skin_info.acne|replace('_',' ')|title) }}</dd>
+        </dl>
+        <p class="small"><strong>{{ t('Morning skincare') }}:</strong> {{ plan.summary.morning|join(', ') }}<br><strong>{{ t('Night skincare') }}:</strong> {{ plan.summary.night|join(', ') }}</p>
+        <form method="post" action="{{ url_for('account.plan_report', plan_id=plan.id) }}">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">{{ t('Download report') }}</button></form>
+        <p class="cluster"><a class="btn btn-sm btn-quiet" href="{{ url_for('upload') }}">{{ t('Start a new analysis') }}</a><a class="btn btn-sm btn-quiet" href="{{ url_for('questions') }}">{{ t('Update my preferences') }}</a></p>
+      </section>
+      <section class="panel stack">
+        <h3>{{ t('Reminder') }}</h3>
+        {% if next_reminder %}<p class="small">{{ t('Your Day-7 e-mail is scheduled for {when}.', when=date_label(plan.end_date) ~ ' ' ~ prefs.reminder_time) }}</p>
+        {% elif prefs.reminders_enabled %}<p class="small">{{ t('Your Day-7 reminder has already been handled.') }}</p>
+        {% else %}<p class="small">{{ t('Day-7 e-mail reminders are off.') }}</p>{% endif %}
+        <a class="small" href="{{ url_for('account.profile') }}">{{ t('Change reminder settings') }}</a>
+      </section>
+      {% if can_create %}
+      <section class="panel stack">
+        <h3>{{ t('Start a new plan') }}</h3>
+        <p class="small">{{ t('Replace this plan with a new one built from your latest answers. Your old plan stays in your history.') }}</p>
+        <form method="post" action="{{ url_for('account.plan_create') }}">{{ ui.csrf() }}
+          <label class="check"><input type="checkbox" name="confirm" value="yes" required><span>{{ t('Yes, replace my current plan') }}</span></label>
+          <button class="btn btn-sm btn-quiet" type="submit" style="margin-top: var(--s-3)">{{ t('Create a new plan') }}</button></form>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+{% endif %}
+
+{% if history %}
+<section style="margin-top: var(--s-7)"><h2>{{ t('Previous plans') }}</h2>
+  {% for p in history %}
+  <div class="plan-card"><div><strong>{{ date_label(p.start_date) }} → {{ date_label(p.end_date) }}</strong><br><span class="small muted">{{ t(p.status|title) }}</span></div>
+    <a class="btn btn-sm btn-quiet" href="{{ url_for('account.plan_view', plan_id=p.id) }}">{{ t('Open') }}</a></div>
+  {% endfor %}
+</section>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/account.js') }}"></script>{% endblock %}

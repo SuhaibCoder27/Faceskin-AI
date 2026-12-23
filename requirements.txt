@@ -20,3 +20,13 @@ openpyxl==3.1.5
 # Reports and tests
 reportlab==5.1.3
 pytest==9.2.0
+
+# Accounts, saved plans, reminders and multilingual PDF
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+Flask-Login==0.6.3
+SQLAlchemy==2.1.10
+alembic==1.20.1
+itsdangerous==2.2.0
+tzdata==2026.6
+uharfbuzz==0.57.0

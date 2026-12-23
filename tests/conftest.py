@@ -3,7 +3,9 @@
 tests/fixtures/astronaut.png is NASA's public-domain portrait of astronaut
 Eileen Collins (distributed with scikit-image).
 """
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 import cv2
@@ -12,7 +14,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+# Tests use a throw-away user database and never send e-mail, whatever .env says.
+_TEST_DIR = Path(tempfile.mkdtemp(prefix="faceskin_test_"))
+os.environ["FACESKIN_DATABASE_URL"] = "sqlite:///" + (_TEST_DIR / "users.db").as_posix()
+os.environ["MAIL_MODE"] = "preview"
+os.environ["FACESKIN_SECRET_KEY"] = "test-secret-key-not-for-real-use"
+
 import config  # noqa: E402
+
+config.MAIL_PREVIEW_DIR = _TEST_DIR / "mail_preview"
 
 
 def png_bytes(image) -> bytes:
@@ -38,3 +48,23 @@ def no_models(monkeypatch, tmp_path):
     from modules.skin_classifier import skin_type_model
     monkeypatch.setattr(skin_type_model, "folder", tmp_path)
     monkeypatch.setattr(acne_model, "folder", tmp_path)
+
+
+@pytest.fixture
+def account_env():
+    """A clean user database, real clock and an empty mail-preview folder for each test."""
+    import shutil
+    from app import app
+    from extensions import db
+    from modules import clock, session_store
+    app.config.update(TESTING=True)
+    clock.set_offset(__import__("datetime").timedelta(0))
+    shutil.rmtree(config.MAIL_PREVIEW_DIR, ignore_errors=True)
+    yield app
+    with app.app_context():
+        db.session.remove()
+        for table in reversed(db.metadata.sorted_tables):
+            db.session.execute(table.delete())
+        db.session.commit()
+    clock.set_offset(__import__("datetime").timedelta(0))
+    session_store._store.clear()
