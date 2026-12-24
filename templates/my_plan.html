@@ -219,7 +219,7 @@
     </ol>
     <form class="panel panel-form no-print" method="post" action="{{ url_for('my_plan_timings') }}">
       {{ ui.csrf() }}<h3>Change my timings</h3>
-      <div class="schedule-grid" style="grid-template-columns: 1fr 1fr">{% for key, label, default in q.SCHEDULE_FIELDS %}
+      <div class="schedule-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr))">{% for key, label, default in q.SCHEDULE_FIELDS %}
         <div class="field" style="margin:0"><label for="t-{{ key }}">{{ label }}</label><input type="time" id="t-{{ key }}" name="{{ key }}" value="{{ plan.timetable.times[key] }}"></div>{% endfor %}</div>
       <button class="btn btn-quiet btn-sm" type="submit" style="margin-top: var(--s-4)">Update timetable</button>
     </form>

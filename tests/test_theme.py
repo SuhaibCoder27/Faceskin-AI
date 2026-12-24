@@ -85,3 +85,17 @@ def test_pdf_uses_black_yellow_and_white():
 def test_logo_and_favicon_are_yellow_and_black():
     svg = (ROOT / "static" / "icons" / "logo.svg").read_text()
     assert "#facc15" in svg and "#141414" in svg
+
+
+@pytest.mark.parametrize("selector", [".plan-layout", ".split", ".grid-2", ".grid-3"])
+def test_single_column_grids_cannot_be_stretched_by_wide_content(selector):
+    """A bare `1fr` track grows to its widest child (a table, a long Tamil word), which pushed the page
+    sideways on phones. The base (mobile) rule must use minmax(0, 1fr) and let children shrink."""
+    rule = re.search(r"^(?:\.grid-2, )?" + re.escape(selector) + r"(?:, \.grid-3)? \{([^}]*)\}", CSS, re.M).group(1)
+    assert "grid-template-columns: minmax(0, 1fr)" in rule
+    assert re.search(r"(?:\.grid-2 > \*, )?" + re.escape(selector) + r" > \*(?:, \.grid-3 > \*)? \{[^}]*min-width: 0", CSS)
+
+
+def test_timeline_and_meal_columns_can_shrink():
+    assert "grid-template-columns: 4rem minmax(0, 1fr)" in CSS
+    assert "grid-template-columns: 10rem minmax(0, 1fr)" in CSS

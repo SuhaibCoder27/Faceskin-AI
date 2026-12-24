@@ -118,8 +118,10 @@ hr { border: 0; border-top: 1px solid var(--c-line); margin: var(--s-6) 0; }
 .section-alt { background: var(--c-bg-alt); }
 .stack > * + * { margin-top: var(--gap, var(--s-4)); }
 .cluster { display: flex; flex-wrap: wrap; gap: var(--gap, var(--s-3)); align-items: center; }
-.split { display: grid; gap: var(--s-6); align-items: start; }
-.grid-2, .grid-3 { display: grid; gap: var(--s-6) var(--s-6); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.split > * { min-width: 0; }
+.grid-2, .grid-3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--s-6); }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
 .measure { max-width: var(--w-text); }
 @media (min-width: 900px) {
   .split { grid-template-columns: var(--cols, 1fr 1fr); gap: var(--s-7); }
@@ -382,9 +384,12 @@ main { animation: page-in var(--t-slow) var(--ease) both; }
 .step-error { color: #9c3b32; font-size: var(--fs-sm); font-weight: 700; margin-top: var(--s-3); }
 :root[data-theme="dark"] .step-error { color: #f0a59d; }
 .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--s-4); }
+.schedule-grid > * { min-width: 0; }
+.schedule-grid input[type=time] { min-width: 0; }
 
 /* ---------- plan pages ---------- */
-.plan-layout { display: grid; gap: var(--s-6); }
+.plan-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+.plan-layout > * { min-width: 0; }
 @media (min-width: 900px) { .plan-layout { grid-template-columns: 19rem minmax(0, 1fr); gap: var(--s-7); align-items: start; } }
 .panel { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: var(--s-5); }
 .panel-form h3 { margin-bottom: var(--s-4); }
@@ -407,10 +412,10 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 4rem); }
 .routine-steps li::before { content: counter(r); width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--c-bg-alt); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 700; }
 .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
 .timeline::before { content: ""; position: absolute; left: 4.6rem; top: .5rem; bottom: .5rem; width: 1.5px; background: var(--c-line); }
-.timeline li { display: grid; grid-template-columns: 4rem 1fr; gap: var(--s-5); margin: 0; padding-block: var(--s-3); position: relative; }
+.timeline li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--s-5); margin: 0; padding-block: var(--s-3); position: relative; }
 .timeline li::after { content: ""; position: absolute; left: 4.35rem; top: 1.25rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c-accent); border: 2px solid var(--c-bg); box-sizing: content-box; }
 .timeline .when { font-weight: 700; color: var(--c-accent-strong); font-variant-numeric: tabular-nums; }
-.timeline p { margin: 0; }
+.timeline p { margin: 0; overflow-wrap: anywhere; }
 .week { display: grid; gap: var(--s-5); }
 @media (min-width: 700px) { .week { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1200px) { .week { grid-template-columns: repeat(3, 1fr); } }
@@ -431,11 +436,13 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 4rem); }
 .meal-day.is-current { display: block; animation: fade-down var(--t-base) var(--ease); }
 .day-tabs { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-5); }
 .meal { display: grid; gap: var(--s-2) var(--s-5); padding-block: var(--s-4); border-top: 1px solid var(--c-line); }
-@media (min-width: 700px) { .meal { grid-template-columns: 10rem 1fr; } }
+@media (min-width: 700px) { .meal { grid-template-columns: 10rem minmax(0, 1fr); } }
 .meal h4 { font: 600 var(--fs-lg)/1.4 var(--font-serif); margin: 0; }
 .food { display: flex; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-2); border-bottom: 1px dotted var(--c-line); font-size: var(--fs-sm); }
 .food:last-child { border-bottom: 0; }
 .food .kcal { color: var(--c-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.food .kcal .small { white-space: normal; }
+.food > * { min-width: 0; }
 .food-detail { display: none; color: var(--c-muted); font-size: var(--fs-xs); margin-top: .25rem; }
 
 .stat { font: 500 clamp(3rem, 8vw, 5rem)/1 var(--font-serif); color: var(--c-accent-strong); margin: var(--s-2) 0; }
