@@ -50,9 +50,13 @@ cannot.
 | Acne severity grade with an experimental clear-skin check | Working, weak |
 | Skin type prediction | Installed, unreliable |
 | Accept or reject an AI suggestion; self-reported answers | Working |
-| Skincare, 7-day diet (84 foods), exercise, lifestyle, BMI | Working |
-| PDF report (English) | Working |
-| Tamil menus and headings, dark and light modes, phone layout | Working |
+| Skincare, 7-day diet (287 foods), exercise, lifestyle, BMI | Working |
+| Personalised diet and exercise from the questionnaire (region, favourites, dislikes, foods at home, cooking time, relative budget, preferred activities, home or outdoor) | Working |
+| Accounts, saved plans, done / skipped / not-suitable marking, weekly feedback | Working |
+| Day-7 e-mail reminders | Working; one real test e-mail received (see below) |
+| PDF report (12 sections, saved plan and session) in English, Tamil, Hindi and Telugu | Working |
+| Four languages (English, Tamil, Hindi, Telugu; machine-drafted, not native-reviewed), yellow / black / white theme, phone layout | Working |
+| Soft scanning sound (about 12 % volume, can be turned off, remembered per browser) | Working |
 
 ## System architecture
 
@@ -161,7 +165,22 @@ python -m venv <short-path>/faceskin-venv
 ## Start the application
 
 Double-click `run.bat` (or `<venv python> app.py`) and open <http://127.0.0.1:5000>. The first analysis
-may wait about 15 seconds while MediaPipe loads. Optional settings are in `.env.example`.
+may wait about 15 seconds while MediaPipe loads. Optional settings are in `.env.example`. The login screen opens first; create an account and
+verify it by e-mail.
+
+### E-mail setup
+Copy `.env.example` to `.env` (never commit `.env`). With `MAIL_MODE=preview` (default) e-mails are written to
+`instance/mail_preview` and nothing is sent. For real e-mail set `MAIL_MODE=smtp` and `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USERNAME`, `SMTP_PASSWORD` (for Gmail, an App Password), `MAIL_FROM`, and set `APP_BASE_URL` to the public
+address, because e-mailed links use it. Steps: `documentation/GMAIL_SMTP_SETUP.md`.
+
+### Reminder worker
+Day-7 reminders are sent only while the worker runs: double-click `start_worker.bat` (or `<venv python> worker.py`)
+and leave it open. Check the queue without sending anything: `python scripts/reminder_status.py`.
+Send one marked test reminder: `flask --app app send-day7-test --to <address> --confirm`.
+The real Day-7 test e-mail was **received successfully** by the project owner (2026-12-24). The mail server accepted
+it and the owner confirmed it reached the inbox; delivery to other providers has not been tested. Audit:
+`documentation/REMINDER_READINESS.md`.
 
 ## Google Colab training
 
@@ -220,7 +239,9 @@ own `MANIFEST.json`, checked by the tests.
 - Neither model is clinically validated. No dermatologist or dietitian has reviewed the rules.
 - Not tested with a real webcam, a real phone or consented photos of real users.
 - Lighting, make-up, glasses and masks can change or break results.
-- Tamil covers menus and headings only; the PDF is English.
+- Tamil, Hindi and Telugu text is machine-drafted and has not been reviewed by native speakers (`documentation/TRANSLATION_REVIEW.md`).
+- Tamil Nadu dishes are under-represented (the sources have no pongal, kootu, ragi or kambu dishes; none were invented). Cost groups are relative labels, not prices. Allergen tags are rule-derived. No dietitian or trainer has reviewed the food or exercise rules.
+- Scanning sound was tested in desktop Chrome only (no iPhone Safari, Firefox or Android).
 - A single-process local application, not a production deployment.
 
 ## Future enhancements (not started)
@@ -236,8 +257,8 @@ own `MANIFEST.json`, checked by the tests.
 |---|---|---|
 | YuNet face detector | OpenCV Zoo | MIT |
 | Face Landmarker | Google MediaPipe | Apache 2.0 |
-| Indian food data | [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) | Open access publication; the repository has no licence file. Cite it and confirm terms before reuse |
-| Fruit and nut data | USDA FoodData Central, SR Legacy | Public domain |
+| Indian food data (232 prepared dishes in `data/food_data.csv`) | [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) (Current Developments in Nutrition, 2024, open access) | The repository has no licence file. Only a selected subset of nutrient values is included, with attribution; the raw file is not redistributed. Cite the paper and confirm terms before any wider reuse |
+| Single foods (55 in `data/food_data.csv`) | USDA FoodData Central, SR Legacy | Public domain |
 | Bootstrap, Bootstrap Icons, Chart.js | `static/vendor/` | MIT |
 | Test photo | NASA portrait of Eileen Collins (via scikit-image) | Public domain |
 
@@ -257,10 +278,20 @@ or treatment. See a qualified professional about any skin, diet or health concer
 ## Recommendation engine, plan explanations and weekly feedback
 * The plan is an explainable **hybrid rule engine** (safety exclusions first, then ordering by the person's answers). Each plan has a **Why this plan** section showing which answers shaped it. See `documentation/RECOMMENDATION_ENGINE.md` (root cause of repeated plans, coverage matrix, before/after for ten profiles) and `documentation/MODEL_ASSESSMENT.md` (model accuracies verified, why no recommender was trained).
 * Items in a saved plan can be marked **Done, Skipped or Not suitable for me**. The Day-7 review collects structured feedback; the next plan is adjusted **only to be gentler or safer** and lists every change.
-* Re-run the audit any time: `python scripts/audit_recommendations.py` (120 synthetic profiles: diversity, input coverage, safety violations). Compare any two versions with `python scripts/compare_profiles.py [project folder]`.
+* Re-run the audit any time: `python scripts/audit_recommendations.py` (260 synthetic profiles: diversity, input coverage, safety violations). Compare any two versions with `python scripts/compare_profiles.py [project folder]`.
 * Database: run `flask --app app db upgrade` once to add the `status` column (additive; existing records are kept).
 * Scanning animation and soft scanning sound: `documentation/SCANNING_EXPERIENCE.md`.
 
 
 ## Recommendation refinement (final)
 287-food database, preference-aware diet and exercise plans, 12-section PDF, reminder audit. See `documentation/FINAL_REFINEMENT_REPORT.md`.
+Allergy and diet type always filter first; preferences only reorder safe foods; if fewer than three safe options exist the page says so.
+Audit: 260 synthetic profiles, 0 constraint violations, identical output on repeat (`python scripts/audit_recommendations.py`). Full test suite: 597 passed.
+These are software tests, not medical accuracy.
+
+### Screenshots
+| | |
+|---|---|
+| ![Results](documentation/final/en_desktop_results.jpg) | ![Exercise](documentation/final/en_desktop_exercise.jpg) |
+| ![Hindi diet](documentation/final/hi_desktop_diet.jpg) | ![Tamil diet, phone](documentation/final/ta_mobile_diet.jpg) |
+| ![PDF page 1](documentation/final/pdf_en_p1.jpg) | ![PDF meal plan, Tamil](documentation/final/pdf_ta_p4.jpg) |

@@ -55,6 +55,6 @@ Real Chrome, isolated server: 240 page/language/viewport combinations (en/ta/hi/
 - [x] PDFs rendered and inspected (en, ta, te; hi page count checked)
 - [x] Full suite 597 passed
 - [ ] Native review of ta/hi/te
-- [ ] One approved real Day-7 e-mail test
+- [x] One approved real Day-7 e-mail test (received)
 - [ ] Dietitian / trainer review
 - [ ] Merge and push (needs your approval)
