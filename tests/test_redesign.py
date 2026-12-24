@@ -39,7 +39,7 @@ def test_text_colours_meet_wcag_aa(theme):
 def test_design_tokens_are_defined():
     for token in ("--c-bg", "--c-accent", "--font-serif", "--font-sans", "--s-4", "--r-md", "--shadow-soft", "--t-base"):
         assert token in CSS
-    assert "#f8f7f4" in CSS.lower() and "#527563" in CSS.lower() and "#222c28" in CSS.lower()
+    assert "#ffffff" in CSS.lower() and "#facc15" in CSS.lower() and "#141414" in CSS.lower()      # yellow, black and white theme
 
 
 def test_reduced_motion_and_print_rules_exist():

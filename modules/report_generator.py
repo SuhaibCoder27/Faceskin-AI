@@ -19,13 +19,15 @@ from modules.face_regions import LABELS
 from modules.model_performance import acne_performance, skin_performance
 
 # Same palette as the website (static/css/fs.css)
-SAGE = colors.HexColor("#527563")
-SOFT = colors.HexColor("#e4eae3")
-SAND = colors.HexColor("#dcc3b0")
-INK = colors.HexColor("#222c28")
-MUTED = colors.HexColor("#55625b")
-LINE = colors.HexColor("#d8ddd5")
-TEAL = SAGE   # kept so older imports still work
+YELLOW = colors.HexColor("#facc15")        # yellow, black and white theme
+BLACK = colors.HexColor("#141414")
+SOFT = colors.HexColor("#fff9e5")
+SAND = YELLOW
+INK = BLACK
+MUTED = colors.HexColor("#525252")
+LINE = colors.HexColor("#e5e5e5")
+SAGE = BLACK     # old name, kept so older imports still work
+TEAL = BLACK   # kept so older imports still work
 
 LIMITATIONS = [
     "Image measurements change with lighting, camera and make-up. They are not clinical tests.",
@@ -40,13 +42,13 @@ DISCLAIMER = ("This report is for awareness and general wellness only. It is not
 _styles = getSampleStyleSheet()
 # Editorial serif for headings, clean sans for text (ReportLab built-in fonts, so nothing to embed or license).
 TITLE = ParagraphStyle("fs_title", fontName="Times-Roman", fontSize=34, leading=38, textColor=colors.white, spaceAfter=4)
-H2 = ParagraphStyle("fs_h2", fontName="Times-Roman", fontSize=18, leading=22, textColor=SAGE, spaceBefore=18, spaceAfter=7, keepWithNext=1)
+H2 = ParagraphStyle("fs_h2", fontName="Times-Roman", fontSize=18, leading=22, textColor=BLACK, spaceBefore=18, spaceAfter=7, keepWithNext=1)
 H3 = ParagraphStyle("fs_h3", fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=INK, spaceBefore=9, spaceAfter=3, keepWithNext=1)
 BODY = ParagraphStyle("fs_body", fontName="Helvetica", fontSize=9.5, leading=14, textColor=INK, spaceAfter=4)
 SMALL = ParagraphStyle("fs_small", parent=BODY, fontSize=8.5, leading=11.5, textColor=MUTED)
 TH = ParagraphStyle("fs_th", parent=SMALL, fontName="Helvetica-Bold", textColor=INK)
-COVER_SUB = ParagraphStyle("fs_cover_sub", parent=BODY, fontSize=11, leading=15, textColor=colors.HexColor("#e4eae3"))
-COVER_MINI = ParagraphStyle("fs_cover_mini", parent=BODY, fontSize=8, leading=11, textColor=colors.HexColor("#e4eae3"))
+COVER_SUB = ParagraphStyle("fs_cover_sub", parent=BODY, fontSize=11, leading=15, textColor=colors.HexColor("#e5e5e5"))
+COVER_MINI = ParagraphStyle("fs_cover_mini", parent=BODY, fontSize=8, leading=11, textColor=colors.HexColor("#d4d4d4"))
 
 
 # ---- language and fonts ----
@@ -108,12 +110,12 @@ def _table(rows, widths) -> Table:
 
 
 def _cover(today) -> Table:
-    """A sage banner at the top of page one with the wordmark, tagline and date."""
+    """A black banner with a yellow rule at the top of page one with the wordmark, tagline and date."""
     inner = [[_p("FaceSkin AI", TITLE)], [_p("Analyse Your Skin. Personalize Your Wellness.", COVER_SUB)],
              [Spacer(1, 6 * mm)], [_p(f"Your personal wellness report  |  {_date_text(today, _lang.get())}", COVER_MINI)],
              [_p("Awareness and general wellness only. Not a medical diagnosis.", COVER_MINI)]]
     banner = Table(inner, colWidths=[174 * mm])
-    banner.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), SAGE), ("LEFTPADDING", (0, 0), (-1, -1), 9 * mm),
+    banner.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), BLACK), ("LEFTPADDING", (0, 0), (-1, -1), 9 * mm),
                                 ("TOPPADDING", (0, 0), (0, 0), 9 * mm), ("BOTTOMPADDING", (0, -1), (-1, -1), 8 * mm),
                                 ("TOPPADDING", (0, 1), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -2), 2),
                                 ("LINEBELOW", (0, -1), (-1, -1), 4, SAND)]))
@@ -131,8 +133,8 @@ def _prediction_text(result: dict) -> str:
 
 def _footer(canvas, document):
     canvas.saveState()
-    canvas.setStrokeColor(SAGE)
-    canvas.setLineWidth(2)
+    canvas.setStrokeColor(YELLOW)
+    canvas.setLineWidth(2.5)
     canvas.line(18 * mm, A4[1] - 10 * mm, A4[0] - 18 * mm, A4[1] - 10 * mm)
     canvas.setLineWidth(0.4)
     canvas.setStrokeColor(LINE)

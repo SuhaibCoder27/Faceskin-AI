@@ -189,7 +189,7 @@ def test_emails_are_branded_responsive_and_translated(web, lang, script, kind):
     with web.app.app_context():
         subject, text, html = mailer.render(kind, lang, name="Ana", link="http://127.0.0.1:5000/x/y",
                                             unsubscribe="http://127.0.0.1:5000/unsubscribe/t")
-    assert "FaceSkin AI" in html and "#4f7560" in html and "#f8f6f1" in html
+    assert "FaceSkin" in html and ">AI</span>" in html and "#facc15" in html and "#fff9e5" in html and "#141414" in html     # yellow, black and white
     assert 'name="viewport"' in html and "max-width:560px" in html
     assert 'href="http://127.0.0.1:5000/x/y"' in html                # the action button
     assert "http://127.0.0.1:5000/x/y" in text                      # plain-text fallback keeps the link

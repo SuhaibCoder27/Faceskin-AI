@@ -36,38 +36,38 @@ class MailError(Exception):
     pass
 
 
-_SAGE, _SAGE_DARK, _IVORY, _INK, _MUTED = "#4f7560", "#3d5d4c", "#f8f6f1", "#222c28", "#5c6a63"
+_YELLOW, _YELLOW_DARK, _SOFT, _INK, _MUTED, _LINE = "#facc15", "#eab308", "#fff9e5", "#141414", "#525252", "#e5e5e5"
 
 
 def _branded_html(lang: str, subject: str, lines: list, button_label: str, link: str, T) -> str:
-    """Table-based HTML that survives Gmail and phones: sage banner, ivory page, one clear button, plain link below."""
+    """Table-based HTML that survives Gmail and phones: black banner with a yellow rule, soft-yellow page, one clear button, plain link below. Yellow, black and white."""
     esc = lambda x: htmllib.escape(str(x), quote=True)          # noqa: E731
     font = ("'Noto Sans Tamil','Noto Sans Devanagari','Noto Sans Telugu','Segoe UI',Helvetica,Arial,sans-serif")
     body = []
     for line in lines:
         if line.startswith("http"):
             if line != link:                                      # e.g. the unsubscribe link of the Day-7 reminder
-                body.append(f'<p style="margin:0 0 14px;font-size:14px;word-break:break-all"><a href="{esc(line)}" style="color:{_SAGE_DARK}">{esc(line)}</a></p>')
+                body.append(f'<p style="margin:0 0 14px;font-size:14px;word-break:break-all"><a href="{esc(line)}" style="color:{_INK};text-decoration:underline">{esc(line)}</a></p>')
             continue                                              # the main link is the button and a plain link below
         body.append(f'<p style="margin:0 0 14px;font-size:16px;line-height:1.7;color:{_INK}">{esc(line)}</p>')
     action = ""
     if link:
         action = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr>'
-                  f'<td style="background:{_SAGE};border-radius:8px"><a href="{esc(link)}" style="display:inline-block;'
-                  f'padding:13px 26px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none">{esc(button_label)}</a>'
+                  f'<td style="background:{_YELLOW};border:1px solid {_YELLOW_DARK};border-radius:8px"><a href="{esc(link)}" style="display:inline-block;'
+                  f'padding:13px 26px;font-size:16px;font-weight:700;color:{_INK};text-decoration:none">{esc(button_label)}</a>'
                   f'</td></tr></table>'
                   f'<p style="margin:0 0 6px;font-size:13px;line-height:1.6;color:{_MUTED}">{esc(T("If the button does not work, copy this link into your browser:"))}</p>'
-                  f'<p style="margin:0;font-size:13px;line-height:1.6;word-break:break-all"><a href="{esc(link)}" style="color:{_SAGE_DARK}">{esc(link)}</a></p>')
+                  f'<p style="margin:0;font-size:13px;line-height:1.6;word-break:break-all"><a href="{esc(link)}" style="color:{_INK};text-decoration:underline">{esc(link)}</a></p>')
     footer = esc(T("Awareness and general wellness only. Not a medical diagnosis."))
     return (f'<!doctype html><html lang="{esc(lang)}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(subject)}</title></head>'
-            f'<body style="margin:0;padding:0;background:{_IVORY};font-family:{font}">'
-            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{_IVORY}"><tr><td align="center" style="padding:24px 12px">'
-            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e3e6df">'
-            f'<tr><td style="background:{_SAGE};padding:22px 28px"><span style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:.2px">FaceSkin AI</span><br>'
-            f'<span style="font-size:13px;color:#e4eee8">{esc(T("Analyse Your Skin. Personalize Your Wellness."))}</span></td></tr>'
+            f'<body style="margin:0;padding:0;background:{_SOFT};font-family:{font}">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{_SOFT}"><tr><td align="center" style="padding:24px 12px">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid {_LINE}">'
+            f'<tr><td style="background:{_INK};border-bottom:4px solid {_YELLOW};padding:22px 28px"><span style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:.2px">FaceSkin <span style="color:{_YELLOW}">AI</span></span><br>'
+            f'<span style="font-size:13px;color:#d4d4d4">{esc(T("Analyse Your Skin. Personalize Your Wellness."))}</span></td></tr>'
             f'<tr><td style="padding:28px">{"".join(body)}{action}</td></tr>'
-            f'<tr><td style="padding:16px 28px;background:{_IVORY};font-size:12px;line-height:1.6;color:{_MUTED}">{footer}</td></tr>'
+            f'<tr><td style="padding:16px 28px;background:#ffffff;border-top:1px solid {_LINE};font-size:12px;line-height:1.6;color:{_MUTED}">{footer}</td></tr>'
             f'</table></td></tr></table></body></html>')
 
 

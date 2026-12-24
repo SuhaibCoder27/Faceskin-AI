@@ -295,4 +295,4 @@ def test_login_stylesheet_is_responsive_and_keeps_dark_mode():
     assert re.search(r"\.auth-visual \{[^}]*display: none", block)                  # mobile: one column, no photo panel
     assert re.search(r"@media \(min-width: 900px\) \{\s*\.auth-split \{ grid-template-columns", block)   # desktop: split screen
     assert "prefers-reduced-motion" in block and "var(--c-" in block                  # colour tokens, so dark mode applies
-    assert 'data-theme="dark"' in block
+    assert 'data-theme="dark"' in css                                                 # the dark palette is defined once, for every page
