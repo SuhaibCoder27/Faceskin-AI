@@ -37,3 +37,6 @@ without creating a plan. `flask send-day7-test` does that (below).
    It creates **no** reminder job, plan, delivery record or user change, and does nothing in preview mode or without `--confirm`.
 5. Check the inbox (and spam). Tick that the button opens the dashboard and the footer link opens the profile page.
 6. Only after that would a real, scheduled reminder be trusted. Until then, real delivery to a real inbox is **not verified**.
+
+## Real Day-7 test run (2026-12-24)
+One `[TEST]` Day-7 e-mail was sent with `flask send-day7-test --confirm` to an address approved by the owner. The SMTP server accepted the message. That proves **mail-server acceptance only**; inbox arrival must be confirmed by the recipient. The command changed no plan, user or reminder date (queue unchanged: 1 pending job). Its links use `APP_BASE_URL`, which is still `http://127.0.0.1:5000`, so they only open on the machine that runs the app; set a public address before real users receive reminders.

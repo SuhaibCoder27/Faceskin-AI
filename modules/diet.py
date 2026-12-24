@@ -322,9 +322,9 @@ def build_plan(profile: dict, analysis: dict = None):
 
     notes = []
     if acne_adjusted:
-        notes.append(f"Acne ({acne.replace('_', ' ')}, {acne_source}): foods with less free sugar "
-                     "are listed first. Research on diet and acne is still limited; food choices "
-                     "do not treat acne. This rule is pending expert validation.")
+        notes.append(f"Acne ({acne.replace('_', ' ')}, {acne_source}): foods with less free sugar are listed first.")
+        notes.append("Research on diet and acne is still limited; food choices do not treat acne. "
+                     "This rule is pending expert validation.")
     budget = profile.get("food_budget")
     if budget in ("affordable", "moderate"):
         over = {f["name"] for day in days for items in day["meals"].values() for f in items

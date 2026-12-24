@@ -298,7 +298,7 @@ def _exercise_extras(story, ex: dict) -> None:
     if not ex:
         return
     story += [KeepTogether([_p("Warm-up and cool-down", H3),
-                            _bullets(["Warm-up: " + "; ".join(ex["warm_up"]), "Cool-down: " + "; ".join(ex["cool_down"])])]),
+                            _p("Warm-up", H3), _bullets(ex["warm_up"]), _p("Cool-down", H3), _bullets(ex["cool_down"])]),
               _p("Rest and recovery", H3), _bullets(ex["recovery"]),
               _p(ex["progression"], SMALL), _p(ex["not_a_trainer"], SMALL),
               KeepTogether([_p("Stop at once if you feel:", H3), _bullets(ex["stop_signs"])])]
