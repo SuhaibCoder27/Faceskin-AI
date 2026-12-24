@@ -1,5 +1,5 @@
 """Joins skincare, face packs, diet and exercise into one daily timetable and one weekly planner."""
-from modules import diet, exercise, facepacks, lifestyle, products, questionnaire
+from modules import diet, exercise, explain, facepacks, lifestyle, products, questionnaire
 from modules.rules import load_rules
 
 DAYS = exercise.DAYS
@@ -220,4 +220,5 @@ def build(analysis: dict, profile: dict) -> dict:
         "timetable": build_timetable(profile, routine, packs, ex_plan),
         "weekly": build_weekly(routine, packs, diet_view, ex_plan),
         "guidance": lifestyle.build_guidance(profile),
+        "why": explain.build(profile, routine, packs, diet_view, ex_plan),
     }

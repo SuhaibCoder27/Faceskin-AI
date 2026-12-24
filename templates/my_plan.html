@@ -10,7 +10,7 @@
 {% set r = plan.routine %}
 {{ ui.plan_tabs() }}
 <nav class="anchor-nav no-print" aria-label="Plan sections">
-  {% for id, label in [('overview','Overview'), ('products','Products'), ('routine','Routines'), ('packs','Face packs'), ('diet','Diet'), ('exercise','Exercise'), ('timetable','Daily timetable'), ('weekly','Weekly planner')] %}
+  {% for id, label in [('overview','Overview'), ('why','Why this plan'), ('products','Products'), ('routine','Routines'), ('packs','Face packs'), ('diet','Diet'), ('exercise','Exercise'), ('timetable','Daily timetable'), ('weekly','Weekly planner')] %}
     <a href="#{{ id }}">{{ label }}</a>
   {% endfor %}
 </nav>
@@ -67,6 +67,23 @@
       {% if r.dermatologist %}<div class="note note-warn small">{{ r.dermatologist }}</div>{% endif %}
     </div>
   </div>
+</section>
+
+<section id="why" class="plan-section">
+  <h2>Why this plan</h2>
+  <p class="muted">Only answers that changed something are listed. The plan never uses a hidden score.</p>
+  <div class="split" style="--cols: 1fr 1fr">
+    <div>
+      <h3>Your answers that shaped it</h3>
+      <dl class="kv why-inputs">{% for row in plan.why.inputs %}<dt>{{ row.label }}</dt><dd>{{ row.value }}<br><span class="small muted">{{ row.areas|join(', ') }}</span></dd>{% endfor %}</dl>
+    </div>
+    <div>
+      <h3>Why each part looks this way</h3>
+      {% for area, items in plan.why.reasons.items() %}<h4>{{ area }}</h4><ul class="rule-list small">{% for sentence in items %}<li>{{ sentence }}</li>{% endfor %}</ul>{% endfor %}
+    </div>
+  </div>
+  {% for sentence in plan.why.not_used %}<p class="small muted">{{ sentence }}</p>{% endfor %}
+  <p class="no-print"><a class="btn btn-quiet" href="{{ url_for('questions') }}">Update my answers and regenerate</a></p>
 </section>
 
 <section id="products" class="plan-section">

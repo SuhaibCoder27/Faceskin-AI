@@ -79,6 +79,10 @@
         <select id="exercise_time" name="exercise_time">{% for k, v in q.EXERCISE_TIMES.items() %}<option value="{{ k }}" {{ 'selected' if profile.exercise_time == k }}>{{ v }}</option>{% endfor %}</select>
       </div>
     </div>
+    <div class="field">
+      <label for="fitness_goal">Fitness goal</label>
+      <select id="fitness_goal" name="fitness_goal">{% for k, label in goal_options %}<option value="{{ k }}" {{ 'selected' if (profile.fitness_goal or 'general') == k }}>{{ label }}</option>{% endfor %}</select>
+    </div>
     <p class="step-error" role="alert" hidden></p>
   </section>
 

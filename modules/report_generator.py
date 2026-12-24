@@ -259,7 +259,8 @@ def create_saved_plan_report(plan, user) -> io.BytesIO:
         for d in prog["days"]:
             story.append(_p(f"{day_word} {d['n']}  -  {_date_text(d['date'], lang)}", H3))
             story.append(_table([["Item", "Details", "Status"]] + [
-                [a.label, a.detail or "", "Done" if a.id in prog["done_ids"] else "Pending"] for a in d["activities"]],
+                [a.label, a.detail or "", "Done" if a.id in prog["done_ids"] else "Skipped" if a.id in prog["skipped_ids"]
+                 else "Not suitable for me" if a.id in prog["unsuitable_ids"] else "Pending"] for a in d["activities"]],
                 [40 * mm, 108 * mm, 26 * mm]))
         story += [_p("Model limitations", H2), _bullets(LIMITATIONS), _p("Medical disclaimer", H2), _p(DISCLAIMER)]
         return _finish(story)

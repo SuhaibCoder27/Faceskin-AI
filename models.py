@@ -129,6 +129,8 @@ class ActivityCompletionRecord(db.Model):
                             unique=True, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     completed_at = db.Column(db.DateTime, nullable=False, default=clock.utcnow)
+    # done | skipped | unsuitable. "unsuitable" means this item does not suit the person; it is left out of the totals.
+    status = db.Column(db.String(12), nullable=False, default="done", server_default="done")
     activity = db.relationship("DailyPlanActivity", back_populates="completion")
 
 

@@ -15,6 +15,9 @@
       <img id="shot" class="shot" alt="Captured photo" hidden>
       <div class="stage-guide" id="guide" hidden aria-hidden="true"></div>
       <div class="scan-line" aria-hidden="true"></div>
+      <button class="scan-sound" id="scan-sound" type="button" aria-pressed="true" aria-label="Scanning sound is on. Press to turn it off.">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="slash" d="M4 4l16 16"/></svg>
+      </button>
     </div>
     <p class="small muted center" style="margin-top: var(--s-3)">Line your face up inside the dotted oval.</p>
     <div class="cluster" style="justify-content:center; margin-top: var(--s-3)">
@@ -27,4 +30,4 @@
   <div>{% include "partials/capture_side.html" %}</div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/scan-audio.js') }}"></script><script src="{{ url_for('static', filename='js/scanner.js') }}"></script>{% endblock %}

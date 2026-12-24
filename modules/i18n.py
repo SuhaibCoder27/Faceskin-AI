@@ -18,7 +18,8 @@ JS_STRINGS = [
     "Camera permission was denied. Allow it in the browser's address bar, or upload a photo.",
     "No usable camera was found. Please upload a photo instead.", "Please choose a JPG, PNG or WEBP image.",
     "The image must be smaller than {n} MB.", "Step {n} of {m}: {title}", "Please choose an answer for:",
-    "this question", "Could not save",
+    "this question", "Could not save", "Analysis cancelled.",
+    "Scanning sound is on. Press to turn it off.", "Scanning sound is off. Press to turn it on.",
 ]
 LANGUAGES = {"en": "English", "ta": "தமிழ்", "hi": "हिन्दी", "te": "తెలుగు"}
 _SPLIT = re.compile(r"(, | and | or |\. |: )")

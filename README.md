@@ -252,3 +252,11 @@ Y. Lao et al., "Dynamic Personalized Recipe Recommendations Based on Facial Heal
 
 This is a student research prototype. Its outputs can be wrong. They are not medical advice, diagnosis
 or treatment. See a qualified professional about any skin, diet or health concern.
+
+
+## Recommendation engine, plan explanations and weekly feedback
+* The plan is an explainable **hybrid rule engine** (safety exclusions first, then ordering by the person's answers). Each plan has a **Why this plan** section showing which answers shaped it. See `documentation/RECOMMENDATION_ENGINE.md` (root cause of repeated plans, coverage matrix, before/after for ten profiles) and `documentation/MODEL_ASSESSMENT.md` (model accuracies verified, why no recommender was trained).
+* Items in a saved plan can be marked **Done, Skipped or Not suitable for me**. The Day-7 review collects structured feedback; the next plan is adjusted **only to be gentler or safer** and lists every change.
+* Re-run the audit any time: `python scripts/audit_recommendations.py` (120 synthetic profiles: diversity, input coverage, safety violations). Compare any two versions with `python scripts/compare_profiles.py [project folder]`.
+* Database: run `flask --app app db upgrade` once to add the `status` column (additive; existing records are kept).
+* Scanning animation and soft scanning sound: `documentation/SCANNING_EXPERIENCE.md`.

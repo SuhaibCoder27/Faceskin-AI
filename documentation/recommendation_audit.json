@@ -1,0 +1,125 @@
+{
+ "profiles": 120,
+ "diversity": {
+  "skincare": {
+   "distinct_outputs": 45,
+   "of_profiles": 120
+  },
+  "packs": {
+   "distinct_outputs": 5,
+   "of_profiles": 120
+  },
+  "diet": {
+   "distinct_outputs": 61,
+   "of_profiles": 120
+  },
+  "exercise": {
+   "distinct_outputs": 96,
+   "of_profiles": 120
+  },
+  "timetable": {
+   "distinct_outputs": 5,
+   "of_profiles": 120
+  },
+  "whole_plan": {
+   "distinct_outputs": 104,
+   "of_profiles": 120
+  }
+ },
+ "effective": {
+  "distinct_effective_inputs": 104,
+  "distinct_plans": 104,
+  "same_inputs_different_plans": 0
+ },
+ "coverage": {
+  "age group": [],
+  "age group (under 18)": [
+   "diet",
+   "exercise"
+  ],
+  "skin type (feel)": [
+   "skincare",
+   "packs"
+  ],
+  "acne level": [
+   "skincare",
+   "packs",
+   "diet",
+   "timetable"
+  ],
+  "sensitivity": [
+   "skincare"
+  ],
+  "concerns": [
+   "skincare"
+  ],
+  "allergies": [
+   "skincare",
+   "diet"
+  ],
+  "typed allergies": [
+   "skincare",
+   "diet"
+  ],
+  "dislikes": [
+   "diet"
+  ],
+  "existing products": [
+   "skincare"
+  ],
+  "prescription product": [
+   "skincare",
+   "packs",
+   "timetable"
+  ],
+  "skin irritated": [
+   "packs",
+   "timetable"
+  ],
+  "diet type": [
+   "diet"
+  ],
+  "vegan": [
+   "diet"
+  ],
+  "food restrictions": [
+   "diet"
+  ],
+  "fitness level": [
+   "exercise"
+  ],
+  "fitness beginner": [
+   "exercise"
+  ],
+  "fitness goal": [
+   "exercise"
+  ],
+  "exercise minutes": [
+   "exercise",
+   "timetable"
+  ],
+  "limitations": [
+   "exercise"
+  ],
+  "exercise time of day": [
+   "timetable"
+  ],
+  "budget (low, nothing to trim)": [],
+  "budget (flexible)": [],
+  "budget (low, when a serum would be chosen)": [
+   "skincare"
+  ],
+  "wake time": [
+   "timetable"
+  ],
+  "bedtime": [
+   "timetable"
+  ],
+  "lunch time": [
+   "timetable"
+  ]
+ },
+ "violations": {},
+ "violation_count": 0,
+ "reproducible_first_20": true
+}

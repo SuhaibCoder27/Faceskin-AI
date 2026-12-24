@@ -8,7 +8,7 @@ import datetime as dt
 from extensions import db
 from models import (ActivityCompletionRecord, AnalysisSummary, DailyPlanActivity, NotificationPreference,
                     QuestionnaireResponse, UserProfile, WellnessPlan)
-from modules import clock, reminders, wellness
+from modules import adapt, clock, reminders, session_store, wellness
 
 PROFILE_KEYS_NOT_STORED = {"acne_ai", "skin_ai"}
 EXTRA_DAILY = [
@@ -51,6 +51,32 @@ def _clean_profile(profile: dict) -> dict:
     return {k: v for k, v in profile.items() if k not in PROFILE_KEYS_NOT_STORED}
 
 
+def saved_profile(user) -> dict:
+    """The user's last saved answers (never the photo analysis), with the skin type and acne level of their latest plan."""
+    if user.profile is None or not (user.profile.data or {}).get("questionnaire_done"):
+        return {}
+    data = {k: v for k, v in user.profile.data.items() if k not in PROFILE_KEYS_NOT_STORED}
+    latest = (AnalysisSummary.query.filter_by(user_id=user.id).order_by(AnalysisSummary.id.desc()).first())
+    if latest is not None:
+        if latest.acne_level in ("none", "mild", "moderate", "severe", "very_severe"):
+            data.setdefault("acne_level", latest.acne_level)
+        if latest.skin_type in ("oily", "dry", "normal", "combination"):
+            data.setdefault("skin_type", latest.skin_type)
+    return data
+
+
+def visitor_data(user, sid: str) -> dict:
+    """This visitor's in-memory {'analysis', 'profile'}. A signed-in user whose memory is empty (new sign-in, server
+    restart, timeout) gets their saved answers back from the database, so every page uses their own profile."""
+    data = session_store.get(sid)
+    if sid and user is not None and user.is_authenticated and not data["profile"].get("questionnaire_done"):
+        saved = saved_profile(user)
+        if saved:
+            session_store.update(sid, profile=saved)
+            data = session_store.get(sid)
+    return data
+
+
 def save_questionnaire(user, profile: dict) -> QuestionnaireResponse:
     """Keep the latest answers on the profile and a dated copy in the history."""
     data = _clean_profile(profile)
@@ -64,7 +90,22 @@ def save_questionnaire(user, profile: dict) -> QuestionnaireResponse:
     return row
 
 
-def create_plan(user, analysis, profile: dict) -> WellnessPlan:
+def latest_plan(user):
+    return WellnessPlan.query.filter_by(user_id=user.id).order_by(WellnessPlan.id.desc()).first()
+
+
+def adjusted_profile(user, profile: dict) -> tuple:
+    """Profile for the NEXT plan after weekly feedback (gentler only). Returns (profile, adjustment sentences)."""
+    last = latest_plan(user)
+    feedback = ((last.summary or {}).get("feedback") if last else None) or {}
+    if last is None or last.status == "replaced" and not feedback:
+        return profile, []
+    p = progress(last)
+    unsuitable = [(a.kind, a.detail) for d in p["days"] for a in d["activities"] if a.id in p["unsuitable_ids"]]
+    return adapt.adjust(profile, feedback, unsuitable)
+
+
+def create_plan(user, analysis, profile: dict, adjustments=None) -> WellnessPlan:
     """Build the plan from the engine and store it. Any earlier active plan is marked 'replaced'."""
     if not profile.get("questionnaire_done"):
         raise PlanError("Please answer the questionnaire first.")
@@ -91,7 +132,8 @@ def create_plan(user, analysis, profile: dict) -> WellnessPlan:
         end_date=start + dt.timedelta(days=6), timezone=tz, status="active",
         questionnaire_snapshot=_clean_profile(profile), skin_info=skin_info,
         summary={"morning": [r["step"] for r in routine["morning"]], "night": [r["step"] for r in routine["night"]],
-                 "face_pack": (built["packs"].get("schedule") or {}).get("pack") if built["packs"].get("recommended") else None})
+                 "face_pack": (built["packs"].get("schedule") or {}).get("pack") if built["packs"].get("recommended") else None,
+                 "adjustments": list(adjustments or [])})
     db.session.add(plan)
     db.session.flush()
 
@@ -116,23 +158,31 @@ def create_plan(user, analysis, profile: dict) -> WellnessPlan:
 def progress(plan, today: dt.date = None) -> dict:
     """Completion figures. These measure how many plan items were ticked, not any change in the skin."""
     today_n = day_number(plan, today)
-    done_ids = {c.activity_id for c in ActivityCompletionRecord.query.join(DailyPlanActivity)
-                .filter(DailyPlanActivity.plan_id == plan.id)}
+    marks = {c.activity_id: c.status for c in ActivityCompletionRecord.query.join(DailyPlanActivity)
+             .filter(DailyPlanActivity.plan_id == plan.id)}
+    done_ids = {i for i, status in marks.items() if status == "done"}
+    skipped_ids = {i for i, status in marks.items() if status == "skipped"}
+    unsuitable_ids = {i for i, status in marks.items() if status == "unsuitable"}
     days = []
     for n in range(1, 8):
         acts = [a for a in plan.activities if a.day_number == n]
-        done = sum(1 for a in acts if a.id in done_ids)
+        counted = [a for a in acts if a.id not in unsuitable_ids]      # "not suitable for me" never counts against the person
+        done = sum(1 for a in counted if a.id in done_ids)
         days.append({"n": n, "date": day_date(plan, n), "activities": acts, "done_ids": done_ids,
-                     "total": len(acts), "done": done, "percent": round(100 * done / len(acts)) if acts else 0,
+                     "total": len(counted), "done": done,
+                     "percent": round(100 * done / len(counted)) if counted else 0,
                      "is_today": n == today_n, "is_future": n > today_n})
     total, done = sum(d["total"] for d in days), sum(d["done"] for d in days)
     return {"days": days, "total": total, "done": done, "percent": round(100 * done / total) if total else 0,
-            "today_n": today_n, "done_ids": done_ids, "finished": today_n >= 7,
-            "pending": total - done}
+            "today_n": today_n, "done_ids": done_ids, "skipped_ids": skipped_ids, "unsuitable_ids": unsuitable_ids,
+            "finished": today_n >= 7, "pending": total - done}
 
 
-def toggle_activity(user, activity_id: int, done: bool) -> DailyPlanActivity:
-    """Tick or untick one item. Only the owner's own, started days may be changed."""
+STATES = ("done", "skipped", "unsuitable")
+
+
+def set_state(user, activity_id: int, state):
+    """Mark one item done, skipped or unsuitable (state=None clears it). Only the owner's own, started days."""
     activity = (DailyPlanActivity.query.join(WellnessPlan)
                 .filter(DailyPlanActivity.id == activity_id, WellnessPlan.user_id == user.id).first())
     if activity is None:
@@ -142,13 +192,24 @@ def toggle_activity(user, activity_id: int, done: bool) -> DailyPlanActivity:
         raise PlanError("This plan is closed, so its items can no longer be changed.")
     if activity.day_number > day_number(plan):
         raise PlanError("This day has not started yet.")
+    if state is not None and state not in STATES:
+        raise PlanError("Unknown choice.")
     existing = activity.completion
-    if done and existing is None:
-        db.session.add(ActivityCompletionRecord(activity_id=activity.id, user_id=user.id))
-    elif not done and existing is not None:
-        db.session.delete(existing)
+    if state is None:
+        if existing is not None:
+            db.session.delete(existing)
+    elif existing is None:
+        db.session.add(ActivityCompletionRecord(activity_id=activity.id, user_id=user.id, status=state))
+    else:
+        existing.status = state
+        existing.completed_at = clock.utcnow()
     db.session.commit()
     return activity
+
+
+def toggle_activity(user, activity_id: int, done: bool):
+    """Tick or untick one item."""
+    return set_state(user, activity_id, "done" if done else None)
 
 
 def review(plan) -> dict:
@@ -157,15 +218,19 @@ def review(plan) -> dict:
     by_kind = {}
     for day in p["days"]:
         for a in day["activities"]:
+            if a.id in p["unsuitable_ids"]:
+                continue                                  # marked "not suitable for me": not counted against the person
             row = by_kind.setdefault(a.kind if a.kind != "Rest" else "Exercise", [0, 0])
             row[1] += 1
             row[0] += a.id in p["done_ids"]
-    return {**p, "by_kind": by_kind}
+    return {**p, "by_kind": by_kind, "skipped": len(p["skipped_ids"]), "unsuitable": len(p["unsuitable_ids"])}
 
 
-def close_plan(plan, feedback: str = None) -> None:
+def close_plan(plan, feedback: str = None, structured: dict = None) -> None:
     plan.status = "completed"
     plan.review_feedback = (feedback or "").strip()[:1000] or None
+    if structured:
+        plan.summary = {**(plan.summary or {}), "feedback": structured}
     reminders.cancel_for_plan(plan.id)
     db.session.commit()
 

@@ -4,6 +4,17 @@ from modules.rules import load_rules
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 ACTIVITY_LEVELS = {"low": "Mostly sitting", "moderate": "Active some days", "high": "Active most days"}
 EXPERIENCE = {"beginner": "Beginner", "intermediate": "Some experience", "advanced": "Experienced"}
+INTENSITY = {"stretching": "Gentle", "breathing": "Gentle", "balance": "Gentle", "yoga": "Gentle",
+             "walking": "Light", "bodyweight": "Moderate", "jogging": "Vigorous"}
+
+
+def level_of(profile: dict) -> str:
+    """gentle | moderate | advanced, from the person's own answers about how active they are."""
+    if profile.get("experience") == "beginner" or profile.get("activity_level") == "low":
+        return "gentle"
+    if profile.get("activity_level") == "high":      # already active most days, and not a beginner
+        return "advanced"
+    return "moderate"
 
 
 def build_plan(profile: dict):
@@ -18,7 +29,8 @@ def build_plan(profile: dict):
     limitations = [rules["limitations"][k] for k in profile.get("limitations", [])
                    if k in rules["limitations"]]
     age_group = "child" if age < 18 else "older" if age >= 65 else "adult"
-    beginner = profile["experience"] == "beginner" or profile["activity_level"] == "low"
+    level = level_of(profile)
+    beginner = level == "gentle"
 
     # Time per session: what the user has, capped while they are starting out.
     minutes = profile["minutes"]
@@ -29,22 +41,26 @@ def build_plan(profile: dict):
 
     avoid = {activity for l in limitations for activity in l["avoid"]}
     notes = []
-    if age_group == "older" or beginner:
+    # Jogging is only for people who are already regularly active and have no reason to avoid it.
+    if age_group != "adult" or level != "advanced":
         avoid.add("jogging")
-        if beginner:
-            notes.append("Start gently. Add about 5 minutes per session every week or two.")
+    if beginner:
+        notes.append("Start gently. Add about 5 minutes per session every week or two.")
 
+    plan_keys = list(goal["week"])
+    if beginner:
+        plan_keys[3] = "rest"            # a gentle start: two rest days a week instead of one
     week = []
-    for day, key in zip(DAYS, goal["week"]):
+    for day, key in zip(DAYS, plan_keys):
         if key == "rest":
-            week.append({"day": day, "name": "Rest day", "minutes": 0,
+            week.append({"day": day, "name": "Rest day", "minutes": 0, "intensity": "Rest",
                          "how": "Rest, or take an easy stroll.", "rest": True})
             continue
         if key in avoid:
             key = "walking"
         activity = rules["activities"][key]
         week.append({"day": day, "name": activity["name"], "minutes": minutes,
-                     "how": activity["how"], "rest": False})
+                     "intensity": INTENSITY[key], "how": activity["how"], "rest": False})
 
     if age_group == "older":
         notes.append("Add a few minutes of balance practice on 3 days: "
@@ -52,6 +68,7 @@ def build_plan(profile: dict):
 
     return {
         "goal": goal["label"],
+        "level": level,
         "minutes": minutes,
         "week": week,
         "total_minutes": sum(d["minutes"] for d in week),

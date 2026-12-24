@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import config
 from extensions import db
 from models import EmailDeliveryRecord, LoginAttempt, User, WellnessPlan
-from modules import clock, mailer, plans, reminders, session_store, tokens
+from modules import adapt, clock, mailer, plans, reminders, session_store, tokens
 from modules.i18n import LANGUAGES, normalise, translate
 
 bp = Blueprint("account", __name__)
@@ -306,7 +306,7 @@ def reset(token):
 @login_required
 def home():
     plan = plans.active_plan(current_user)
-    data = session_store.get(session.get("sid", ""))
+    data = plans.visitor_data(current_user, session.get("sid", ""))
     can_create = bool(data["profile"].get("questionnaire_done"))
     ctx = dict(plan=plan, can_create=can_create, history=[p for p in current_user.plans if not plan or p.id != plan.id],
                prefs=plans.preferences_for(current_user), verify_preview=session.get("verify_preview"))
@@ -333,7 +333,7 @@ def next_reminder(plan):
 @login_required
 def plan_create():
     """Save the plan from the answers in this browser session. Replaces the current plan only when confirmed."""
-    data = session_store.get(session.get("sid", ""))
+    data = plans.visitor_data(current_user, session.get("sid", ""))
     profile = data["profile"]
     if not profile.get("questionnaire_done"):
         flash(T("Please answer the questionnaire first."), "warning")
@@ -350,9 +350,16 @@ def plan_create():
 @bp.route("/plan/activity/<int:activity_id>", methods=["POST"])
 @login_required
 def activity_toggle(activity_id):
-    done = request.form.get("done", request.headers.get("X-Done", "")) in ("1", "yes", "true")
+    state = request.form.get("state")
+    if state in ("skipped", "unsuitable"):
+        done, chosen = False, state
+    elif state == "clear":
+        done, chosen = False, None
+    else:
+        done = request.form.get("done", request.headers.get("X-Done", "")) in ("1", "yes", "true")
+        chosen = "done" if done else None
     try:
-        activity = plans.toggle_activity(current_user, activity_id, done)
+        activity = plans.set_state(current_user, activity_id, chosen)
     except plans.PlanError as error:
         if request.headers.get("X-Requested-With") == "fetch":
             return jsonify(error=T(str(error))), 409
@@ -388,7 +395,7 @@ def plan_review(plan_id):
     plan = own_plan(plan_id)
     if request.method == "POST":
         if plan.status == "active":
-            plans.close_plan(plan, request.form.get("feedback"))
+            plans.close_plan(plan, request.form.get("feedback"), adapt.parse_feedback(request.form))
         flash(T("Your review is saved."), "success")
         return redirect(url_for("account.plan_review", plan_id=plan.id))
     prefs = plans.preferences_for(current_user)
@@ -406,14 +413,16 @@ def plan_next():
     old = plans.active_plan(current_user)
     if old:
         plans.close_plan(old)
-    data = session_store.get(session.get("sid", ""))
+    data = plans.visitor_data(current_user, session.get("sid", ""))
     profile = data["profile"] if data["profile"].get("questionnaire_done") else None
     if profile is None and current_user.profile and current_user.profile.data.get("questionnaire_done"):
         profile = dict(current_user.profile.data)
     if profile is None:
         flash(T("Please answer the questionnaire first."), "warning")
         return redirect(url_for("questions"))
-    plans.create_plan(current_user, data["analysis"], profile)
+    profile, adjustments = plans.adjusted_profile(current_user, profile)
+    plans.create_plan(current_user, data["analysis"], profile, adjustments)
+    session_store.update(session.get("sid", ""), profile=profile) if session.get("sid") else None
     flash(T("Your next seven-day plan is ready. Day 1 is today."), "success")
     return redirect(url_for("account.home"))
 

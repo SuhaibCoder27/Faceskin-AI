@@ -315,6 +315,15 @@ main { animation: page-in var(--t-slow) var(--ease) both; }
 .stage.is-scanning .scan-line { opacity: 1; animation: scan 2.4s ease-in-out infinite alternate; }
 .stage.is-scanning .shot { filter: saturate(.85) brightness(.92); }
 @keyframes scan { from { top: 4%; } to { top: 96%; } }
+.scan-sound { position: absolute; top: .6rem; right: .6rem; z-index: 3; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; border-radius: var(--r-pill); background: rgb(20 20 20 / 78%); color: var(--c-accent); cursor: pointer; transition: background var(--t-fast); }
+.scan-sound:hover { background: #141414; }
+.scan-sound .slash { display: none; }
+.scan-sound.is-muted .wave { display: none; }
+.scan-sound.is-muted .slash { display: block; }
+.scan-sound.is-muted { color: #fff; }
+.stage.is-scanning .scan-line { transition: opacity var(--t-base); }
+[data-cancel-scan] { margin-top: var(--s-2); }
+#status[hidden] [data-cancel-scan] { display: none; }
 .status { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4) 0; font-weight: 500; }
 .status .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c-accent); animation: pulse 1.4s ease-in-out infinite; flex: none; }
 @keyframes pulse { 50% { opacity: .3; transform: scale(.8); } }
@@ -524,6 +533,10 @@ html:not(.js) .wizard-step { margin-bottom: var(--s-7); }
 .todo label span { display: block; color: var(--c-muted); font-size: var(--fs-sm); }
 .todo input:checked + label b { text-decoration: line-through; text-decoration-thickness: 1px; opacity: .7; }
 .todo button.mini { display: none; }
+.todo { flex-wrap: wrap; }
+.todo-more { flex-basis: 100%; padding-left: calc(1.4rem + var(--s-3)); font-size: var(--fs-sm); }
+.todo-more summary { cursor: pointer; color: var(--c-muted); width: max-content; }
+.todo-more form { margin-top: var(--s-2); }
 html:not(.js) .todo button.mini { display: inline-flex; }
 .badge { display: inline-block; padding: .15rem .6rem; border-radius: var(--r-pill); background: var(--c-bg-alt); font: 600 var(--fs-xs)/1.5 var(--font-sans); }
 .badge-ok { background: var(--c-accent); color: var(--c-on-accent); }

@@ -18,6 +18,20 @@
   {% if plan.status == 'active' %}
     {% if not ready_to_review %}<div class="note">{{ t('Day 7 has not arrived yet. You can still look at your progress so far.') }}</div>{% endif %}
     <form method="post" class="stack-form">{{ ui.csrf() }}
+      <div class="field"><label for="fb-irritation">{{ t('Did any product irritate your skin?') }}</label>
+        <select id="fb-irritation" name="irritation"><option value="">{{ t('Prefer not to say') }}</option><option value="none">{{ t('No irritation') }}</option><option value="mild">{{ t('Mild stinging or redness') }}</option><option value="significant">{{ t('Significant irritation') }}</option></select></div>
+      <div class="field"><label for="fb-exercise">{{ t('How did the exercise feel?') }}</label>
+        <select id="fb-exercise" name="exercise"><option value="">{{ t('Prefer not to say') }}</option><option value="too_easy">{{ t('Too easy') }}</option><option value="right">{{ t('About right') }}</option><option value="too_hard">{{ t('Too hard') }}</option></select></div>
+      <div class="field"><label for="fb-meals">{{ t('How did you like the meals?') }}</label>
+        <select id="fb-meals" name="meals"><option value="">{{ t('Prefer not to say') }}</option><option value="liked">{{ t('Liked them') }}</option><option value="mixed">{{ t('Mixed') }}</option><option value="disliked">{{ t('Disliked many') }}</option></select></div>
+      <div class="field"><label for="fb-consistency">{{ t('How regular were you with the plan?') }}</label>
+        <select id="fb-consistency" name="consistency"><option value="">{{ t('Prefer not to say') }}</option><option value="regular">{{ t('Most days') }}</option><option value="some">{{ t('Some days') }}</option><option value="rarely">{{ t('Rarely') }}</option></select></div>
+      <div class="field"><label for="fb-time">{{ t('How much time did you have?') }}</label>
+        <select id="fb-time" name="time"><option value="">{{ t('Prefer not to say') }}</option><option value="same">{{ t('Enough') }}</option><option value="less">{{ t('Less than planned') }}</option></select></div>
+      <div class="field"><label for="fb-skin">{{ t('Any change in your skin?') }}</label>
+        <select id="fb-skin" name="skin"><option value="">{{ t('Prefer not to say') }}</option><option value="better">{{ t('Looks better') }}</option><option value="same">{{ t('About the same') }}</option><option value="worse">{{ t('Looks worse') }}</option><option value="unsure">{{ t('Not sure') }}</option></select></div>
+      <div class="field"><label for="fb-foods">{{ t('Foods to leave out next week (separate with commas)') }}</label><input type="text" id="fb-foods" name="disliked_foods" maxlength="120"></div>
+      <p class="small muted">{{ t('Feedback only makes next week gentler or safer. It never raises your exercise level or adds a stronger product.') }}</p>
       <div class="field"><label for="feedback">{{ t('How did the week go? (optional)') }}</label><textarea id="feedback" name="feedback" maxlength="1000"></textarea></div>
       <button class="btn" type="submit">{{ t('Save my review') }}</button>
     </form>

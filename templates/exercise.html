@@ -46,10 +46,10 @@
       <p class="muted">{{ plan.total_minutes }} minutes this week, {{ plan.minutes }} per active day.</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Day</th><th>Activity</th><th>Time</th><th>How</th></tr></thead>
+          <thead><tr><th>Day</th><th>Activity</th><th>Intensity</th><th>Time</th><th>How</th></tr></thead>
           <tbody>
             {% for d in plan.week %}
-              <tr><th scope="row">{{ d.day }}</th><td>{{ d.name }}</td><td class="num" style="white-space:nowrap">{{ (d.minutes ~ ' min') if d.minutes else '—' }}</td><td class="small">{{ d.how }}</td></tr>
+              <tr><th scope="row">{{ d.day }}</th><td>{{ d.name }}</td><td>{{ d.intensity }}</td><td class="num" style="white-space:nowrap">{{ (d.minutes ~ ' min') if d.minutes else '—' }}</td><td class="small">{{ d.how }}</td></tr>
             {% endfor %}
           </tbody>
         </table>

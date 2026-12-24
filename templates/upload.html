@@ -14,6 +14,9 @@
       </div>
       <img id="preview" class="shot" alt="Preview of the chosen photo" hidden>
       <div class="scan-line" aria-hidden="true"></div>
+      <button class="scan-sound" id="scan-sound" type="button" aria-pressed="true" aria-label="Scanning sound is on. Press to turn it off.">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="slash" d="M4 4l16 16"/></svg>
+      </button>
       <label class="visually-hidden" for="image">Choose a photo</label>
       <input class="visually-hidden" type="file" id="image" accept="image/jpeg,image/png,image/webp" tabindex="-1">
     </div>
@@ -25,4 +28,4 @@
   <div>{% include "partials/capture_side.html" %}</div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/scan-audio.js') }}"></script><script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}

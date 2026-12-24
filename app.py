@@ -59,7 +59,8 @@ def session_id() -> str:
 
 
 def current() -> dict:
-    return session_store.get(session_id())
+    """This visitor's in-memory data; a signed-in user's saved answers are restored when memory is empty."""
+    return plans.visitor_data(current_user, session_id())
 
 
 def csrf_token() -> str:
@@ -274,6 +275,7 @@ def questions():
                            limitation_options=[(k, v["label"]) for k, v in
                                                load_rules("exercise_rules.json")["limitations"].items()],
                            fitness_options=[(k, v[0]) for k, v in questionnaire.FITNESS.items()],
+                           goal_options=[(k, v["label"]) for k, v in load_rules("exercise_rules.json")["goals"].items()],
                            fitness_selected={"low": "beginner", "moderate": "some", "high": "regular"}.get(
                                data["profile"].get("activity_level"), "beginner"),
                            diet_types=diet.DIET_TYPES, schedule=wellness.schedule_of(data["profile"]))

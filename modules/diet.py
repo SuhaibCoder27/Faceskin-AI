@@ -184,10 +184,11 @@ def build_plan(profile: dict, analysis: dict = None):
     if acne_adjusted:
         profile = {**profile, "diet_goal": "low_sugar"}
     gi = gi_values()
-    # The same answers always give the same plan.
+    # The same answers always give the same plan. Only answers that change WHICH foods are suitable seed the
+    # order; age used to be in this list, which shuffled the week for no nutritional reason.
     rng = random.Random(repr(sorted((k, repr(v)) for k, v in profile.items()
-                                    if k in ("diet_type", "allergies", "dislikes", "likes",
-                                             "diet_goal", "south_indian", "age"))))
+                                    if k in ("diet_type", "allergies", "other_allergies", "dislikes", "likes",
+                                             "diet_goal", "south_indian"))))
     pools = {(meal, kind): _ordered(foods, meal, kind, profile, rng)
              for meal in MEALS
              for kind in ("tiffin", "tiffin_side", "onepot", "staple", "curry", "side", "snack")}

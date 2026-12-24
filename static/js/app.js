@@ -124,11 +124,15 @@ function sendPhoto(blob, filename, ui) {
     ui.status.hidden = true;
     ui.stage && ui.stage.classList.remove("is-scanning");
     ui.button.disabled = false;
+    window.ScanAudio && ScanAudio.stop();           // the scanning sound ends with the scan, whatever the outcome
   };
   setStep("upload", __("Sending your photo to this computer's server…"));
   ui.stage && ui.stage.classList.add("is-scanning");
+  window.ScanAudio && ScanAudio.start();             // started by the Analyse click, so browsers allow it
 
   const request = new XMLHttpRequest();
+  const cancel = ui.status.querySelector("[data-cancel-scan]");
+  if (cancel) cancel.onclick = () => request.abort();
   request.open("POST", "/analyse");
   request.setRequestHeader("X-CSRF-Token", document.querySelector('meta[name="csrf-token"]').content);
   request.upload.onprogress = (event) => {
@@ -140,12 +144,16 @@ function sendPhoto(blob, filename, ui) {
     try { answer = JSON.parse(request.responseText); } catch (error) { /* handled below */ }
     if (answer.redirect) {
       setStep("done", __("Done. Opening your results…"));
-      window.location.href = answer.redirect;
+      ui.stage && ui.stage.classList.remove("is-scanning");
+      const played = window.ScanAudio && ScanAudio.complete();      // short soft tone; analysis itself is already finished
+      if (played) setTimeout(() => { window.location.href = answer.redirect; }, 350);
+      else window.location.href = answer.redirect;
       return;
     }
     stop();
     showErrors(ui.errors, answer.errors, answer.retake);
   };
+  request.onabort = () => { stop(); showErrors(ui.errors, [__("Analysis cancelled.")]); };
   request.onerror = () => { stop(); showErrors(ui.errors, [__("Could not reach the server. Check that it is running and try again.")]); };
   request.send(data);
 }

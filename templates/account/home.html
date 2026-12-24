@@ -36,6 +36,10 @@
     <div class="stat"><span class="small muted">{{ t('Done') }}</span><b><span id="week-count">{{ prog.done }} / {{ prog.total }}</span></b></div>
   </div>
   <p class="small muted">{{ t('These figures count the items you ticked. They are not a medical score and do not measure your skin.') }}</p>
+  {% if plan.summary and plan.summary.adjustments %}
+  <div class="note" role="status"><strong>{{ t('Adjusted from your last week') }}</strong>
+    <ul class="rule-list small">{% for line in plan.summary.adjustments %}<li>{{ line }}</li>{% endfor %}</ul></div>
+  {% endif %}
 
   {% if review_due %}
   <div class="note" role="status"><strong>{{ t('It is Day 7 or later.') }}</strong> {{ t('Review your week and choose what comes next.') }}
@@ -56,7 +60,15 @@
         <div class="todo">
           <input type="checkbox" id="a{{ a.id }}" data-activity data-url="{{ url_for('account.activity_toggle', activity_id=a.id) }}" {{ 'checked' if a.id in prog.done_ids }} {{ 'disabled' if day.is_future or plan.status != 'active' }}>
           <label for="a{{ a.id }}"><b>{{ a.label }}</b><span>{{ a.detail }}</span></label>
-          {% if not day.is_future and plan.status == 'active' %}<form method="post" action="{{ url_for('account.activity_toggle', activity_id=a.id) }}">{{ ui.csrf() }}<input type="hidden" name="done" value="{{ '0' if a.id in prog.done_ids else '1' }}"><button class="btn btn-sm btn-quiet mini" type="submit">{{ t('Undo') if a.id in prog.done_ids else t('Done') }}</button></form>{% endif %}
+          {% if not day.is_future and plan.status == 'active' %}<form method="post" action="{{ url_for('account.activity_toggle', activity_id=a.id) }}">{{ ui.csrf() }}<input type="hidden" name="done" value="{{ '0' if a.id in prog.done_ids else '1' }}"><button class="btn btn-sm btn-quiet mini" type="submit">{{ t('Undo') if a.id in prog.done_ids else t('Done') }}</button></form>
+          <details class="todo-more"><summary>{{ t('More') }}</summary>
+            {% if a.id in prog.skipped_ids or a.id in prog.unsuitable_ids %}<p class="small"><b>{{ t('Skipped') if a.id in prog.skipped_ids else t('Not suitable for me') }}</b></p>{% endif %}
+            <form method="post" action="{{ url_for('account.activity_toggle', activity_id=a.id) }}" class="cluster">{{ ui.csrf() }}
+              <button class="btn btn-sm btn-quiet" type="submit" name="state" value="skipped">{{ t('Skip') }}</button>
+              <button class="btn btn-sm btn-quiet" type="submit" name="state" value="unsuitable">{{ t('Not suitable for me') }}</button>
+              {% if a.id in prog.skipped_ids or a.id in prog.unsuitable_ids %}<button class="btn btn-sm btn-quiet" type="submit" name="state" value="clear">{{ t('Clear') }}</button>{% endif %}
+            </form>
+          </details>{% endif %}
         </div>
       {% endfor %}
       </div>

@@ -10,7 +10,7 @@
   <p>{{ t('Completed') }}: <strong>{{ prog.done }} / {{ prog.total }} ({{ prog.percent }}%)</strong></p>
   {% for d in prog.days %}
   <details class="disclosure"><summary>{{ t('Day {n}', n=d.n) }} · {{ date_label(d.date) }} · {{ d.done }} / {{ d.total }}</summary>
-    <div class="disclosure-body">{% for a in d.activities %}<p><span class="badge {{ 'badge-ok' if a.id in prog.done_ids }}">{{ t('Done') if a.id in prog.done_ids else t('Pending') }}</span> <strong>{{ a.label }}</strong> — {{ a.detail }}</p>{% endfor %}</div>
+    <div class="disclosure-body">{% for a in d.activities %}<p><span class="badge {{ 'badge-ok' if a.id in prog.done_ids }}">{{ t('Done') if a.id in prog.done_ids else t('Skipped') if a.id in prog.skipped_ids else t('Not suitable for me') if a.id in prog.unsuitable_ids else t('Pending') }}</span> <strong>{{ a.label }}</strong> — {{ a.detail }}</p>{% endfor %}</div>
   </details>
   {% endfor %}
 </div>
