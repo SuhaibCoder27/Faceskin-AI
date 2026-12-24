@@ -33,6 +33,10 @@ FITNESS = {
 }
 BUDGETS = {"low": "Keep it minimal and low cost", "medium": "Moderate", "flexible": "Flexible"}
 EXERCISE_TIMES = {"morning": "Morning", "evening": "Evening"}
+EXERCISE_SETTINGS = {"either": "No preference", "home": "At home", "outdoor": "Outdoors"}
+PREFERRED_ACTIVITIES = {"walking": "Walking", "yoga": "Yoga", "stretching": "Stretching",
+                        "breathing": "Breathing exercises", "bodyweight": "Bodyweight exercises",
+                        "jogging": "Jogging (only offered when it is suitable)"}
 MINUTES = (15, 20, 30, 45, 60)
 SCHEDULE_FIELDS = (("wake", "Wake up", "06:30"), ("breakfast", "Breakfast", "08:00"),
                    ("lunch", "Lunch", "13:00"), ("snack", "Evening snack", "17:00"),
@@ -57,6 +61,10 @@ def parse(form) -> dict:
     minutes = choice(form, "minutes", "Exercise time", [str(m) for m in MINUTES], required=False)
     restrictions = choices(form, "restrictions", RESTRICTIONS)
     dislikes = words(form, "dislikes")
+    dislikes_typed = list(dislikes)
+    likes = words(form, "likes")
+    # A food named as both liked and disliked is treated as disliked: leaving it out is the safe choice.
+    likes = [w for w in likes if w not in dislikes]
     if "no_onion_garlic" in restrictions:
         dislikes += [w for w in ("onion", "garlic") if w not in dislikes]
     if "avoid_dairy" in restrictions:
@@ -82,13 +90,25 @@ def parse(form) -> dict:
         "concerns": choices(form, "concerns", CONCERNS),
         "skin_type": skin_type, "skin_feel": feel, "tight_after_wash": tight,
         "skin_irritated": form.get("skin_irritated") == "yes",
-        "diet_type": diet_type, "dislikes": dislikes, "likes": [], "restrictions": restrictions,
-        "south_indian": "south_indian" in restrictions,
+        "diet_type": diet_type, "dislikes": dislikes, "dislikes_typed": dislikes_typed, "likes": likes,
+        "ingredients_have": words(form, "ingredients_have"),
+        "region": (choice(form, "region", "Regional food preference", diet.REGIONS, required=False)
+                   or ("south" if "south_indian" in restrictions else "any")),
+        "cook_time": choice(form, "cook_time", "Cooking time", diet.COOK_TIMES, required=False) or "any",
+        "food_budget": choice(form, "food_budget", "Food budget", diet.FOOD_BUDGETS, required=False) or "premium",
+        "meal_style": choice(form, "meal_style", "Meal preference", diet.MEAL_STYLES, required=False) or "none",
+        "restrictions": restrictions,
+        "south_indian": (choice(form, "region", "Regional food preference", diet.REGIONS, required=False)
+                         or ("south" if "south_indian" in restrictions else "any")) == "south",
         "avoid_dairy": "avoid_dairy" in restrictions,
         "diet_goal": "low_sugar" if "low_sugar" in restrictions else "balanced",
         "activity_level": FITNESS[fitness][1], "experience": experience,
-        "fitness_goal": "general", "minutes": int(minutes or 30),
+        "fitness_goal": choice(form, "fitness_goal", "Fitness goal", load_rules("exercise_rules.json")["goals"],
+                               required=False) or "general", "minutes": int(minutes or 30),
         "limitations": choices(form, "limitations", load_rules("exercise_rules.json")["limitations"]),
+        "preferred_activities": choices(form, "preferred_activities", PREFERRED_ACTIVITIES),
+        "exercise_setting": choice(form, "exercise_setting", "Exercise setting", EXERCISE_SETTINGS,
+                                   required=False) or "either",
         "exercise_time": choice(form, "exercise_time", "Exercise time of day", EXERCISE_TIMES,
                                 required=False) or "morning",
         "budget": choice(form, "budget", "Budget", BUDGETS, required=False) or "medium",

@@ -1,0 +1,112 @@
+[
+ {
+  "check": "desktop register is not an error page",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "desktop verification e-mail created",
+  "pass": true,
+  "info": "1223-143402544468_verify_5fcc7a.eml"
+ },
+ {
+  "check": "desktop resend button visible",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop resend is not an error page",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "desktop second verification e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop verification link verifies",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/account"
+ },
+ {
+  "check": "desktop forgot-password is not an error page",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "desktop reset e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "desktop reset form submits",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "desktop login with the new password",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/account"
+ },
+ {
+  "check": "desktop no page errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "mobile register is not an error page",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "mobile verification e-mail created",
+  "pass": true,
+  "info": "1223-143412545889_verify_ab69b4.eml"
+ },
+ {
+  "check": "mobile resend button visible",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile resend is not an error page",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "mobile second verification e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile verification link verifies",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/account"
+ },
+ {
+  "check": "mobile forgot-password is not an error page",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "mobile reset e-mail created",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "mobile reset form submits",
+  "pass": true,
+  "info": "200"
+ },
+ {
+  "check": "mobile login with the new password",
+  "pass": true,
+  "info": "http://127.0.0.1:5003/account"
+ },
+ {
+  "check": "mobile no page errors",
+  "pass": true,
+  "info": "[]"
+ }
+]

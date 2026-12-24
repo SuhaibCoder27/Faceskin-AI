@@ -2,6 +2,11 @@
 
 Last updated: 23 December 2026 (E7 run and rejected)
 
+## Redesign branch (`redesign/ui-ux`, not merged)
+
+* Complete front-end redesign: new design system (`static/css/fs.css`), Bootstrap removed, new templates, 5-step questionnaire, real upload status, restyled PDF. No model, rule or backend logic changed.
+* See `documentation/REDESIGN_REPORT.md`, `DESIGN_SYSTEM.md`, `VISUAL_ASSETS.md` and `documentation/redesign/`. Waiting for the owner's visual approval before any merge or push to `main`.
+
 ## Latest session (23 December 2026, E7 verified, final model decision)
 
 * `acne_e7_experiments.zip` verified (SHA-256 `8d1a35ae...8441`). 9 runs, validation only, weights as intended (E6 none, E7 ordinal sample weights); E0 and E6 reproduced the earlier records exactly.

@@ -3,32 +3,38 @@
 {% block title %}{{ t('Privacy') }}{% endblock %}
 {% block content %}
 {{ ui.page_header('Privacy and disclaimer', 'How your information is handled.') }}
-<div class="card p-4 mb-3">
-  <h2>Privacy</h2>
-  <ul class="mb-0">
-    <li>Your photo is processed only after you give consent.</li>
-    <li>It is processed by this application's server and is not sent to any other service.</li>
-    <li>Photos, results and answers are held in memory and never written to the server's disk.</li>
-    <li>They are removed after {{ ttl }} minutes without activity, when you press "Delete my data", or when the server stops.</li>
-    <li>No face recognition or identification is done. No name, email or account is collected.</li>
-    <li>The database stores only food composition data.</li>
-    <li>Your browser keeps your theme choice and today's checklist ticks. A session cookie links you to your results.</li>
-    <li>A PDF you download is your own file; it includes your photo only if you tick the box.</li>
-  </ul>
-</div>
-<div class="card p-4 mb-3 border-warning">
-  <h2>Medical disclaimer</h2>
-  <p>FaceSkin AI is a student project for awareness and general wellness. It does not diagnose, treat or cure any disease and does not replace a dermatologist, doctor or dietitian.</p>
-  <p class="mb-0">Seek medical care for painful, severe, spreading or changing skin problems, and before changing your diet or exercise if you have a health condition.</p>
-</div>
-<div class="card p-4">
-  <h2>Model limitations</h2>
-  <ul class="mb-0">
-    <li>Measurements depend on lighting, camera quality and make-up.</li>
-    <li>Models can be wrong, especially for skin tones or conditions under-represented in their training data.</li>
-    <li>Only an overall acne grade is given; individual spots are not detected.</li>
-    <li>Recommendation rules are pending expert validation.</li>
-    <li>Allergy filtering is based on recipe ingredient lists. Always check labels yourself.</li>
-  </ul>
+<div class="container" style="padding-bottom: var(--s-7)">
+  <div class="split" style="--cols: 4fr 7fr">
+    <h2>Privacy</h2>
+    <ul class="rule-list">
+      <li>Your photo is processed only after you give consent.</li>
+      <li>It is processed by this application's server and is not sent to any other service.</li>
+      <li>Photos, results and answers are held in memory and never written to the server's disk.</li>
+      <li>They are removed after {{ ttl }} minutes without activity, when you press "Delete my data", or when the server stops.</li>
+      <li>No face recognition or identification is done. An account is optional; with one we keep only your name, e-mail address, hashed password, answers, saved plans and ticks, never your photo.</li>
+      <li>The food database holds only food composition data. The account database (if you create an account) can be deleted by you at any time from your profile page.</li>
+      <li>Your browser keeps your theme choice and today's checklist ticks. A session cookie links you to your results.</li>
+      <li>A PDF you download is your own file; it includes your photo only if you tick the box.</li>
+    </ul>
+  </div>
+  <hr>
+  <div class="split" style="--cols: 4fr 7fr">
+    <h2>Medical disclaimer</h2>
+    <div class="note note-warn" style="margin:0">
+      <p>FaceSkin AI is a student project for awareness and general wellness. It does not diagnose, treat or cure any disease and does not replace a dermatologist, doctor or dietitian.</p>
+      <p>Seek medical care for painful, severe, spreading or changing skin problems, and before changing your diet or exercise if you have a health condition.</p>
+    </div>
+  </div>
+  <hr>
+  <div class="split" style="--cols: 4fr 7fr">
+    <h2>Model limitations</h2>
+    <ul class="rule-list">
+      <li>Measurements depend on lighting, camera quality and make-up.</li>
+      <li>Models can be wrong, especially for skin tones or conditions under-represented in their training data.</li>
+      <li>Only an overall acne grade is given; individual spots are not detected.</li>
+      <li>Recommendation rules are pending expert validation.</li>
+      <li>Allergy filtering is based on recipe ingredient lists. Always check labels yourself.</li>
+    </ul>
+  </div>
 </div>
 {% endblock %}

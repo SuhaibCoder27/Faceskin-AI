@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 import config
-from conftest import png_bytes
+from conftest import png_bytes, sign_in
 from modules import classifier_base, pipeline, preprocessing, skincare
 from modules.acne_classifier import acne_model, acne_v2_model, experimental_v2
 
@@ -150,7 +150,7 @@ def test_results_page_shows_the_experimental_panel_only_when_switched_on(photo, 
 
     def run(flag):
         monkeypatch.setattr(config, "EXPERIMENTAL_ACNE_V2", flag)
-        client = app.test_client()
+        client = sign_in(app.test_client())
         page = client.get("/upload").get_data(as_text=True)
         csrf = re.search(r'name="csrf-token" content="(\w+)"', page).group(1)
         client.post("/analyse", data={"consent": "yes", "csrf_token": csrf,

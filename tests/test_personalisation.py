@@ -67,7 +67,13 @@ def test_allergen_never_appears_in_any_meal(allergy, banned_words):
         for meal in day["meals"].values():
             for food in meal:
                 assert food["name"] in safe
-                assert not any(word in food["name"].lower() for word in banned_words), food["name"]
+                name = food["name"].lower()
+                # a roti made of maize/millet is gluten free; accept it only if its ingredients hold no wheat
+                if allergy == "gluten" and any(g in name for g in ("makki", "jowar", "bajra", "ragi")):
+                    row = next(f for f in diet.safe_foods(p) if f["name"] == food["name"])
+                    assert "wheat" not in row["ingredients"].lower() and "atta" not in row["ingredients"].lower()
+                    continue
+                assert not any(word in name for word in banned_words), food["name"]
 
 
 def test_allergy_changes_the_plan_and_face_packs():
@@ -210,7 +216,7 @@ def _pdf_text(**extra):
     def walk(node):
         if hasattr(node, "getPlainText"):
             out.append(node.getPlainText())
-        for attr in ("_flowables", "_cellvalues"):
+        for attr in ("_flowables", "_cellvalues", "_content"):   # _content: KeepTogether blocks
             for child in getattr(node, attr, []) or []:
                 for item in (child if isinstance(child, (list, tuple)) else [child]):
                     walk(item)

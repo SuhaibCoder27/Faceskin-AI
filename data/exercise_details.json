@@ -1,12 +1,45 @@
 {
   "note": "General wellness descriptions. Benefits are the commonly stated ones from public health guidance; none of these activities is a treatment for any skin condition.",
   "activities": {
-    "walking": {"benefit": "Builds stamina and supports heart and joint health with little strain.", "safety": "Wear supportive shoes. Slow down if you cannot talk comfortably.", "difficulty": "Easy"},
-    "jogging": {"benefit": "Builds stamina and leg strength.", "safety": "Warm up first. Stop for chest pain, dizziness or sharp joint pain.", "difficulty": "Hard"},
-    "yoga": {"benefit": "Improves flexibility and balance and can help you relax.", "safety": "Move slowly, never force a pose, and skip inverted poses if you have high blood pressure or neck problems.", "difficulty": "Easy to moderate"},
-    "stretching": {"benefit": "Keeps muscles and joints moving freely.", "safety": "Stretch until you feel a mild pull, never pain. Do not bounce.", "difficulty": "Easy"},
-    "breathing": {"benefit": "A calm few minutes that many people find relaxing.", "safety": "Stop and breathe normally if you feel dizzy.", "difficulty": "Easy"},
-    "bodyweight": {"benefit": "Builds basic muscle strength, which WHO advises on 2 or more days a week.", "safety": "Keep the back straight and movements slow. Stop if a joint hurts.", "difficulty": "Moderate"},
-    "balance": {"benefit": "Helps steadiness and lowers the risk of falls, especially after 65.", "safety": "Stand next to a wall or sturdy chair.", "difficulty": "Easy"}
+    "walking": {
+      "benefit": "Builds stamina and supports heart and joint health with little strain.",
+      "safety": "Wear supportive shoes. Slow down if you cannot talk comfortably.",
+      "difficulty": "Easy"
+    },
+    "jogging": {
+      "benefit": "Builds stamina and leg strength.",
+      "safety": "Warm up first. Stop for chest pain, dizziness or sharp joint pain.",
+      "difficulty": "Hard"
+    },
+    "yoga": {
+      "benefit": "Improves flexibility and balance and can help you relax.",
+      "safety": "Move slowly, never force a pose, and skip inverted poses if you have high blood pressure or neck problems.",
+      "difficulty": "Easy to moderate"
+    },
+    "stretching": {
+      "benefit": "Keeps muscles and joints moving freely.",
+      "safety": "Stretch until you feel a mild pull, never pain. Do not bounce.",
+      "difficulty": "Easy"
+    },
+    "breathing": {
+      "benefit": "A calm few minutes that many people find relaxing.",
+      "safety": "Stop and breathe normally if you feel dizzy.",
+      "difficulty": "Easy"
+    },
+    "bodyweight": {
+      "benefit": "Builds basic muscle strength, which WHO advises on 2 or more days a week.",
+      "safety": "Keep the back straight and movements slow. Stop if a joint hurts.",
+      "difficulty": "Moderate"
+    },
+    "balance": {
+      "benefit": "Helps steadiness and lowers the risk of falls, especially after 65.",
+      "safety": "Stand next to a wall or sturdy chair.",
+      "difficulty": "Easy"
+    },
+    "indoor_walk": {
+      "benefit": "Builds stamina and supports heart and joint health without going outside.",
+      "safety": "Keep the floor clear and wear flat shoes with grip. Slow down if you cannot talk comfortably.",
+      "difficulty": "Easy"
+    }
   }
 }

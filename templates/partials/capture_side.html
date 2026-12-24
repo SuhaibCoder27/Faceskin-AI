@@ -1,20 +1,28 @@
-<div class="card p-3 h-100">
-  <h3>For a good photo</h3>
-  <ul class="small text-muted">
+{% import "macros.html" as ui %}
+<div class="stack">
+  <h2 style="font-size: var(--fs-lg); font-family: var(--font-sans); font-weight: 700">For a good photo</h2>
+  <ul class="photo-tips">
     <li>Only one face, looking straight ahead</li>
     <li>Soft, even light in front of you</li>
     <li>No glasses, mask or heavy make-up</li>
     <li>Hair pulled away from the forehead</li>
     <li>Face fills a good part of the frame</li>
   </ul>
-  <div class="form-check border rounded p-3 ps-5 mt-2">
-    <input class="form-check-input" type="checkbox" id="consent">
-    <label class="form-check-label small" for="consent">I consent to my facial photo being processed for this analysis. It is kept in memory only and not saved. <a href="{{ url_for('privacy') }}">Details</a></label>
+  <label class="check">
+    <input type="checkbox" id="consent">
+    <span>I consent to my facial photo being processed for this analysis. It is kept in memory only and not saved. <a href="{{ url_for('privacy') }}">Details</a></span>
+  </label>
+  <div class="cluster">
+    <button class="btn" id="analyse" type="button" disabled>{{ t('Analyse photo') }}</button>
   </div>
-  <button class="btn btn-primary mt-3" id="analyse" disabled><i class="bi bi-magic"></i> {{ t('Analyse photo') }}</button>
-  <div class="d-none mt-3" id="loading" role="status">
-    <div class="d-flex align-items-center gap-2 mb-2"><div class="spinner-border spinner-border-sm text-brand"></div> <span>Checking quality and analysing…</span></div>
-    <div class="progress" style="height:6px"><div class="progress-bar progress-bar-striped progress-bar-animated w-100" style="background: var(--fs-primary)"></div></div>
+  <div id="status" role="status" aria-live="polite" hidden>
+    <ul class="status-steps">
+      <li data-step="upload">Sending the photo</li>
+      <li data-step="analyse">Checking quality and analysing</li>
+      <li data-step="done">Opening your results</li>
+    </ul>
+    <div class="status"><span class="dot" aria-hidden="true"></span><span data-status-text>Working…</span></div>
+    <button class="btn btn-quiet btn-sm" type="button" data-cancel-scan>{{ t('Cancel analysis') }}</button>
   </div>
-  <div class="alert alert-warning mt-3 d-none" id="errors" role="alert"></div>
+  <div class="note note-warn" id="errors" role="alert" hidden></div>
 </div>

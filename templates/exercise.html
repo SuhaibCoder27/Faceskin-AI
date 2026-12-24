@@ -2,68 +2,79 @@
 {% import "macros.html" as ui %}
 {% block title %}{{ t('Exercise') }}{% endblock %}
 {% block content %}
-{{ ui.page_header(t('Exercise'), 'A weekly plan from your own answers. Nothing is guessed from your photo.') }}
-<div class="row g-3">
-  <div class="col-lg-4">
-    <form class="card p-3" method="post">
-      {{ ui.csrf() }}
-      {{ ui.field('age', 'Age', profile.age, min=5, max=110, required=True) }}
-      <div class="row">
-        <div class="col-6">{{ ui.field('height', 'Height (cm)', profile.height, min=80, max=250, step='any') }}</div>
-        <div class="col-6">{{ ui.field('weight', 'Weight (kg)', profile.weight, min=10, max=300, step='any') }}</div>
+{{ ui.page_header(t('Exercise'), 'A weekly plan from your own answers. Nothing is guessed from your photo.', 'Your plan') }}
+<div class="container" style="padding-bottom: var(--s-7)">
+{{ ui.plan_tabs() }}
+<div class="plan-layout">
+  <form class="panel panel-form" method="post">
+    {{ ui.csrf() }}
+    <h3>Your fitness details</h3>
+    {{ ui.field('age', 'Age', profile.age, min=5, max=110, required=True) }}
+    <div class="grid-2" style="gap: var(--s-4)">
+      {{ ui.field('height', 'Height (cm)', profile.height, min=80, max=250, step='any') }}
+      {{ ui.field('weight', 'Weight (kg)', profile.weight, min=10, max=300, step='any') }}
+    </div>
+    {{ ui.field('minutes', 'Minutes available per day', profile.minutes, min=10, max=120, required=True) }}
+    {{ ui.radios('activity_level', 'Current activity level', levels.items(), profile.activity_level) }}
+    {{ ui.radios('experience', 'Exercise experience', experience.items(), profile.experience) }}
+    <div class="field">
+      <label for="fitness_goal">Fitness goal</label>
+      <select name="fitness_goal" id="fitness_goal" required>
+        {% for key, goal in rules.goals.items() %}<option value="{{ key }}" {{ 'selected' if profile.fitness_goal == key }}>{{ goal.label }}</option>{% endfor %}
+      </select>
+    </div>
+    {{ ui.checks('preferred_activities', 'Activities you enjoy', q.PREFERRED_ACTIVITIES.items()|list, profile.preferred_activities) }}
+    <div class="field">
+      <label for="exercise_setting">Where do you prefer to exercise?</label>
+      <select name="exercise_setting" id="exercise_setting">{% for k, v in q.EXERCISE_SETTINGS.items() %}<option value="{{ k }}" {{ 'selected' if (profile.exercise_setting or 'either') == k }}>{{ v }}</option>{% endfor %}</select>
+    </div>
+    <fieldset class="field">
+      <legend>Physical limitations</legend>
+      <div class="stack" style="--gap: var(--s-3)">
+      {% for key, item in rules.limitations.items() %}
+        <label class="check"><input type="checkbox" name="limitations" id="lim-{{ key }}" value="{{ key }}" {{ 'checked' if key in (profile.limitations or []) }}><span>{{ item.label }}</span></label>
+      {% endfor %}
       </div>
-      {{ ui.field('minutes', 'Minutes available per day', profile.minutes, min=10, max=120, required=True) }}
-      {{ ui.radios('activity_level', 'Current activity level', levels.items(), profile.activity_level) }}
-      {{ ui.radios('experience', 'Exercise experience', experience.items(), profile.experience) }}
-      <div class="mb-3">
-        <label class="form-label fw-semibold" for="fitness_goal">Fitness goal</label>
-        <select class="form-select" name="fitness_goal" id="fitness_goal" required>
-          {% for key, goal in rules.goals.items() %}<option value="{{ key }}" {{ 'selected' if profile.fitness_goal == key }}>{{ goal.label }}</option>{% endfor %}
-        </select>
-      </div>
-      <fieldset class="mb-3">
-        <legend class="form-label fs-6 fw-semibold">Physical limitations</legend>
-        {% for key, item in rules.limitations.items() %}
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="limitations" id="lim-{{ key }}" value="{{ key }}" {{ 'checked' if key in (profile.limitations or []) }}>
-            <label class="form-check-label" for="lim-{{ key }}">{{ item.label }}</label>
-          </div>
-        {% endfor %}
-      </fieldset>
-      <button class="btn btn-primary" type="submit">{{ t('Save and show plan') }}</button>
-    </form>
-  </div>
-  <div class="col-lg-8">
+    </fieldset>
+    <button class="btn" type="submit">{{ t('Save and show plan') }}</button>
+  </form>
+
+  <div>
     {% if not plan %}
-      {{ ui.empty_state('bicycle', 'Your weekly plan will appear here', 'Fill in the form and save to create it.') }}
+      {{ ui.empty_state('Your weekly plan will appear here', 'Fill in the form and save to create it.') }}
+      <div class="illustration-box">{% include "partials/art/movement.svg" %}</div>
     {% else %}
-      {% if plan.needs_clearance %}<div class="alert alert-warning"><strong>Please get professional clearance before starting.</strong> A gentle, shorter plan is shown.</div>{% endif %}
-      {% if plan.limitation_advice %}<div class="alert alert-info"><ul class="mb-0">{% for a in plan.limitation_advice %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
-      <div class="card p-3 mb-3">
-        <h2>{{ plan.goal }} · weekly planner</h2>
-        <p class="small text-muted">{{ plan.total_minutes }} minutes this week, {{ plan.minutes }} per active day.</p>
-        <div class="table-responsive">
-          <table class="table align-middle mb-0">
-            <thead><tr><th>Day</th><th>Activity</th><th>Time</th><th>How</th></tr></thead>
-            <tbody>
-              {% for d in plan.week %}
-                <tr><th scope="row">{{ d.day }}</th><td>{{ d.name }}</td><td class="text-nowrap">{{ (d.minutes ~ ' min') if d.minutes else '—' }}</td><td class="small">{{ d.how }}</td></tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+      {% if plan.needs_clearance %}<div class="note note-warn"><strong>Please get professional clearance before starting.</strong> A gentle, shorter plan is shown.</div>{% endif %}
+      {% if plan.limitation_advice %}<div class="note"><ul>{% for a in plan.limitation_advice %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+      <p class="eyebrow">{{ plan.goal }}</p>
+      <h2>Weekly planner</h2>
+      <p class="muted">{{ plan.total_minutes }} minutes this week, {{ plan.minutes }} per active day.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Day</th><th>Activity</th><th>Intensity</th><th>Time</th><th>How</th></tr></thead>
+          <tbody>
+            {% for d in plan.week %}
+              <tr><th scope="row">{{ d.day }}</th><td>{{ d.name }}</td><td>{{ d.intensity }}</td><td class="num" style="white-space:nowrap">{{ (d.minutes ~ ' min') if d.minutes else '—' }}</td><td class="small">{{ d.how }}{% if not d.rest %}<br><span class="muted">{{ d.warm_up_minutes }} {{ t('min warm-up') }} · {{ d.main_minutes }} {{ t('min main') }} · {{ d.cool_down_minutes }} {{ t('min cool-down') }}</span><br><span class="muted">{{ d.tip }}</span>{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <div class="row g-3">
-        <div class="col-md-4"><div class="card p-3 h-100"><h3>Warm-up</h3><ul class="small mb-0">{% for i in plan.warm_up %}<li>{{ i }}</li>{% endfor %}</ul></div></div>
-        <div class="col-md-4"><div class="card p-3 h-100"><h3>Cool-down</h3><ul class="small mb-0">{% for i in plan.cool_down %}<li>{{ i }}</li>{% endfor %}</ul></div></div>
-        <div class="col-md-4"><div class="card p-3 h-100 border-warning"><h3>Stop if you feel</h3><ul class="small mb-0">{% for i in plan.stop_signs %}<li>{{ i }}</li>{% endfor %}</ul></div></div>
+      <div class="grid-3" style="margin-top: var(--s-6)">
+        <div><h3>Warm-up</h3><ul class="rule-list small">{% for i in plan.warm_up %}<li>{{ i }}</li>{% endfor %}</ul></div>
+        <div><h3>Cool-down</h3><ul class="rule-list small">{% for i in plan.cool_down %}<li>{{ i }}</li>{% endfor %}</ul></div>
+        <div class="note note-warn"><h3>Stop if you feel</h3><ul class="small">{% for i in plan.stop_signs %}<li>{{ i }}</li>{% endfor %}</ul></div>
       </div>
-      <div class="card p-3 mt-3 small">
-        {% for note in plan.notes %}<p class="mb-1">{{ note }}</p>{% endfor %}
-        <p class="mb-1">{{ plan.target }}</p>
-        <p class="mb-0 text-muted">{{ plan.source }} {{ plan.validation_status }}</p>
+      <div class="small stack" style="--gap: var(--s-2)">
+        {% for note in plan.notes %}<p>{{ note }}</p>{% endfor %}
+        <p>{{ plan.target }}</p>
+        <h3>{{ t('Rest and recovery') }}</h3>
+        <ul class="rule-list">{% for r in plan.recovery %}<li>{{ r }}</li>{% endfor %}</ul>
+        <p>{{ plan.progression }}</p>
+        <p class="muted">{{ plan.not_a_trainer }}</p>
+        <p class="muted">{{ plan.source }} {{ plan.validation_status }}</p>
       </div>
     {% endif %}
   </div>
+</div>
 </div>
 {% endblock %}

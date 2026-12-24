@@ -2,6 +2,7 @@
 
 Everything here uses random pictures and an untrained network: it tests code, never accuracy.
 """
+from conftest import sign_in
 import csv
 import json
 import shutil
@@ -120,7 +121,7 @@ def test_skincare_page_offers_confirm_and_reject_for_skin_type(monkeypatch):
     monkeypatch.setattr(app_module, "current", lambda: {
         "analysis": {"skin_type": OILY, "acne": {"available": False}}, "profile": {}})
     app_module.app.config["TESTING"] = True
-    page = app_module.app.test_client().get("/skincare").get_data(as_text=True)
+    page = sign_in(app_module.app.test_client()).get("/skincare").get_data(as_text=True)
     assert 'name="skin_ai"' in page and 'value="accept"' in page and 'value="reject"' in page
 
 

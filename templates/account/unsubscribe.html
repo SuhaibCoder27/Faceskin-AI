@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('E-mail reminders') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('E-mail reminders'), t('Turned off.') if done else t('Turn off Day-7 reminder e-mails?')) }}
+<div class="container"><div class="auth-card stack-form">
+  {% if done %}<p>{{ t('You will not receive any more reminders. You can turn them on again in your profile.') }}</p>
+  {% else %}<form method="post">{{ ui.csrf() }}<button class="btn btn-lg" type="submit">{{ t('Turn off reminders') }}</button></form>{% endif %}
+</div></div>
+{% endblock %}

@@ -2,84 +2,84 @@
 {% import "macros.html" as ui %}
 {% block title %}{{ t('Diet plan') }}{% endblock %}
 {% block content %}
-{{ ui.page_header(t('Diet plan'), 'A seven-day Indian meal plan from verified food data. General wellness only, not medical nutrition therapy.') }}
-{% if not data_ready %}
-  <div class="alert alert-warning">Food data not available. Run <code>python scripts/build_food_data.py</code>.</div>
-{% endif %}
-<div class="row g-3">
-  <div class="col-lg-4">
-    <form class="card p-3" method="post">
-      {{ ui.csrf() }}
-      {{ ui.field('age', 'Age', profile.age, min=5, max=110, required=True) }}
-      {{ ui.radios('diet_type', 'Diet preference', diet_types.items(), profile.diet_type) }}
-      {{ ui.checks('allergies', 'Food allergies', allergens.items(), profile.allergies) }}
-      {{ ui.field('other_allergies', 'Other allergies', (profile.other_allergies or [])|join(', '), type='text', help='Separate with commas') }}
-      {{ ui.field('dislikes', 'Foods to avoid', (profile.dislikes or [])|join(', '), type='text', help='For example: brinjal, mushroom') }}
-      {{ ui.field('likes', 'Foods you like', (profile.likes or [])|join(', '), type='text', help='For example: ragi, spinach') }}
-      <div class="form-check mb-3">
-        <input class="form-check-input" type="checkbox" name="south_indian" value="yes" id="south" {{ 'checked' if profile.south_indian or profile.south_indian is not defined }}>
-        <label class="form-check-label" for="south">Prefer South Indian foods</label>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold" for="diet_goal">Dietary goal (optional)</label>
-        <select class="form-select" name="diet_goal" id="diet_goal">
-          {% for key, label in goals.items() %}<option value="{{ key }}" {{ 'selected' if profile.diet_goal == key }}>{{ label }}</option>{% endfor %}
-        </select>
-      </div>
-      <button class="btn btn-primary" type="submit">{{ t('Save and show plan') }}</button>
-    </form>
-  </div>
+{{ ui.page_header(t('Diet plan'), 'A seven-day Indian meal plan from verified food data. General wellness only, not medical nutrition therapy.', 'Your plan') }}
+<div class="container" style="padding-bottom: var(--s-7)">
+{{ ui.plan_tabs() }}
+{% if not data_ready %}<div class="note note-warn">Food data not available. Run <code>python scripts/build_food_data.py</code>.</div>{% endif %}
+<div class="plan-layout">
+  <form class="panel panel-form" method="post">
+    {{ ui.csrf() }}
+    <h3>Your food details</h3>
+    {{ ui.field('age', 'Age', profile.age, min=5, max=110, required=True) }}
+    {{ ui.radios('diet_type', 'Diet preference', diet_types.items(), profile.diet_type) }}
+    {{ ui.checks('allergies', 'Food allergies', allergens.items(), profile.allergies) }}
+    {{ ui.field('other_allergies', 'Other allergies', (profile.other_allergies or [])|join(', '), type='text', help='Separate with commas') }}
+    {{ ui.field('dislikes', 'Foods to avoid', (profile.dislikes or [])|join(', '), type='text', help='For example: brinjal, mushroom') }}
+    {{ ui.field('likes', 'Foods you like', (profile.likes or [])|join(', '), type='text', help='For example: ragi, spinach') }}
+    {{ ui.field('ingredients_have', 'Ingredients you have at home', (profile.ingredients_have or [])|join(', '), type='text', help='For example: rice, moong, tomato') }}
+    {% set region_now = profile.region or ('south' if profile.south_indian or profile.south_indian is not defined else 'any') %}
+    <div class="field"><label for="region">Regional food preference</label>
+      <select name="region" id="region">{% for k, v in dm.REGIONS.items() %}<option value="{{ k }}" {{ 'selected' if region_now == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="cook_time">Cooking time</label>
+      <select name="cook_time" id="cook_time">{% for k, v in dm.COOK_TIMES.items() %}<option value="{{ k }}" {{ 'selected' if (profile.cook_time or 'any') == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="food_budget">Food budget</label>
+      <select name="food_budget" id="food_budget">{% for k, v in dm.FOOD_BUDGETS.items() %}<option value="{{ k }}" {{ 'selected' if (profile.food_budget or 'premium') == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="meal_style">Meal preference</label>
+      <select name="meal_style" id="meal_style">{% for k, v in dm.MEAL_STYLES.items() %}<option value="{{ k }}" {{ 'selected' if (profile.meal_style or 'none') == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field">
+      <label for="diet_goal">Dietary goal (optional)</label>
+      <select name="diet_goal" id="diet_goal">
+        {% for key, label in goals.items() %}<option value="{{ key }}" {{ 'selected' if profile.diet_goal == key }}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">{{ t('Save and show plan') }}</button>
+  </form>
 
-  <div class="col-lg-8">
+  <div>
     {% if not plan %}
-      {{ ui.empty_state('egg-fried', 'Your meal plan will appear here', 'Enter your age and diet preference, then save.') }}
+      {{ ui.empty_state('Your meal plan will appear here', 'Enter your age and diet preference, then save.') }}
+      {{ ui.photo('food-greens.webp', 'Leafy greens and vegetables piled high at an Indian market stall', 'Fresh greens at an Indian market') }}
     {% else %}
-      {% for note in plan.notes %}<div class="alert alert-warning py-2 small">{{ note }}</div>{% endfor %}
-      <ul class="nav nav-pills mb-2 flex-wrap" role="tablist">
-        {% for d in plan.days %}
-          <li class="nav-item" role="presentation"><button class="nav-link py-1 {{ 'active' if loop.first }}" data-bs-toggle="pill" data-bs-target="#day{{ loop.index }}" type="button" role="tab">{{ d.day[:3] }}</button></li>
-        {% endfor %}
-      </ul>
-      <div class="tab-content">
-        {% for d in plan.days %}
-        <div class="tab-pane fade {{ 'show active' if loop.first }}" id="day{{ loop.index }}" role="tabpanel">
-          <h2 class="h5">{{ d.day }}</h2>
-          {% for meal, items in d.meals.items() %}
-          <div class="card p-3 mb-2">
-            <h3>{{ t(meal|title) }}</h3>
+      {% for w in plan.warnings %}<div class="note note-warn small" role="alert">{% if w.count == 0 %}{{ t('No safe food was found for this meal with your answers:') }} {{ t(w.meal|title) }}.{% else %}{{ t('Only a few safe foods were found for this meal:') }} {{ t(w.meal|title) }} ({{ w.count }}).{% endif %} {{ t('Nothing unsafe was added to fill the gap. You can remove a dislike or allergy only if it is not real, or ask a dietitian.') }}</div>{% endfor %}
+      {% for note in plan.notes %}<div class="note note-warn small">{{ note }}</div>{% endfor %}
+      <div class="day-tabs" data-tabs role="group" aria-label="Choose a day">
+        {% for d in plan.days %}<button class="region-chip" type="button" data-tab="d{{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" style="--dot: transparent">{{ d.day[:3] }}</button>{% endfor %}
+      </div>
+      {% for d in plan.days %}
+      <div class="meal-day {{ 'is-current' if loop.first }}" data-panel="d{{ loop.index }}">
+        <h2>{{ d.day }}</h2>
+        {% for meal, items in d.meals.items() %}
+        <div class="meal">
+          <h4>{{ t(meal|title) }}</h4>
+          <div>
             {% if not items %}
-              <p class="small text-muted mb-0">No food in the list is safe for your choices.</p>
+              <p class="small muted">No food in the list is safe for your choices.</p>
             {% else %}
-            <div class="table-responsive">
-              <table class="table table-sm mb-0 small align-middle">
-                <thead><tr><th>Food</th><th>Serving</th><th>kcal</th><th>Protein g</th><th>Carbs g</th><th>Fat g</th><th>Fibre g</th><th>GL</th></tr></thead>
-                <tbody>
-                {% for f in items %}
-                  <tr><td class="fw-semibold">{{ f.name }}<div class="text-muted fw-normal">{{ f.source }}</div></td><td>{{ f.serving_unit }}</td>
-                  {% for value in [f.serving_energy_kcal, f.serving_protein_g, f.serving_carb_g, f.serving_fat_g, f.serving_fibre_g] %}<td>{{ '—' if value is none else value|round(1) }}</td>{% endfor %}
-                  <td>{{ 'n/a' if f.glycaemic_load is none else f.glycaemic_load }}</td></tr>
-                {% endfor %}
-                </tbody>
-              </table>
-            </div>
+              {% for f in items %}
+              <div class="food">
+                <span><strong>{{ f.name }}</strong><br><span class="muted small">{{ f.serving_unit }} · {{ f.source }}</span></span>
+                <span class="kcal">{{ '—' if f.serving_energy_kcal is none else f.serving_energy_kcal|round|int }} kcal<br>
+                  <span class="small">P {{ '—' if f.serving_protein_g is none else f.serving_protein_g|round(1) }} · C {{ '—' if f.serving_carb_g is none else f.serving_carb_g|round(1) }} · F {{ '—' if f.serving_fat_g is none else f.serving_fat_g|round(1) }} · Fibre {{ '—' if f.serving_fibre_g is none else f.serving_fibre_g|round(1) }} g · GL {{ 'n/a' if f.glycaemic_load is none else f.glycaemic_load }}</span></span>
+              </div>
+              {% endfor %}
             {% endif %}
           </div>
-          {% endfor %}
         </div>
         {% endfor %}
       </div>
+      {% endfor %}
 
-      <div class="row g-3 mt-1">
-        <div class="col-md-6"><div class="card p-3 h-100"><h3>Other options</h3>
-          {% for meal, names in plan.alternatives.items() %}{% if names %}<p class="small mb-1"><strong>{{ meal|title }}:</strong> {{ names|join(', ') }}</p>{% endif %}{% endfor %}
-        </div></div>
-        <div class="col-md-6"><div class="card p-3 h-100"><h3>Hydration and balance</h3>
-          <ul class="small">{% for item in plan.hydration %}<li>{{ item }}</li>{% endfor %}</ul>
-          <p class="small mb-0">{{ plan.balance }}</p>
-        </div></div>
+      <div class="grid-2" style="margin-top: var(--s-6)">
+        <div><h3>Other options</h3><p class="small muted">{{ t('Safe foods for you that are not already in this week.') }}</p>
+          {% for meal, names in plan.alternatives.items() %}{% if names %}<p class="small"><strong>{{ meal|title }}:</strong> {{ names|join(', ') }}</p>{% endif %}{% endfor %}</div>
+        <div><h3>Hydration and balance</h3>
+          <ul class="rule-list small">{% for item in plan.hydration %}<li>{{ item }}</li>{% endfor %}</ul>
+          <p class="small">{{ plan.balance }}</p></div>
       </div>
-      <p class="small text-muted mt-2">{{ plan.gl_note }} Values are per serving as published in the Indian Nutrient Databank and USDA FoodData Central. Allergen tags are derived from ingredient lists.</p>
+      <p class="small muted">{{ plan.gl_note }} Values are per serving as published in the Indian Nutrient Databank and USDA FoodData Central. Allergen tags are derived from ingredient lists.</p>
+      <div style="max-width: 24rem; margin-top: var(--s-6)">{{ ui.photo('food-greens.webp', 'Leafy greens and vegetables piled high at an Indian market stall', 'Fresh greens at an Indian market. A general picture, not one of your meals.') }}</div>
     {% endif %}
   </div>
+</div>
 </div>
 {% endblock %}

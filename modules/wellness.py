@@ -1,5 +1,5 @@
 """Joins skincare, face packs, diet and exercise into one daily timetable and one weekly planner."""
-from modules import diet, exercise, facepacks, lifestyle, products, questionnaire
+from modules import diet, exercise, explain, facepacks, lifestyle, products, questionnaire
 from modules.rules import load_rules
 
 DAYS = exercise.DAYS
@@ -169,7 +169,8 @@ def exercise_details(ex_plan):
         if name is None or name in seen:
             continue
         seen.add(name)
-        rows.append({"name": day["name"], "minutes": day["minutes"], "how": day["how"],
+        rows.append({"name": day["name"], "minutes": day["minutes"], "how": day["how"], "tip": day["tip"],
+                     "warm_up_minutes": day["warm_up_minutes"], "cool_down_minutes": day["cool_down_minutes"],
                      "time": "Morning or evening",
                      "frequency": f"{sum(1 for d in ex_plan['week'] if d['name'] == day['name'])} day(s) a week",
                      **extra[name]})
@@ -220,4 +221,5 @@ def build(analysis: dict, profile: dict) -> dict:
         "timetable": build_timetable(profile, routine, packs, ex_plan),
         "weekly": build_weekly(routine, packs, diet_view, ex_plan),
         "guidance": lifestyle.build_guidance(profile),
+        "why": explain.build(profile, routine, packs, diet_view, ex_plan),
     }

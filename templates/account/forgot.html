@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ t('Forgot your password?') }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t('Forgot your password?'), t('Enter your e-mail address and we will send you a link to choose a new one.')) }}
+<div class="container"><form method="post" class="auth-card stack-form">
+  {{ ui.csrf() }}
+  {% if preview %}<div class="dev-preview"><strong>{{ t('Development preview (no e-mail was sent).') }}</strong><br><a href="{{ preview }}">{{ preview }}</a></div>{% endif %}
+  <div class="field"><label for="email">{{ t('E-mail address') }}</label><input type="email" id="email" name="email" autocomplete="email" required></div>
+  <button class="btn btn-lg" type="submit">{{ t('Send the link') }}</button>
+  <p class="auth-links"><a href="{{ url_for('account.login') }}">{{ t('Back to sign in') }}</a></p>
+</form></div>
+{% endblock %}

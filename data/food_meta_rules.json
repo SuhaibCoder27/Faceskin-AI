@@ -1,0 +1,10 @@
+{
+  "note": "Editorial, rule-based labels, NOT measured data. 'cost_tier' is a RELATIVE affordability category (affordable / moderate / premium) from the ingredient words; it is not a price. 'effort' is a rough cooking-effort category from the dish type. Both are applied by scripts/build_food_data.py so every label can be traced to a rule here.",
+  "cost_premium_words": ["almond", "cashew", "walnut", "pistachio", "prawn", "shrimp", "crab", "lobster", "mutton", "lamb", "salmon", "pomfret", "quinoa", "medjool", "makhana", "saffron", "lotus stem", "hazelnut", "pecan", "pine seed", "mixed nuts", "badam", "kaju", "mushroom"],
+  "cost_moderate_words": ["paneer", "chicken", "fish", "egg", "cheese", "broccoli", "soya chunk", "nutrela", "tofu", "kale", "capsicum", "dried fig", "figs", "pineapple", "grapes", "plum", "kashmiri", "buckwheat", "amaranth", "bulgur", "oats", "oatmeal", "chia", "pomegranate", "apple", "mango", "melon", "muskmelon", "cantaloupe"],
+  "effort_none_kinds": ["ingredient"],
+  "effort_none_words": ["banana", "guava", "papaya", "orange", "watermelon", "apple", "pomegranate", "mango", "pineapple", "grapes", "plum", "muskmelon", "jackfruit", "dates", "figs", "almonds", "peanuts", "pumpkin seeds", "fruit salad", "murmura", "tossed", "salad"],
+  "effort_quick_words": ["raita", "chutney", "soup", "omelette", "omlet", "poached", "scrambled", "boiled egg", "poha", "upma", "porridge", "daliya", "sprouted moong", "curd rice", "lassi", "stewed", "mashed", "cheela", "chilla", "instant"],
+  "effort_long_words": ["biryani", "biriyani", "pulao", "korma", "kofta", "roghan", "yakhni", "makhani", "bhartha", "stuffed", "baked", "roast", "dhokli", "kadhi", "dum ", "khichdi", "khichri", "avial", "lasagne", "whole urad", "whole moth", "whole masoor", "sabut", "rajmah", "channa", "chana", "kabuli", "black beans", "horsegram"],
+  "north_words": ["rajmah", "makki", "sarson", "paneer", "palak", "dal makhani", "moti mahal", "kadhi", "dalma", "chole", "channa curry", "parantha", "bhatura", "thepla", "roghan", "korma", "kofta"]
+}

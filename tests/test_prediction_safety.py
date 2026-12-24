@@ -3,7 +3,7 @@ import io
 import re
 
 from app import app
-from conftest import png_bytes
+from conftest import png_bytes, sign_in
 from modules import skincare
 
 SEVERE = {"available": True, "label": "severe", "confidence": 71.0, "uncertain": False,
@@ -22,20 +22,20 @@ def page(client, photo, monkeypatch, acne):
 
 def test_a_severe_photo_suggestion_points_to_a_dermatologist_even_before_it_is_accepted(photo, small_face_allowed, monkeypatch):
     app.config["TESTING"] = True
-    html = page(app.test_client(), photo, monkeypatch, SEVERE)
+    html = page(sign_in(app.test_client()), photo, monkeypatch, SEVERE)
     assert "please see a dermatologist soon" in html and "whether or not you accept the suggestion" in html
 
 
 def test_a_mild_photo_suggestion_does_not_get_the_severe_note(photo, small_face_allowed, monkeypatch):
     app.config["TESTING"] = True
     mild = {**SEVERE, "label": "mild", "probabilities": {"mild": 71.0, "moderate": 29.0}}
-    html = page(app.test_client(), photo, monkeypatch, mild)
+    html = page(sign_in(app.test_client()), photo, monkeypatch, mild)
     assert "Photo suggests" in html and "please see a dermatologist soon" not in html
 
 
 def test_an_uncertain_suggestion_is_labelled_low_confidence(photo, small_face_allowed, monkeypatch):
     app.config["TESTING"] = True
-    html = page(app.test_client(), photo, monkeypatch, {**SEVERE, "confidence": 41.0, "uncertain": True})
+    html = page(sign_in(app.test_client()), photo, monkeypatch, {**SEVERE, "confidence": 41.0, "uncertain": True})
     assert "(low confidence)" in html
 
 

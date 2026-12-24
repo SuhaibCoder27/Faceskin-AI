@@ -1,38 +1,78 @@
 {% extends "base.html" %}
+{% import "macros.html" as ui %}
 {% block title %}{{ t('Home') }}{% endblock %}
 {% block content %}
-<section class="hero p-4 p-md-5 mb-4">
-  <span class="tag tag-general mb-3">AI and OpenCV · Skin and wellness awareness</span>
-  <h1 class="mb-3">{{ t('Analyse Your Skin. Personalize Your Wellness.') }}</h1>
-  <p class="text-muted col-lg-8">Upload a face photo, answer a few quick questions, and get a personal plan: skincare products and how to use them, Indian meals, exercise, optional homemade face packs, and a daily and weekly timetable.</p>
-  <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-primary btn-lg" href="{{ url_for('upload') }}"><i class="bi bi-cloud-arrow-up"></i> {{ t('Start analysis') }}</a>
-    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('questions') }}"><i class="bi bi-ui-checks"></i> Skip the photo, answer questions</a>
+<section class="hero">
+  <div class="container-wide hero-grid">
+    <div>
+      <p class="eyebrow">Skin and wellness awareness</p>
+      <h1>{{ t('Analyse Your Skin. Personalize Your Wellness.') }}</h1>
+      <p class="lead" style="margin-bottom: var(--s-6)">Upload a face photo, answer a few questions, and get a plan made for you: skincare, Indian meals, exercise, optional home face packs and a daily timetable.</p>
+      <div class="cluster">
+        <a class="btn btn-lg" href="{{ url_for('upload') }}">{{ t('Start analysis') }} {{ ui.icon('arrow', 'ico-sm') }}</a>
+        <a class="link-arrow" href="{{ url_for('questions') }}">Skip the photo, answer questions</a>
+      </div>
+    </div>
+    <div class="hero-art">{% include "partials/art/hero.svg" %}</div>
   </div>
 </section>
 
-<h2 class="mb-3">How it works</h2>
-<div class="row g-3 mb-4">
-  {% for icon, title, text in [
-    ('camera', '1. Upload', 'A front-facing photo or your webcam. Blur and lighting are checked first.'),
-    ('bounding-box', '2. Analyse', 'OpenCV finds your face and measures colour and texture in each region.'),
-    ('ui-checks', '3. Answer', 'About ten quick questions: skin feel, allergies, food, fitness and your daily times.'),
-    ('stars', '4. Your plan', 'Products, routines, meals, exercise, face packs, timetable, weekly planner and a PDF.')] %}
-  <div class="col-sm-6 col-xl-3">
-    <div class="card p-3 h-100">
-      <span class="icon-badge mb-2"><i class="bi bi-{{ icon }}"></i></span>
-      <h3>{{ title }}</h3>
-      <p class="text-muted small mb-0">{{ text }}</p>
+<section class="section section-alt" aria-labelledby="how">
+  <div class="container-wide">
+    <h2 id="how" style="margin-bottom: var(--s-6)">How it works</h2>
+    <ol class="steps">
+      <li class="reveal"><h3>Upload</h3><p class="muted">A front-facing photo or your webcam. Blur and lighting are checked first.</p></li>
+      <li class="reveal" style="--delay: 80ms"><h3>Analyse</h3><p class="muted">OpenCV finds your face and measures colour and texture in each region.</p></li>
+      <li class="reveal" style="--delay: 160ms"><h3>Answer</h3><p class="muted">About ten short questions: skin feel, allergies, food, fitness and your daily times.</p></li>
+      <li class="reveal" style="--delay: 240ms"><h3>Your plan</h3><p class="muted">Products, routines, meals, exercise, face packs, a timetable, a weekly planner and a PDF.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="inside">
+  <div class="container-wide">
+    <h2 id="inside" style="max-width: 30rem">What is in your plan</h2>
+    <div style="margin-top: var(--s-6)">
+      <div class="offer-row reveal">
+        <div class="illustration-box">{% include "partials/art/skincare.svg" %}</div>
+        <div><p class="eyebrow">Skincare</p><h3 class="display" style="font-size: var(--fs-2xl); font-family: var(--font-serif); font-weight: 500">A routine you can follow</h3>
+          <p class="muted">Cleanser, moisturiser and sunscreen first, with optional extras only when they suit you. Each step says when, how much and in what order, and respects your allergies and sensitive skin.</p></div>
+      </div>
+      <div class="offer-row reveal">
+        {{ ui.photo('food-upma.webp', 'A bowl of golden upma garnished with curry leaves and a dried chilli', 'Upma, a South Indian breakfast') }}
+        <div><p class="eyebrow">Food</p><h3 class="display" style="font-size: var(--fs-2xl); font-family: var(--font-serif); font-weight: 500">Indian meals, filtered for you</h3>
+          <p class="muted">A seven-day plan from published Indian food data, organised from breakfast to dinner. Allergies, vegetarian and vegan choices and foods you dislike are applied before anything is shown.</p></div>
+      </div>
+      <div class="offer-row reveal">
+        <div class="illustration-box">{% include "partials/art/movement.svg" %}</div>
+        <div><p class="eyebrow">Movement</p><h3 class="display" style="font-size: var(--fs-2xl); font-family: var(--font-serif); font-weight: 500">Exercise that fits your day</h3>
+          <p class="muted">A weekly plan from your fitness level, time and any limitation, with warm-up, cool-down and clear signs to stop.</p></div>
+      </div>
+      <div class="offer-row reveal">
+        {{ ui.photo('care-aloe-gel.webp', 'A cut aloe vera leaf showing clear gel', 'Aloe vera leaf and gel') }}
+        <div><p class="eyebrow">Natural care</p><h3 class="display" style="font-size: var(--fs-2xl); font-family: var(--font-serif); font-weight: 500">Optional home face packs</h3>
+          <p class="muted">Simple kitchen ingredients with exact quantities, a patch-test step and a list of when not to use them. They are never required.</p></div>
+      </div>
     </div>
   </div>
-  {% endfor %}
-</div>
+</section>
 
-<div class="card p-3 d-flex flex-row gap-3 align-items-start">
-  <span class="icon-badge"><i class="bi bi-shield-lock"></i></span>
-  <div>
-    <h3 class="mb-1">Your photo stays private</h3>
-    <p class="text-muted mb-0 small">Photos are processed on this computer after you give consent. They are never written to disk and no one is identified from their face. <a href="{{ url_for('privacy') }}">Read the privacy notes</a>.</p>
+<section class="section section-alt" aria-labelledby="privacy-h">
+  <div class="container-wide split" style="--cols: 5fr 6fr">
+    <div><p class="eyebrow">Privacy</p><h2 id="privacy-h">Your photo stays with you</h2></div>
+    <div class="stack">
+      <p>Photos are processed on this computer after you give consent. They are kept in memory only, never written to disk, and no one is identified from a face.</p>
+      <p class="muted">FaceSkin AI is for awareness and general wellness. It does not diagnose any condition and does not replace a dermatologist, doctor or dietitian.</p>
+      <p><a class="link-arrow" href="{{ url_for('privacy') }}">Read the privacy notes {{ ui.icon('arrow', 'ico-sm') }}</a></p>
+    </div>
   </div>
-</div>
+</section>
+
+<section class="section center">
+  <div class="container">
+    <h2 style="max-width: 28rem; margin-inline: auto">Ready when you are</h2>
+    <p class="lead" style="margin-inline: auto">It takes about two minutes.</p>
+    <p><a class="btn btn-lg" href="{{ url_for('upload') }}">{{ t('Start analysis') }}</a></p>
+  </div>
+</section>
 {% endblock %}

@@ -13,7 +13,7 @@ import config
 from modules import model_performance, preprocessing, skincare
 from modules.acne_classifier import acne_model
 from modules.skin_classifier import skin_type_model
-from conftest import png_bytes
+from conftest import png_bytes, sign_in
 
 MODEL_DIR = config.SKIN_MODEL_DIR
 EVAL_DIR = config.BASE_DIR / "evaluation" / "skin_type"
@@ -62,7 +62,7 @@ def test_shown_performance_is_the_measured_one_with_its_weakness():
 def test_both_models_work_through_the_whole_app(photo, small_face_allowed, monkeypatch):
     import app as app_module
     app_module.app.config["TESTING"] = True
-    client = app_module.app.test_client()
+    client = sign_in(app_module.app.test_client())
     client.get("/")
     with client.session_transaction() as session:
         token = session["csrf"]
@@ -99,8 +99,9 @@ def test_both_models_work_through_the_whole_app(photo, small_face_allowed, monke
     post("/settings", {"language": "ta"})
     for url in ("/dashboard", "/skincare", "/diet", "/exercise", "/lifestyle", "/report"):
         assert client.get(url).status_code == 200
-    assert "சரும வகை" in client.get("/dashboard").get_data(as_text=True)
+    assert "சருமத்தின் வகை" in client.get("/dashboard").get_data(as_text=True)
 
+    post("/settings", {"language": "en"})            # the PDF text is checked in English; Tamil PDFs are tested elsewhere
     monkeypatch.setattr("reportlab.rl_config.pageCompression", 0)
     monkeypatch.setattr("reportlab.rl_config.useA85", 0)
     pdf = post("/report/download", {}).data

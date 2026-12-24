@@ -6,31 +6,205 @@
     "adult": "WHO guidance for adults: 150 to 300 minutes of moderate activity (or 75 to 150 minutes vigorous) per week, plus muscle strengthening on 2 or more days.",
     "older": "WHO guidance for adults 65 and over: the adult targets, plus balance and strength training on 3 or more days a week."
   },
-  "warm_up": ["March on the spot for 2 minutes", "Arm circles, 10 in each direction", "Gentle leg swings and ankle rotations"],
-  "cool_down": ["Slow walking for 2 to 3 minutes", "Stretch calves, thighs, back and shoulders, holding 20 seconds each"],
+  "warm_up": [
+    "March on the spot for 2 minutes",
+    "Arm circles, 10 in each direction",
+    "Gentle leg swings and ankle rotations"
+  ],
+  "cool_down": [
+    "Slow walking for 2 to 3 minutes",
+    "Stretch calves, thighs, back and shoulders, holding 20 seconds each"
+  ],
   "activities": {
-    "walking": {"name": "Brisk walking", "impact": "low", "how": "Walk fast enough that you can talk but not sing."},
-    "jogging": {"name": "Jogging", "impact": "high", "how": "Alternate 2 minutes easy jogging with 1 minute walking."},
-    "yoga": {"name": "Yoga", "impact": "low", "how": "Surya Namaskar at a slow pace, Tadasana, Vrikshasana and Balasana. Do not force any pose."},
-    "stretching": {"name": "Stretching", "impact": "low", "how": "Stretch each major muscle group for 20 to 30 seconds without bouncing."},
-    "breathing": {"name": "Breathing exercise", "impact": "low", "how": "Sit upright. Breathe in for 4 counts and out for 6 counts. Stop if dizzy."},
-    "bodyweight": {"name": "Beginner bodyweight exercises", "impact": "moderate", "how": "2 rounds of 8 to 10 chair squats, wall push-ups, glute bridges and bird dogs."},
-    "balance": {"name": "Balance practice", "impact": "low", "how": "Stand on one leg for up to 20 seconds, holding a chair or wall."}
+    "walking": {
+      "name": "Brisk walking",
+      "impact": "low",
+      "how": "Walk fast enough that you can talk but not sing.",
+      "setting": "outdoor",
+      "beginner_tip": "Start with 10 minutes at an easy pace and add a few minutes each week if it feels comfortable."
+    },
+    "jogging": {
+      "name": "Jogging",
+      "impact": "high",
+      "how": "Alternate 2 minutes easy jogging with 1 minute walking.",
+      "setting": "outdoor",
+      "beginner_tip": "Jog only on flat, even ground, and walk whenever you feel breathless."
+    },
+    "yoga": {
+      "name": "Yoga",
+      "impact": "low",
+      "how": "Surya Namaskar at a slow pace, Tadasana, Vrikshasana and Balasana. Do not force any pose.",
+      "setting": "home",
+      "beginner_tip": "Move slowly, breathe normally and stop a pose that hurts. Use a mat or folded blanket."
+    },
+    "stretching": {
+      "name": "Stretching",
+      "impact": "low",
+      "how": "Stretch each major muscle group for 20 to 30 seconds without bouncing.",
+      "setting": "home",
+      "beginner_tip": "Stretch until you feel a gentle pull, never pain, and keep breathing."
+    },
+    "breathing": {
+      "name": "Breathing exercise",
+      "impact": "low",
+      "how": "Sit upright. Breathe in for 4 counts and out for 6 counts. Stop if dizzy.",
+      "setting": "home",
+      "beginner_tip": "Sit on a chair with your back supported. Stop if you feel light-headed."
+    },
+    "bodyweight": {
+      "name": "Beginner bodyweight exercises",
+      "impact": "moderate",
+      "how": "2 rounds of 8 to 10 chair squats, wall push-ups, glute bridges and bird dogs.",
+      "setting": "home",
+      "beginner_tip": "Keep each move small and slow. Use a chair or wall for support and rest between rounds."
+    },
+    "balance": {
+      "name": "Balance practice",
+      "impact": "low",
+      "how": "Stand on one leg for up to 20 seconds, holding a chair or wall.",
+      "setting": "home",
+      "beginner_tip": "Stand beside a wall or chair so you can hold on at any time."
+    },
+    "indoor_walk": {
+      "name": "Indoor brisk walking",
+      "impact": "low",
+      "how": "Walk up and down a clear room or hallway, or march on the spot, at a pace where you can talk but not sing.",
+      "setting": "home",
+      "beginner_tip": "Clear the floor of anything you could trip on, and wear flat shoes with grip."
+    }
   },
   "goals": {
-    "general": {"label": "General fitness", "week": ["walking", "bodyweight", "yoga", "walking", "bodyweight", "jogging", "rest"]},
-    "active": {"label": "Staying active", "week": ["walking", "stretching", "walking", "bodyweight", "walking", "bodyweight", "rest"]},
-    "flexibility": {"label": "Improving flexibility", "week": ["yoga", "stretching", "walking", "yoga", "bodyweight", "stretching", "rest"]},
-    "stress": {"label": "Stress management", "week": ["walking", "yoga", "breathing", "bodyweight", "yoga", "walking", "rest"]},
-    "endurance": {"label": "Improving endurance", "week": ["walking", "jogging", "bodyweight", "walking", "jogging", "bodyweight", "rest"]}
+    "general": {
+      "label": "General fitness",
+      "week": [
+        "walking",
+        "bodyweight",
+        "yoga",
+        "walking",
+        "bodyweight",
+        "jogging",
+        "rest"
+      ]
+    },
+    "active": {
+      "label": "Staying active",
+      "week": [
+        "walking",
+        "stretching",
+        "walking",
+        "bodyweight",
+        "walking",
+        "bodyweight",
+        "rest"
+      ]
+    },
+    "flexibility": {
+      "label": "Improving flexibility",
+      "week": [
+        "yoga",
+        "stretching",
+        "walking",
+        "yoga",
+        "bodyweight",
+        "stretching",
+        "rest"
+      ]
+    },
+    "stress": {
+      "label": "Stress management",
+      "week": [
+        "walking",
+        "yoga",
+        "breathing",
+        "bodyweight",
+        "yoga",
+        "walking",
+        "rest"
+      ]
+    },
+    "endurance": {
+      "label": "Improving endurance",
+      "week": [
+        "walking",
+        "jogging",
+        "bodyweight",
+        "walking",
+        "jogging",
+        "bodyweight",
+        "rest"
+      ]
+    }
   },
   "limitations": {
-    "knee_or_joint": {"label": "Knee, hip or joint pain", "avoid": ["jogging"], "replace": "walking", "advice": "Avoid jumping and deep squats. Ask a physiotherapist which movements are safe."},
-    "back": {"label": "Back pain", "avoid": ["jogging", "bodyweight"], "replace": "walking", "advice": "Avoid deep forward bends and heavy lifting until a professional has assessed your back."},
-    "heart_or_bp": {"label": "Heart condition or high blood pressure", "avoid": ["jogging", "bodyweight"], "replace": "walking", "advice": "Get a doctor's clearance before starting. Stop at once if you feel chest pain, breathlessness or dizziness.", "clearance": true},
-    "breathing": {"label": "Asthma or breathing difficulty", "avoid": ["jogging"], "replace": "walking", "advice": "Keep your prescribed inhaler nearby and get your doctor's advice about exercise.", "clearance": true},
-    "pregnancy": {"label": "Pregnancy or recent childbirth", "avoid": ["jogging", "bodyweight", "yoga"], "replace": "walking", "advice": "Follow only the activity your doctor or a qualified prenatal instructor approves.", "clearance": true},
-    "other": {"label": "Other injury or medical condition", "avoid": ["jogging", "bodyweight"], "replace": "walking", "advice": "Please get professional guidance before starting this plan.", "clearance": true}
+    "knee_or_joint": {
+      "label": "Knee, hip or joint pain",
+      "avoid": [
+        "jogging"
+      ],
+      "replace": "walking",
+      "advice": "Avoid jumping and deep squats. Ask a physiotherapist which movements are safe."
+    },
+    "back": {
+      "label": "Back pain",
+      "avoid": [
+        "jogging",
+        "bodyweight"
+      ],
+      "replace": "walking",
+      "advice": "Avoid deep forward bends and heavy lifting until a professional has assessed your back."
+    },
+    "heart_or_bp": {
+      "label": "Heart condition or high blood pressure",
+      "avoid": [
+        "jogging",
+        "bodyweight"
+      ],
+      "replace": "walking",
+      "advice": "Get a doctor's clearance before starting. Stop at once if you feel chest pain, breathlessness or dizziness.",
+      "clearance": true
+    },
+    "breathing": {
+      "label": "Asthma or breathing difficulty",
+      "avoid": [
+        "jogging"
+      ],
+      "replace": "walking",
+      "advice": "Keep your prescribed inhaler nearby and get your doctor's advice about exercise.",
+      "clearance": true
+    },
+    "pregnancy": {
+      "label": "Pregnancy or recent childbirth",
+      "avoid": [
+        "jogging",
+        "bodyweight",
+        "yoga"
+      ],
+      "replace": "walking",
+      "advice": "Follow only the activity your doctor or a qualified prenatal instructor approves.",
+      "clearance": true
+    },
+    "other": {
+      "label": "Other injury or medical condition",
+      "avoid": [
+        "jogging",
+        "bodyweight"
+      ],
+      "replace": "walking",
+      "advice": "Please get professional guidance before starting this plan.",
+      "clearance": true
+    }
   },
-  "stop_signs": ["Chest pain or pressure", "Unusual breathlessness", "Fainting or dizziness", "Sharp joint or muscle pain"]
+  "stop_signs": [
+    "Chest pain or pressure",
+    "Unusual breathlessness",
+    "Fainting or dizziness",
+    "Sharp joint or muscle pain"
+  ],
+  "recovery": [
+    "Rest days let your muscles recover; light walking or stretching is fine.",
+    "Sleep, water and regular meals help recovery.",
+    "Mild muscle tiredness is normal, but sharp pain is not. Rest and see a professional if it stays."
+  ],
+  "progression": "The plan never raises its own difficulty. If sessions feel easy for two weeks, you can choose a longer session or a higher fitness level yourself.",
+  "not_a_trainer": "This is general wellness guidance built from public physical-activity guidelines. It is not personal training or medical advice."
 }

@@ -2,5 +2,5 @@
 {% import "macros.html" as ui %}
 {% block title %}Error {{ code }}{% endblock %}
 {% block content %}
-{{ ui.empty_state('exclamation-triangle', 'Error ' ~ code, message, url_for('dashboard'), t('Open dashboard')) }}
+<div class="container section">{{ ui.empty_state('Error ' ~ code, message, url_for('dashboard'), t('Open dashboard')) }}</div>
 {% endblock %}

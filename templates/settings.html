@@ -3,37 +3,25 @@
 {% block title %}{{ t('Settings') }}{% endblock %}
 {% block content %}
 {{ ui.page_header(t('Settings'), 'Appearance, language and data.') }}
-<div class="row g-3">
-  <div class="col-md-6">
-    <div class="card p-3 h-100">
-      <h3>Appearance</h3>
-      <button class="btn btn-outline-primary" data-theme-toggle><i class="bi bi-circle-half"></i> Switch light / dark mode</button>
-    </div>
+<div class="container grid-2" style="padding-bottom: var(--s-7)">
+  <div>
+    <h3>Appearance</h3>
+    <p class="small muted">Light and dark themes. Your choice is remembered in this browser.</p>
+    <button class="btn btn-quiet" type="button" data-theme-toggle>Switch light / dark mode</button>
   </div>
-  <div class="col-md-6">
-    <form class="card p-3 h-100" method="post">
-      {{ ui.csrf() }}
-      {{ ui.radios('language', 'Language / மொழி', [('en','English'), ('ta','தமிழ்')], language) }}
-      <p class="small text-muted">Tamil covers menus, headings and buttons. Detailed advice and the PDF are in English.</p>
-      <div><button class="btn btn-primary" type="submit">Save</button></div>
-    </form>
+  <form method="post">
+    {{ ui.csrf() }}
+    {{ ui.radios('language', 'Language / மொழி', [('en','English'), ('ta','தமிழ்'), ('hi','हिन्दी'), ('te','తెలుగు')], language) }}
+    <p class="small muted">Translations were machine-drafted and have not yet been reviewed by native speakers. Anything not yet translated appears in English.</p>
+    <button class="btn" type="submit">Save</button>
+  </form>
+  <div>
+    <h3>Module availability</h3>
+    <dl class="kv">{% for name, ready in models.items() %}<dt>{{ name }}</dt><dd>{{ 'Ready' if ready else 'Not available' }}</dd>{% endfor %}</dl>
   </div>
-  <div class="col-md-6">
-    <div class="card p-3 h-100">
-      <h3>Module availability</h3>
-      {% for name, ready in models.items() %}
-        <div class="d-flex justify-content-between py-1"><span>{{ name }}</span><span>{{ 'Ready' if ready else 'Not available' }}</span></div>
-      {% endfor %}
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="card p-3 h-100">
-      <h3>Your data</h3>
-      <form method="post" action="{{ url_for('delete_data') }}">
-        {{ ui.csrf() }}
-        <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> {{ t('Delete my data') }}</button>
-      </form>
-    </div>
+  <div>
+    <h3>Your data</h3>
+    <form method="post" action="{{ url_for('delete_data') }}">{{ ui.csrf() }}<button class="btn btn-danger" type="submit">{{ t('Delete my data') }}</button></form>
   </div>
 </div>
 {% endblock %}
