@@ -36,6 +36,11 @@ LIMITATIONS = [
     "Recommendation rules are pending expert validation.",
     "Allergy filtering uses recipe ingredient lists; always check what you eat.",
 ]
+RECOMMENDATION_LIMITS = [
+    "Food and exercise suggestions follow simple rules from your answers. They are pending review by a dietitian and a fitness professional.",
+    "Food budget and cooking time use rough categories from a recipe database, not prices or your own kitchen.",
+    "This is not personal training, a prescription or medical nutrition advice. The plan never raises its own difficulty.",
+]
 DISCLAIMER = ("This report is for awareness and general wellness only. It is not a medical "
               "diagnosis or treatment plan and does not replace a dermatologist, doctor or dietitian.")
 
@@ -211,13 +216,13 @@ def _wellness_sections(w, story):
 
 
 def create_report(analysis, routine, diet_plan, exercise_plan, guidance,
-                  bmi_result=None, include_photo=False, wellness=None, lang="en") -> io.BytesIO:
+                  bmi_result=None, include_photo=False, wellness=None, lang="en", profile=None) -> io.BytesIO:
     lang = i18n.normalise(lang)
     register_fonts(lang)
     token = _lang.set(lang)
     try:
         return _build_report(analysis, routine, diet_plan, exercise_plan, guidance, bmi_result, include_photo,
-                             wellness)
+                             wellness, profile)
     finally:
         _lang.reset(token)
 
@@ -236,25 +241,178 @@ def _finish(story) -> io.BytesIO:
     return output
 
 
+def _profile_section(story, profile: dict, skin_line: str, level: str = None) -> None:
+    """A short summary of the answers the plan was built from (display labels only; typed words are not echoed)."""
+    from modules import diet, questionnaire
+    from modules.rules import load_rules
+    profile = profile or {}
+    rows = [["Item", "Your answer"]]
+
+    def add(label, value):
+        if value:
+            rows.append([label, value])
+
+    add("Age range", profile.get("age_range"))
+    add("Skin", skin_line)
+    if profile.get("concerns"):
+        add("Skin concerns", ", ".join(questionnaire.CONCERNS.get(c, c) for c in profile["concerns"]))
+    add("Sensitive skin", "Yes" if profile.get("sensitivity") == "yes" else None)
+    add("Diet type", diet.DIET_TYPES.get(profile.get("diet_type")))
+    labels = diet.allergen_labels()
+    listed = [labels.get(a, a) for a in profile.get("allergies") or []]
+    if profile.get("other_allergies"):
+        listed.append("Foods you typed")
+    add("Allergies", ", ".join(listed))
+    region = profile.get("region") or ("south" if profile.get("south_indian") else "any")
+    add("Regional food preference", diet.REGIONS.get(region) if region != "any" else None)
+    add("Cooking time", diet.COOK_TIMES.get(profile.get("cook_time")) if profile.get("cook_time") not in (None, "any") else None)
+    add("Food budget", diet.FOOD_BUDGETS.get(profile.get("food_budget")) if profile.get("food_budget") in ("affordable", "moderate") else None)
+    add("Meal preference", diet.MEAL_STYLES.get(profile.get("meal_style")) if profile.get("meal_style") not in (None, "none") else None)
+    goals = load_rules("exercise_rules.json")["goals"]
+    add("Fitness goal", goals.get(profile.get("fitness_goal"), {}).get("label"))
+    add("Fitness level", level.capitalize() if level else None)
+    add("Minutes per session", str(profile["minutes"]) if profile.get("minutes") else None)
+    if profile.get("exercise_setting") not in (None, "either"):
+        add("Where you exercise", questionnaire.EXERCISE_SETTINGS.get(profile["exercise_setting"]))
+    if profile.get("preferred_activities"):
+        add("Activities you enjoy", ", ".join(questionnaire.PREFERRED_ACTIVITIES.get(a, a) for a in profile["preferred_activities"]))
+    known = load_rules("exercise_rules.json")["limitations"]
+    if profile.get("limitations"):
+        add("Limitations", ", ".join(known[k]["label"] for k in profile["limitations"] if k in known))
+    story += [_p("Your profile", H2), _table(rows, [55 * mm, 119 * mm])]
+
+
+def _why_section(story, why: dict) -> None:
+    if not why:
+        return
+    story.append(_p("Why this plan was selected", H2))
+    if why.get("inputs"):
+        story.append(_table([["Your answer", "What it is"]] + [
+            [r["label"], r["value"]] for r in why["inputs"]], [60 * mm, 114 * mm]))
+    for area, sentences in (why.get("reasons") or {}).items():
+        story += [KeepTogether([_p(area, H3), _bullets(sentences)])]
+    story += [_p(n, SMALL) for n in why.get("not_used", [])]
+
+
+def _exercise_extras(story, ex: dict) -> None:
+    if not ex:
+        return
+    story += [KeepTogether([_p("Warm-up and cool-down", H3),
+                            _bullets(["Warm-up: " + "; ".join(ex["warm_up"]), "Cool-down: " + "; ".join(ex["cool_down"])])]),
+              _p("Rest and recovery", H3), _bullets(ex["recovery"]),
+              _p(ex["progression"], SMALL), _p(ex["not_a_trainer"], SMALL),
+              KeepTogether([_p("Stop at once if you feel:", H3), _bullets(ex["stop_signs"])])]
+
+
+def _safety_section(story, snap: dict) -> None:
+    items = list(snap.get("precautions") or [])
+    if snap.get("patch_test"):
+        items.append("Patch test: " + snap["patch_test"])
+    if snap.get("diet") and snap["diet"].get("notes"):
+        items += snap["diet"]["notes"]
+    story.append(_p("Safety precautions", H2))
+    if items:
+        story.append(_bullets(items))
+    if snap.get("see_doctor"):
+        story += [KeepTogether([_p("See a doctor if you notice:", H3), _bullets(snap["see_doctor"])])]
+    if snap.get("dermatologist"):
+        story.append(_p("Dermatologist: " + snap["dermatologist"], SMALL))
+
+
 def create_saved_plan_report(plan, user) -> io.BytesIO:
-    """PDF of a saved seven-day plan with its progress, in the user's language."""
+    """PDF of a saved seven-day plan: its content as saved, its progress and the weekly feedback, in the user's language."""
     from modules import plans
     lang = i18n.normalise(user.language)
     register_fonts(lang)
     token = _lang.set(lang)
     try:
         prog = plans.progress(plan)
+        snap, rebuilt = plans.plan_details(plan)
+        info = plan.skin_info or {}
         day_word = i18n.translate("Day", lang)
+        skin_line = (f"Skin type: {info.get('skin_type', 'unknown')} ({info.get('skin_source', '-')}). "
+                     f"Acne: {str(info.get('acne', 'unknown')).replace('_', ' ')} ({info.get('acne_source', '-')}).")
         story = [_cover(datetime.date.today()),
                  _p(f"{_date_text(plan.start_date, lang)} - {_date_text(plan.end_date, lang)}  |  {plan.timezone}", SMALL),
-                 Spacer(1, 2 * mm), _p("Your seven-day plan", H2),
-                 _p(f"Skin type: {plan.skin_info['skin_type']}. Acne: {plan.skin_info['acne'].replace('_', ' ')}."),
-                 _p("Morning skincare: " + ", ".join(plan.summary["morning"])),
-                 _p("Night skincare: " + ", ".join(plan.summary["night"]))]
-        rows = [["Day", "Done", "Pending"]]
+                 Spacer(1, 2 * mm)]
+        if rebuilt:
+            story.append(_p("This plan was saved before full details were stored. Products, timetable and reasons below "
+                            "were rebuilt from your saved answers.", SMALL))
+        _profile_section(story, plan.questionnaire_snapshot, skin_line, (snap.get("exercise") or {}).get("level"))
+
+        story += [_p("Facial analysis results and limitations", H2), _p(skin_line),
+                  _p("Only the result is saved, never the photo. The photo models are experimental: skin type and acne "
+                     "results are used only when you accept them, and otherwise your own answers are used.", SMALL),
+                  _p("Individual acne spots are not detected, and lighting, camera and make-up change image measurements.", SMALL)]
+
+        story.append(_p("Your seven-day plan", H2))
+        story += [_p("Morning skincare: " + ", ".join(plan.summary["morning"])),
+                  _p("Night skincare: " + ", ".join(plan.summary["night"]))]
+        story.append(_p("Personalized skincare routine and products", H2))
+        story.append(_p(snap.get("products_note", ""), SMALL))
+        for p in snap.get("products") or []:
+            story += [KeepTogether([_p(f"{p['name'].replace(' (optional)', '')} ({'essential' if p['kind'] == 'core' else 'optional'})", H3),
+                      _bullets([f"Type: {p['formulation']}", "Look for: " + ", ".join(p["look_for"]),
+                                "Avoid: " + ", ".join(p["avoid"]), "Why: " + p["why"], "How to apply: " + p["how"],
+                                f"Time: {', '.join(p['when'])}. How often: {p['frequency']}"]
+                               + ["Precaution: " + x for x in p["precautions"]])])]
+
+        meal_labels = ("Breakfast", "Mid-morning snack", "Lunch", "Evening snack", "Dinner")
+        meal_rows = [["Day", "Breakfast", "Mid-morning snack", "Lunch", "Evening snack", "Dinner"]]
+        exercise_rows = [["Day", "Activity", "Details"]]
         for d in prog["days"]:
-            rows.append([f"{day_word} {d['n']} ({_date_text(d['date'], lang)})", d["done"], d["total"] - d["done"]])
-        story += [_p("Progress", H2), _table(rows, [80 * mm, 40 * mm, 40 * mm]),
+            label = f"{day_word} {d['n']} ({_date_text(d['date'], lang)})"
+            by_label = {a.label: a.detail or "" for a in d["activities"] if a.kind == "Meal"}
+            if by_label:
+                meal_rows.append([label] + [by_label.get(m, "-") for m in meal_labels])
+            move = next((a for a in d["activities"] if a.kind in ("Exercise", "Rest")), None)
+            if move:
+                exercise_rows.append([label, move.label, move.detail or ""])
+        story.append(_p("Seven-day meal plan", H2))
+        if len(meal_rows) > 1:
+            story.append(_table(meal_rows, [24 * mm, 29 * mm, 24 * mm, 36 * mm, 24 * mm, 37 * mm]))
+            if (snap.get("diet") or {}).get("hydration"):
+                story.append(_bullets(snap["diet"]["hydration"]))
+        else:
+            story.append(_p("No meal plan was saved with this plan."))
+        story.append(_p("Exercise schedule", H2))
+        if len(exercise_rows) > 1:
+            story.append(_table(exercise_rows, [34 * mm, 42 * mm, 98 * mm]))
+            _exercise_extras(story, snap.get("exercise"))
+        else:
+            story.append(_p("No exercise plan was saved with this plan."))
+
+        timetable = snap.get("timetable") or {}
+        if timetable.get("rows"):
+            story += [_p("Daily timetable", H2), _p(timetable.get("sleep_note", ""), SMALL),
+                      _table([["Time", "Activity", "Details"]] + [[x["time"], x["title"], x["detail"]] for x in timetable["rows"]],
+                             [20 * mm, 45 * mm, 109 * mm])]
+
+        _why_section(story, snap.get("why"))
+        story.append(_p("Weekly feedback", H2))
+        feedback = (plan.summary or {}).get("feedback")
+        if feedback or plan.review_feedback:
+            from modules import adapt
+            rows = [["Question", "Your answer"]] + [
+                [adapt.QUESTIONS[k], adapt.LABELS[k].get(v, v)]
+                for k, v in (feedback or {}).items() if k in adapt.QUESTIONS]
+            if len(rows) > 1:
+                story.append(_table(rows, [100 * mm, 74 * mm]))
+            if plan.review_feedback:
+                story.append(_p("Your note: " + plan.review_feedback, SMALL))
+        else:
+            story.append(_p("No weekly review has been completed for this plan yet."))
+        if (plan.summary or {}).get("adjustments"):
+            story += [_p("Changes made to this plan after earlier feedback", H3), _bullets(plan.summary["adjustments"])]
+
+        rows = [["Day", "Done", "Skipped", "Not suitable", "Pending"]]
+        for d in prog["days"]:
+            ids = {a.id for a in d["activities"]}
+            skipped = len(ids & prog["skipped_ids"])
+            unsuit = len(ids & prog["unsuitable_ids"])
+            rows.append([f"{day_word} {d['n']} ({_date_text(d['date'], lang)})", d["done"], skipped, unsuit,
+                         d["total"] - d["done"] - skipped])
+        story += [_p("Activity completion status", H2), _table(rows, [64 * mm, 24 * mm, 28 * mm, 30 * mm, 28 * mm]),
                   _p("These figures count the items ticked. They are not a medical score and do not measure your skin.", SMALL)]
         for d in prog["days"]:
             story.append(_p(f"{day_word} {d['n']}  -  {_date_text(d['date'], lang)}", H3))
@@ -262,14 +420,17 @@ def create_saved_plan_report(plan, user) -> io.BytesIO:
                 [a.label, a.detail or "", "Done" if a.id in prog["done_ids"] else "Skipped" if a.id in prog["skipped_ids"]
                  else "Not suitable for me" if a.id in prog["unsuitable_ids"] else "Pending"] for a in d["activities"]],
                 [40 * mm, 108 * mm, 26 * mm]))
-        story += [_p("Model limitations", H2), _bullets(LIMITATIONS), _p("Medical disclaimer", H2), _p(DISCLAIMER)]
+
+        _safety_section(story, snap)
+        story += [_p("Recommendation limitations", H2), _bullets(LIMITATIONS + RECOMMENDATION_LIMITS),
+                  _p("Medical disclaimer", H2), _p(DISCLAIMER)]
         return _finish(story)
     finally:
         _lang.reset(token)
 
 
 def _build_report(analysis, routine, diet_plan, exercise_plan, guidance,
-                  bmi_result=None, include_photo=False, wellness=None) -> io.BytesIO:
+                  bmi_result=None, include_photo=False, wellness=None, profile_for_report=None) -> io.BytesIO:
     lang = _lang.get()
     story = [
         _cover(datetime.date.today()),
@@ -314,6 +475,12 @@ def _build_report(analysis, routine, diet_plan, exercise_plan, guidance,
         story.append(_p("No facial photo was analysed in this session."))
 
     if wellness:
+        r = wellness["routine"]
+        skin_line = (f"Skin type: {r['skin_type']} ({r['skin_source']}). "
+                     f"Acne: {r['acne'].replace('_', ' ')} ({r['acne_source']}).")
+        profile_story = []
+        _profile_section(profile_story, profile_for_report, skin_line, (exercise_plan or {}).get("level"))
+        story += profile_story
         _wellness_sections(wellness, story)
     else:
         story.append(_p("Skincare routine (general guidance)", H2))
@@ -357,6 +524,14 @@ def _build_report(analysis, routine, diet_plan, exercise_plan, guidance,
                                   for a in wellness["exercise_details"]))
     else:
         story.append(_p("Fitness questions were not answered."))
+    if wellness:
+        _exercise_extras(story, exercise_plan)
+        _why_section(story, wellness.get("why"))
+        _safety_section(story, {"precautions": list(wellness["routine"]["precautions"]) + list(wellness["routine"]["hygiene"]),
+                                "patch_test": wellness["packs"].get("patch_test"),
+                                "diet": {"notes": (diet_plan or {}).get("notes", [])} if diet_plan else None,
+                                "see_doctor": wellness["routine"]["see_doctor"],
+                                "dermatologist": wellness["routine"]["dermatologist"]})
 
     if bmi_result:
         story.append(_p("BMI", H2))

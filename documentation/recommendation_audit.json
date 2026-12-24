@@ -1,34 +1,34 @@
 {
- "profiles": 120,
+ "profiles": 260,
  "diversity": {
   "skincare": {
-   "distinct_outputs": 45,
-   "of_profiles": 120
+   "distinct_outputs": 181,
+   "of_profiles": 260
   },
   "packs": {
    "distinct_outputs": 5,
-   "of_profiles": 120
+   "of_profiles": 260
   },
   "diet": {
-   "distinct_outputs": 61,
-   "of_profiles": 120
+   "distinct_outputs": 201,
+   "of_profiles": 260
   },
   "exercise": {
-   "distinct_outputs": 96,
-   "of_profiles": 120
+   "distinct_outputs": 228,
+   "of_profiles": 260
   },
   "timetable": {
-   "distinct_outputs": 5,
-   "of_profiles": 120
+   "distinct_outputs": 11,
+   "of_profiles": 260
   },
   "whole_plan": {
-   "distinct_outputs": 104,
-   "of_profiles": 120
+   "distinct_outputs": 244,
+   "of_profiles": 260
   }
  },
  "effective": {
-  "distinct_effective_inputs": 104,
-  "distinct_plans": 104,
+  "distinct_effective_inputs": 244,
+  "distinct_plans": 244,
   "same_inputs_different_plans": 0
  },
  "coverage": {
@@ -109,6 +109,40 @@
   "budget (low, when a serum would be chosen)": [
    "skincare"
   ],
+  "favourite foods": [
+   "diet"
+  ],
+  "ingredients at home": [
+   "diet"
+  ],
+  "regional preference (north)": [
+   "diet"
+  ],
+  "regional preference (south)": [
+   "diet"
+  ],
+  "cooking time": [
+   "diet"
+  ],
+  "food budget (affordable)": [
+   "diet"
+  ],
+  "meal preference (light dinner)": [
+   "diet"
+  ],
+  "meal preference (protein)": [
+   "diet"
+  ],
+  "meal preference (one-pot)": [
+   "diet"
+  ],
+  "preferred activities": [
+   "exercise"
+  ],
+  "exercise at home": [
+   "exercise"
+  ],
+  "exercise outdoors": [],
   "wake time": [
    "timetable"
   ],
@@ -121,5 +155,14 @@
  },
  "violations": {},
  "violation_count": 0,
- "reproducible_first_20": true
+ "reproducible_all_profiles": true,
+ "profiles_with_a_few_options_warning": 15,
+ "affordable_budget_profiles_shown_a_premium_food": 3,
+ "restrictive_vegan_multi_allergy_profiles": 35,
+ "inputs_with_no_effect": [
+  "age group",
+  "budget (low, nothing to trim)",
+  "budget (flexible)",
+  "exercise outdoors"
+ ]
 }

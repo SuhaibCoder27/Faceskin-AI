@@ -23,6 +23,11 @@
         {% for key, goal in rules.goals.items() %}<option value="{{ key }}" {{ 'selected' if profile.fitness_goal == key }}>{{ goal.label }}</option>{% endfor %}
       </select>
     </div>
+    {{ ui.checks('preferred_activities', 'Activities you enjoy', q.PREFERRED_ACTIVITIES.items()|list, profile.preferred_activities) }}
+    <div class="field">
+      <label for="exercise_setting">Where do you prefer to exercise?</label>
+      <select name="exercise_setting" id="exercise_setting">{% for k, v in q.EXERCISE_SETTINGS.items() %}<option value="{{ k }}" {{ 'selected' if (profile.exercise_setting or 'either') == k }}>{{ v }}</option>{% endfor %}</select>
+    </div>
     <fieldset class="field">
       <legend>Physical limitations</legend>
       <div class="stack" style="--gap: var(--s-3)">
@@ -49,7 +54,7 @@
           <thead><tr><th>Day</th><th>Activity</th><th>Intensity</th><th>Time</th><th>How</th></tr></thead>
           <tbody>
             {% for d in plan.week %}
-              <tr><th scope="row">{{ d.day }}</th><td>{{ d.name }}</td><td>{{ d.intensity }}</td><td class="num" style="white-space:nowrap">{{ (d.minutes ~ ' min') if d.minutes else '—' }}</td><td class="small">{{ d.how }}</td></tr>
+              <tr><th scope="row">{{ d.day }}</th><td>{{ d.name }}</td><td>{{ d.intensity }}</td><td class="num" style="white-space:nowrap">{{ (d.minutes ~ ' min') if d.minutes else '—' }}</td><td class="small">{{ d.how }}{% if not d.rest %}<br><span class="muted">{{ d.warm_up_minutes }} {{ t('min warm-up') }} · {{ d.main_minutes }} {{ t('min main') }} · {{ d.cool_down_minutes }} {{ t('min cool-down') }}</span><br><span class="muted">{{ d.tip }}</span>{% endif %}</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -62,6 +67,10 @@
       <div class="small stack" style="--gap: var(--s-2)">
         {% for note in plan.notes %}<p>{{ note }}</p>{% endfor %}
         <p>{{ plan.target }}</p>
+        <h3>{{ t('Rest and recovery') }}</h3>
+        <ul class="rule-list">{% for r in plan.recovery %}<li>{{ r }}</li>{% endfor %}</ul>
+        <p>{{ plan.progression }}</p>
+        <p class="muted">{{ plan.not_a_trainer }}</p>
         <p class="muted">{{ plan.source }} {{ plan.validation_status }}</p>
       </div>
     {% endif %}

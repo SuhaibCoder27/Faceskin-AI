@@ -59,7 +59,34 @@
     {{ ui.checks('restrictions', 'Restrictions and preferences', q.RESTRICTIONS.items()|list, profile.restrictions) }}
     <div class="field">
       <label for="dislikes">Foods to leave out (optional, commas)</label>
-      <input type="text" id="dislikes" name="dislikes" maxlength="300" placeholder="for example: brinjal, mushroom">
+      <input type="text" id="dislikes" name="dislikes" maxlength="300" value="{{ (profile.dislikes_typed or [])|join(', ') }}" placeholder="for example: brinjal, mushroom">
+    </div>
+    <div class="field">
+      <label for="likes">Favourite foods (optional, commas)</label>
+      <input type="text" id="likes" name="likes" maxlength="300" value="{{ (profile.likes or [])|join(', ') }}" placeholder="for example: ragi, spinach, paneer">
+      <p class="hint">Liked foods are shown first, only if they are safe for you.</p>
+    </div>
+    <div class="field">
+      <label for="ingredients_have">Ingredients you have at home (optional, commas)</label>
+      <input type="text" id="ingredients_have" name="ingredients_have" maxlength="300" value="{{ (profile.ingredients_have or [])|join(', ') }}" placeholder="for example: rice, moong, tomato">
+    </div>
+    <div class="grid-2">
+    <div class="field">
+      <label for="region">Regional food preference</label>
+      <select id="region" name="region">{% for k, v in dm.REGIONS.items() %}<option value="{{ k }}" {{ 'selected' if (profile.region or 'any') == k }}>{{ v }}</option>{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="cook_time">Cooking time</label>
+      <select id="cook_time" name="cook_time">{% for k, v in dm.COOK_TIMES.items() %}<option value="{{ k }}" {{ 'selected' if (profile.cook_time or 'any') == k }}>{{ v }}</option>{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="food_budget">Food budget</label>
+      <select id="food_budget" name="food_budget">{% for k, v in dm.FOOD_BUDGETS.items() %}<option value="{{ k }}" {{ 'selected' if (profile.food_budget or 'premium') == k }}>{{ v }}</option>{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="meal_style">Meal preference</label>
+      <select id="meal_style" name="meal_style">{% for k, v in dm.MEAL_STYLES.items() %}<option value="{{ k }}" {{ 'selected' if (profile.meal_style or 'none') == k }}>{{ v }}</option>{% endfor %}</select>
+    </div>
     </div>
     <p class="step-error" role="alert" hidden></p>
   </section>
@@ -78,6 +105,11 @@
         <label for="exercise_time">Best time</label>
         <select id="exercise_time" name="exercise_time">{% for k, v in q.EXERCISE_TIMES.items() %}<option value="{{ k }}" {{ 'selected' if profile.exercise_time == k }}>{{ v }}</option>{% endfor %}</select>
       </div>
+    </div>
+    {{ ui.checks('preferred_activities', 'Activities you enjoy (optional)', q.PREFERRED_ACTIVITIES.items()|list, profile.preferred_activities) }}
+    <div class="field">
+      <label for="exercise_setting">Where do you prefer to exercise?</label>
+      <select id="exercise_setting" name="exercise_setting">{% for k, v in q.EXERCISE_SETTINGS.items() %}<option value="{{ k }}" {{ 'selected' if (profile.exercise_setting or 'either') == k }}>{{ v }}</option>{% endfor %}</select>
     </div>
     <div class="field">
       <label for="fitness_goal">Fitness goal</label>

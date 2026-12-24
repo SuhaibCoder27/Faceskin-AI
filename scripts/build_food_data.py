@@ -26,6 +26,10 @@ INDB_URL = "https://raw.githubusercontent.com/lindsayjaacks/Indian-Nutrient-Data
 USDA_URL = "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
 
 # column in our CSV -> (INDB column, USDA nutrient id)
+MAX_SERVING_KCAL = 800
+# INDB names with a comma break comma-separated lists in the page translation, so these two get a comma-free display name.
+NAME_FIXES = {"BFP276": "Cauliflower pea and potato bhujia (Phoolgobhi, matar aur aloo bhujia)",
+              "ASC253": "Paneer apple and pineapple salad"}
 NUTRIENTS = {
     "energy_kcal": ("energy_kcal", 1008),
     "protein_g": ("protein_g", 1003),
@@ -58,7 +62,8 @@ def indb_rows(selection: list) -> list:
     foods = pd.read_excel(fetch(INDB_URL + "INDB.xlsx", "INDB.xlsx")).set_index("food_code")
     recipes = pd.read_excel(fetch(INDB_URL + "recipes.xlsx", "recipes.xlsx"))
     rows = []
-    for code, kinds, meals, south in selection:
+    rules = json.loads((config.DATA_DIR / "food_meta_rules.json").read_text(encoding="utf-8"))
+    for code, kinds, meals, south, *rest in selection:
         if code not in foods.index:
             print("  skipped, not in INDB:", code)
             continue
@@ -70,8 +75,10 @@ def indb_rows(selection: list) -> list:
                  for n in parts[column].dropna()]
         tags = tag_ingredients(names + [str(food.food_name)] if names else [])
         row = {
-            "food_code": code, "name": food.food_name, "source": "INDB",
+            "food_code": code, "name": NAME_FIXES.get(code, str(food.food_name)).strip(), "source": "INDB",
             "kinds": kinds, "meals": meals, "south_indian": south,
+            "entry_type": "dish",
+            "region": rest[0] if rest else None,   # filled from the rules below for older rows
             "serving_unit": food.servings_unit if isinstance(food.servings_unit, str) else "serving",
             "serving_grams": None,
             "ingredients": "; ".join(sorted({str(n).strip().lower()
@@ -86,6 +93,10 @@ def indb_rows(selection: list) -> list:
             for ours in NUTRIENTS:
                 row["serving_" + ours] = row[ours]
         row.update(tags)
+        if row["region"] is None:
+            text = str(food.food_name).lower()
+            row["region"] = ("south" if south else
+                             "north" if any(w in text for w in rules["north_words"]) else "pan")
         rows.append(row)
     return rows
 
@@ -110,6 +121,7 @@ def usda_rows(selection: list) -> list:
         unit = f"{grams:g} g"
         tags = tag_ingredients([name])
         row = {"food_code": f"USDA{fdc_id}", "name": name, "source": "USDA SR Legacy",
+               "entry_type": "ingredient", "region": "south" if south else "pan",
                "kinds": kinds, "meals": meals, "south_indian": south,
                "serving_unit": unit, "serving_grams": grams, "ingredients": name.lower()}
         for ours, (_, nutrient_id) in NUTRIENTS.items():
@@ -121,9 +133,41 @@ def usda_rows(selection: list) -> list:
     return rows
 
 
+def label(frame: pd.DataFrame) -> pd.DataFrame:
+    """Add the relative cost tier and cooking effort from data/food_meta_rules.json."""
+    rules = json.loads((config.DATA_DIR / "food_meta_rules.json").read_text(encoding="utf-8"))
+
+    def has(text, words):
+        return any(w in text for w in words)
+
+    tiers, efforts = [], []
+    for _, r in frame.iterrows():
+        text = f"{r['name']} {r['ingredients']}".lower()
+        tiers.append("premium" if has(text, rules["cost_premium_words"])
+                     else "moderate" if has(text, rules["cost_moderate_words"]) else "affordable")
+        name = str(r["name"]).lower()
+        if r["entry_type"] == "ingredient" or has(name, rules["effort_none_words"]):
+            efforts.append("none")
+        elif has(name, rules["effort_long_words"]):
+            efforts.append("long")
+        elif has(name, rules["effort_quick_words"]):
+            efforts.append("quick")
+        else:
+            efforts.append("standard")
+    frame["cost_tier"], frame["effort"] = tiers, efforts
+    return frame
+
+
 def main():
     dishes = json.loads((config.DATA_DIR / "dishes.json").read_text(encoding="utf-8"))
     frame = pd.DataFrame(indb_rows(dishes["indb"]) + usda_rows(dishes["usda"]))
+    # INDB's "serving" is sometimes the whole recipe (e.g. 4,800 kcal for one "plate").
+    # A single serving above this is not credible, so the entry is left out, not corrected.
+    implausible = frame[frame["serving_energy_kcal"] > MAX_SERVING_KCAL]
+    for _, r in implausible.iterrows():
+        print(f"  left out, serving size not credible: {r['food_code']} {r['name']} "
+              f"({r['serving_energy_kcal']:.0f} kcal per {r['serving_unit']})")
+    frame = label(frame[~frame.index.isin(implausible.index)].copy())
     frame["allergens"] = frame["allergens"].apply(";".join)
     frame["glycaemic_index"] = None     # fill only from a cited, verified source
     frame["glycaemic_load"] = None

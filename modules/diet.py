@@ -29,6 +29,19 @@ GOALS = {
 }
 GOAL_SORT = {"fibre": ("serving_fibre_g", True), "protein": ("serving_protein_g", True),
              "low_sugar": ("serving_freesugar_g", False)}
+# Meal-preference answers (all optional). They only re-order foods that are ALREADY safe.
+REGIONS = {"any": "No preference", "south": "South Indian", "north": "North Indian"}
+COOK_TIMES = {"any": "No limit", "quick": "Quick (about 15 minutes or no cooking)",
+              "moderate": "Up to a normal home-cooked meal"}
+FOOD_BUDGETS = {"affordable": "Affordable everyday foods", "moderate": "Moderate",
+                "premium": "Premium foods are fine"}
+MEAL_STYLES = {"none": "No special preference", "light_dinner": "A lighter dinner",
+               "protein_focus": "More protein in each meal", "one_pot": "One-pot meals where possible"}
+# How many cooking-effort levels each cooking-time choice allows (labels: data/food_meta_rules.json).
+_EFFORT_RANK = {"none": 0, "quick": 1, "standard": 2, "long": 3}
+_MAX_EFFORT = {"quick": 1, "moderate": 2}
+_TIER_RANK = {"affordable": 0, "moderate": 1, "premium": 2}
+MIN_OPTIONS = 3        # fewer safe foods than this for a meal is reported to the user
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MEALS = ["breakfast", "lunch", "snack", "dinner"]
 
@@ -134,10 +147,42 @@ def safe_foods(profile: dict) -> list:
     return foods
 
 
+def _text(food: dict) -> str:
+    return f"{food['name']} {food['ingredients']}".lower()
+
+
+def _matches(food: dict, words: list) -> int:
+    text = _text(food)
+    return sum(1 for w in words if w and w.rstrip("s") in text)
+
+
+def _preference_score(food: dict, meal: str, profile: dict) -> int:
+    """Higher = better fit for the person's preferences. Never used to admit an unsafe food."""
+    score = 3 * _matches(food, profile.get("likes") or [])
+    score += 2 * min(_matches(food, profile.get("ingredients_have") or []), 3)
+    region = profile.get("region") or ("south" if profile.get("south_indian") else "any")
+    if region != "any":
+        score += 2 if food.get("region") == region else (-1 if food.get("region") in ("south", "north") else 0)
+    limit = _MAX_EFFORT.get(profile.get("cook_time"))
+    if limit is not None:
+        over = _EFFORT_RANK.get(food.get("effort"), 2) - limit
+        score -= 2 * max(0, over)
+    if profile.get("meal_style") == "one_pot" and "onepot" in food["kinds"].split(","):
+        score += 2
+    return score
+
+
 def _ordered(foods: list, meal: str, kind: str, profile: dict, rng: random.Random) -> list:
     """Candidates for one place on the plate, preferred ones first."""
     items = [f for f in foods
              if kind in f["kinds"].split(",") and meal in f["meals"].split(",")]
+    budget = profile.get("food_budget") or "premium"
+    if budget in ("affordable", "moderate"):
+        # Keep premium-tier foods out of the rotation as long as enough other foods remain.
+        limit = 0 if budget == "affordable" else 1
+        within = [f for f in items if _TIER_RANK.get(f.get("cost_tier"), 0) <= limit]
+        if len(within) >= 4 or (within and len(within) == len(items)):
+            items = within
     rng.shuffle(items)
     goal = GOAL_SORT.get(profile.get("diet_goal"))
     if goal:
@@ -145,16 +190,21 @@ def _ordered(foods: list, meal: str, kind: str, profile: dict, rng: random.Rando
         items.sort(key=lambda f: (f[column] is None, -(f[column] or 0) if higher else (f[column] or 0)))
         items = items[:max(4, len(items) * 2 // 3)]   # keep variety among the better ones
         rng.shuffle(items)
-    likes = profile.get("likes") or []
-    south = profile.get("south_indian")
-    items.sort(key=lambda f: (
-        not any(w in f"{f['name']} {f['ingredients']}".lower() for w in likes),
-        bool(south) and not f["south_indian"]))
+    style = profile.get("meal_style")
+    if style == "protein_focus":
+        items.sort(key=lambda f: -(f["serving_protein_g"] or 0))
+        items = items[:max(4, len(items) * 2 // 3)]
+        rng.shuffle(items)
+    elif style == "light_dinner" and meal == "dinner":
+        items.sort(key=lambda f: (f["serving_energy_kcal"] is None, f["serving_energy_kcal"] or 0))
+        items = items[:max(4, len(items) * 2 // 3)]
+        rng.shuffle(items)
+    items.sort(key=lambda f: -_preference_score(f, meal, profile))   # stable: ties keep the shuffled order
     return items
 
 
 def _summary(food: dict, gi: dict) -> dict:
-    keys = ("name", "source", "serving_unit", "serving_energy_kcal", "serving_protein_g",
+    keys = ("name", "source", "cost_tier", "serving_unit", "serving_energy_kcal", "serving_protein_g",
             "serving_carb_g", "serving_fat_g", "serving_fibre_g")
     summary = {k: food[k] for k in keys}
     summary["glycaemic_load"] = glycaemic_load(food, gi.get(food["food_code"]))
@@ -169,6 +219,19 @@ def _gl_note(days: list) -> str:
                 "(data/gi_values.csv): GI x available carbohydrate per serving / 100.")
     return ("Glycaemic load: unavailable. The food datasets used do not provide verified GI "
             "values, so it is not estimated.")
+
+
+def _limited(pools: dict) -> list:
+    """Plain-language warnings when too few safe foods remain for a meal (never filled with unsafe ones)."""
+    warnings = []
+    for meal in MEALS:
+        main = {f["food_code"] for kind in ("tiffin", "onepot", "curry", "staple", "snack")
+                for f in pools[(meal, kind)]}
+        if not main:
+            warnings.append({"meal": meal, "count": 0})
+        elif len(main) < MIN_OPTIONS:
+            warnings.append({"meal": meal, "count": len(main)})
+    return warnings
 
 
 def build_plan(profile: dict, analysis: dict = None):
@@ -188,7 +251,8 @@ def build_plan(profile: dict, analysis: dict = None):
     # order; age used to be in this list, which shuffled the week for no nutritional reason.
     rng = random.Random(repr(sorted((k, repr(v)) for k, v in profile.items()
                                     if k in ("diet_type", "allergies", "other_allergies", "dislikes", "likes",
-                                             "diet_goal", "south_indian"))))
+                                             "diet_goal", "south_indian", "region", "ingredients_have", "cook_time",
+                                             "food_budget", "meal_style"))))
     pools = {(meal, kind): _ordered(foods, meal, kind, profile, rng)
              for meal in MEALS
              for kind in ("tiffin", "tiffin_side", "onepot", "staple", "curry", "side", "snack")}
@@ -218,7 +282,8 @@ def build_plan(profile: dict, analysis: dict = None):
             "snack": [pick("snack", "snack")],
         }
         # Lunch alternates between a one-pot dish and rice/roti with curry.
-        if number % 2 and pools[("lunch", "onepot")]:
+        every = 1 if profile.get("meal_style") == "one_pot" else 2
+        if (number % every == (every - 1)) and pools[("lunch", "onepot")]:
             meals["lunch"] = [pick("lunch", "onepot"), pick("lunch", "side")]
         else:
             meals["lunch"] = [pick("lunch", "staple"), pick("lunch", "curry"), pick("lunch", "side")]
@@ -240,18 +305,36 @@ def build_plan(profile: dict, analysis: dict = None):
             cleaned[meal] = items
         days.append({"day": day, "meals": cleaned})
 
-    alternatives = {
-        meal: [f["name"] for f in (pools[(meal, "tiffin")] or pools[(meal, "snack")])[:6]]
-        for meal in ("breakfast", "snack")
-    }
-    alternatives["lunch"] = [f["name"] for f in pools[("lunch", "onepot")][:6]]
-    alternatives["dinner"] = [f["name"] for f in pools[("dinner", "curry")][:6]]
+    # Alternatives: other foods that are safe for this person and fit their preferences,
+    # leaving out whatever is already in the week.
+    planned = {item["name"] for day in days for items in day["meals"].values() for item in items}
+    alternatives = {}
+    for meal in MEALS:
+        kinds = {"breakfast": ("tiffin",), "snack": ("snack",),
+                 "lunch": ("onepot", "curry", "staple"), "dinner": ("onepot", "curry", "tiffin")}[meal]
+        names = []
+        for kind in kinds:
+            for f in pools[(meal, kind)]:
+                if f["name"] not in planned and f["name"] not in names:
+                    names.append(f["name"])
+        alternatives[meal] = names[:6]
+    warnings = _limited(pools)
 
     notes = []
     if acne_adjusted:
         notes.append(f"Acne ({acne.replace('_', ' ')}, {acne_source}): foods with less free sugar "
                      "are listed first. Research on diet and acne is still limited; food choices "
                      "do not treat acne. This rule is pending expert validation.")
+    budget = profile.get("food_budget")
+    if budget in ("affordable", "moderate"):
+        over = {f["name"] for day in days for items in day["meals"].values() for f in items
+                if _TIER_RANK.get(f.get("cost_tier"), 0) > (0 if budget == "affordable" else 1)}
+        if over:
+            notes.append("A few dishes from a higher relative cost group were used because too few other safe "
+                         "dishes were available for some meals.")
+        notes.append("Food budget: foods are grouped into relative cost tiers (affordable, moderate, "
+                     "premium) from their ingredients. These are not prices; they only decide which foods "
+                     "are offered first.")
     if profile["age"] < 18:
         notes.append("Under 18: please go through any food changes with a parent and a doctor.")
     if profile.get("allergies") or profile.get("other_allergies"):
@@ -265,6 +348,7 @@ def build_plan(profile: dict, analysis: dict = None):
         "days": days,
         "today": days[0],
         "available_count": len(foods),
+        "warnings": warnings,
         "alternatives": alternatives,
         "hydration": HYDRATION,
         "balance": BALANCE,

@@ -178,6 +178,7 @@
   {% else %}
   {% set dp = plan.diet %}
   <p class="muted">{{ dp.caveat }}</p>
+  {% for w in dp.warnings %}<div class="note note-warn small" role="alert">{% if w.count == 0 %}No safe food was found for this meal with your answers: {{ w.meal|title }}.{% else %}Only a few safe foods were found for this meal: {{ w.meal|title }} ({{ w.count }}).{% endif %} Nothing unsafe was added to fill the gap. You can remove a dislike or allergy only if it is not real, or ask a dietitian.</div>{% endfor %}
   <div class="grid-3" style="margin-block: var(--s-5)">
     {% for key, (name, benefit, reason, caution) in dp.guidance.items() %}
     <div><h3>{{ name }}</h3><p class="small muted">{{ {'breakfast': plan.timetable.times.breakfast, 'lunch': plan.timetable.times.lunch, 'snack': plan.timetable.times.snack, 'dinner': plan.timetable.times.dinner}.get(key, 'between breakfast and lunch') }}</p>
@@ -194,7 +195,9 @@
     </tr>{% endfor %}</tbody></table></div>
   <p class="small muted">Nutrition values come from the INDB and USDA tables in this project. {{ dp.gl_note }}</p>
   {% for n in dp.notes %}<p class="small">{{ n }}</p>{% endfor %}
-  <p class="small"><strong>Other breakfast ideas:</strong> {{ dp.alternatives.breakfast|join(', ') }}.</p>
+  <h3>Other safe options</h3>
+  <p class="small muted">Safe foods for you that are not already in this week.</p>
+  {% for meal, names in dp.alternatives.items() %}{% if names %}<p class="small"><strong>{{ meal|title }}:</strong> {{ names|join(', ') }}.</p>{% endif %}{% endfor %}
   <ul class="rule-list small">{% for x in dp.hydration %}<li>{{ x }}</li>{% endfor %}</ul>
   <div style="max-width: 26rem">{{ ui.photo('food-fruit-stall.webp', 'A fruit and vegetable stall in India', 'A general picture of fresh produce, not one of your meals') }}</div>
   {% endif %}
@@ -211,13 +214,16 @@
     <div class="item-side"><h3>{{ a.name }}</h3><span class="small muted">{{ a.minutes }} min · {{ a.time }}</span></div>
     <div class="small">
       <p><strong>Duration:</strong> {{ a.minutes }} min · <strong>Time:</strong> {{ a.time }} · <strong>How often:</strong> {{ a.frequency }} · <strong>Level:</strong> {{ a.difficulty }}</p>
-      <p><strong>How:</strong> {{ a.how }}</p><p><strong>Benefit:</strong> {{ a.benefit }}</p><p><strong>Safety:</strong> {{ a.safety }}</p>
+      <p><strong>How:</strong> {{ a.how }}</p><p><strong>For beginners:</strong> {{ a.tip }}</p><p><strong>Each session:</strong> {{ a.warm_up_minutes }} min warm-up, then the main part, then {{ a.cool_down_minutes }} min cool-down.</p><p><strong>Benefit:</strong> {{ a.benefit }}</p><p><strong>Safety:</strong> {{ a.safety }}</p>
     </div>
   </article>
   {% endfor %}
   <div class="grid-2 small" style="margin-top: var(--s-5)">
     <div><p><strong>Warm up:</strong> {{ ex.warm_up|join('; ') }}.</p><p><strong>Cool down:</strong> {{ ex.cool_down|join('; ') }}.</p>
       {% for n in ex.notes + ex.limitation_advice %}<p>{{ n }}</p>{% endfor %}
+      <p><strong>Rest and recovery:</strong> {{ ex.recovery|join(' ') }}</p>
+      <p>{{ ex.progression }}</p>
+      <p class="muted">{{ ex.not_a_trainer }}</p>
       <p class="muted">Your fitness was never judged from your face; it comes only from your answers.</p></div>
     <div class="note note-warn" style="margin:0"><strong>Stop at once if you feel:</strong> {{ ex.stop_signs|join(', ') }}.</div>
   </div>

@@ -260,3 +260,7 @@ or treatment. See a qualified professional about any skin, diet or health concer
 * Re-run the audit any time: `python scripts/audit_recommendations.py` (120 synthetic profiles: diversity, input coverage, safety violations). Compare any two versions with `python scripts/compare_profiles.py [project folder]`.
 * Database: run `flask --app app db upgrade` once to add the `status` column (additive; existing records are kept).
 * Scanning animation and soft scanning sound: `documentation/SCANNING_EXPERIENCE.md`.
+
+
+## Recommendation refinement (final)
+287-food database, preference-aware diet and exercise plans, 12-section PDF, reminder audit. See `documentation/FINAL_REFINEMENT_REPORT.md`.

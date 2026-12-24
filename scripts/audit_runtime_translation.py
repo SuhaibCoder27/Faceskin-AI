@@ -59,6 +59,8 @@ ALLOWED = {"FaceSkin", "kcal", "SPF", "PDF", "WHO", "UTC", "BMI", "OpenCV", "Sur
 ALLOWED |= {"pending", "example", "com", "Audit", "Person"}          # the sample accounts' own names and e-mail addresses
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 CREDIT = re.compile(r"\.(webp|jpg|JPG)\b|^(AlexanderVanLoon|Ellywa|Compassfoodie|Nandhinikandhasamy|Mohamed Shareef|Narayanan|Prof\.|Dhanush)")
+# dates are written in the page language at render time (app.date_label); time-zone ids and e-mail addresses are identifiers
+IDENTIFIER = re.compile(r"^[\s·—→•-]*((Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, \d{1,2} [A-Z][a-z]+( → (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, \d{1,2} [A-Z][a-z]+)?|[A-Z][A-Za-z]+/[A-Z][A-Za-z_]+|\S+@\S+)[\s·]*$")
 RAW_PREFIXES = ("Allergy ingredients to look for", "Allergies you typed are matched")
 
 
@@ -97,7 +99,13 @@ def personas(n=40):
                     "skin_irritated": rnd.choice(["yes", ""]), "budget": rnd.choice(["low", "medium", "flexible"]),
                     "minutes": rnd.choice(["15", "20", "30", "45", "60"]), "exercise_time": rnd.choice(["morning", "evening"]),
                     "existing_products": rnd.sample(["cleanser", "moisturiser", "sunscreen", "active", "prescription"], rnd.randint(0, 3)),
-                    "other_allergies": rnd.choice(["", "mango", "mushroom"]), "dislikes": rnd.choice(["", "brinjal, okra"])})
+                    "other_allergies": rnd.choice(["", "mango", "mushroom"]), "dislikes": rnd.choice(["", "brinjal, okra"]),
+                    "likes": rnd.choice(["", "ragi, spinach"]), "ingredients_have": rnd.choice(["", "rice, moong"]),
+                    "region": rnd.choice(["any", "south", "north"]), "cook_time": rnd.choice(["any", "quick", "moderate"]),
+                    "food_budget": rnd.choice(["affordable", "moderate", "premium"]),
+                    "meal_style": rnd.choice(["none", "light_dinner", "protein_focus", "one_pot"]),
+                    "preferred_activities": rnd.sample(["walking", "yoga", "stretching", "breathing", "bodyweight", "jogging"], rnd.randint(0, 3)),
+                    "exercise_setting": rnd.choice(["either", "home", "outdoor"])})
     return out
 
 
@@ -117,6 +125,13 @@ def audit(langs, count=40):
         client.post("/questions", data=data)
         pages = PAGES if idx < 6 else ["/my-plan", "/skincare", "/diet", "/exercise", "/lifestyle", "/results"]
         visits = [(client, url) for url in pages]
+        if idx < 6:                            # account pages of the plan the questionnaire just saved
+            from models import WellnessPlan
+            with app.app_context():
+                saved = WellnessPlan.query.order_by(WellnessPlan.id.desc()).first()
+                saved_id = saved.id if saved else None
+            if saved_id:
+                visits += [(client, u) for u in ("/account", "/account/profile", f"/plan/{saved_id}", f"/plan/{saved_id}/review")]
         if idx < 6:                            # the screens that come before the app opens
             visits += [(app.test_client(), url) for url in PUBLIC_PAGES]
             visits += [(signed_in(app.test_client(), verified=False), "/verify-pending")]
@@ -128,6 +143,8 @@ def audit(langs, count=40):
                         done = i18n.translate_text(unit, lang)
                         if unit.startswith(RAW_PREFIXES) and done != unit:
                             continue          # the ingredient names are the English words printed on product labels
+                        if IDENTIFIER.match(unit):
+                            continue
                         if CREDIT.search(unit) or unit.startswith(("Lao et al", "Python, Flask", "AI-Powered", ", vol", "Educational and Research")):
                             continue          # file names, people, a citation, the project title and the tool list stay as they are
                         if [w for w in re.findall(r"[A-Za-z]{3,}", HEX.sub("", done)) if w not in ALLOWED and w not in dish]:

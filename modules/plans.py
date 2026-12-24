@@ -105,6 +105,37 @@ def adjusted_profile(user, profile: dict) -> tuple:
     return adapt.adjust(profile, feedback, unsuitable)
 
 
+def snapshot_of(built: dict) -> dict:
+    """What the PDF needs, taken from the plan AS CREATED, so the report always matches what the person was shown."""
+    routine, ex, dp = built["routine"], built["exercise"], built["diet"]
+    return {
+        "why": built["why"],
+        "products": routine["products"], "products_note": routine["examples_note"],
+        "precautions": list(routine["precautions"]) + list(routine["hygiene"]),
+        "see_doctor": routine["see_doctor"], "dermatologist": routine["dermatologist"],
+        "patch_test": built["packs"].get("patch_test"),
+        "timetable": {"rows": built["timetable"]["rows"], "sleep_note": built["timetable"]["sleep_note"]},
+        "exercise": None if not ex else {k: ex[k] for k in (
+            "goal", "level", "minutes", "warm_up", "cool_down", "stop_signs", "recovery", "progression",
+            "not_a_trainer", "target", "needs_clearance", "limitation_advice", "notes", "setting")},
+        "diet": None if not dp else {"notes": dp["notes"], "warnings": dp["warnings"], "hydration": dp["hydration"]},
+    }
+
+
+def plan_details(plan) -> tuple:
+    """(snapshot, rebuilt). Plans saved before snapshots existed are rebuilt from their saved answers (read only)."""
+    stored = (plan.summary or {}).get("snapshot")
+    if stored:
+        return stored, False
+    profile = dict(plan.questionnaire_snapshot or {})
+    info = plan.skin_info or {}
+    if info.get("skin_type") in ("oily", "dry", "normal", "combination"):
+        profile["skin_type"] = info["skin_type"]
+    if info.get("acne") in ("none", "mild", "moderate", "severe", "very_severe"):
+        profile["acne_level"] = info["acne"]
+    return snapshot_of(wellness.build(None, profile)), True
+
+
 def create_plan(user, analysis, profile: dict, adjustments=None) -> WellnessPlan:
     """Build the plan from the engine and store it. Any earlier active plan is marked 'replaced'."""
     if not profile.get("questionnaire_done"):
@@ -133,7 +164,7 @@ def create_plan(user, analysis, profile: dict, adjustments=None) -> WellnessPlan
         questionnaire_snapshot=_clean_profile(profile), skin_info=skin_info,
         summary={"morning": [r["step"] for r in routine["morning"]], "night": [r["step"] for r in routine["night"]],
                  "face_pack": (built["packs"].get("schedule") or {}).get("pack") if built["packs"].get("recommended") else None,
-                 "adjustments": list(adjustments or [])})
+                 "adjustments": list(adjustments or []), "snapshot": snapshot_of(built)})
     db.session.add(plan)
     db.session.flush()
 

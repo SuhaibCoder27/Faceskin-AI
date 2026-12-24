@@ -146,7 +146,7 @@ function sendPhoto(blob, filename, ui) {
       setStep("done", __("Done. Opening your results…"));
       ui.stage && ui.stage.classList.remove("is-scanning");
       const played = window.ScanAudio && ScanAudio.complete();      // short soft tone; analysis itself is already finished
-      if (played) setTimeout(() => { window.location.href = answer.redirect; }, 350);
+      if (played) setTimeout(() => { window.location.href = answer.redirect; }, 380);   // lets the 0.37 s tone finish; no delay when muted
       else window.location.href = answer.redirect;
       return;
     }

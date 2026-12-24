@@ -16,7 +16,16 @@
     {{ ui.field('other_allergies', 'Other allergies', (profile.other_allergies or [])|join(', '), type='text', help='Separate with commas') }}
     {{ ui.field('dislikes', 'Foods to avoid', (profile.dislikes or [])|join(', '), type='text', help='For example: brinjal, mushroom') }}
     {{ ui.field('likes', 'Foods you like', (profile.likes or [])|join(', '), type='text', help='For example: ragi, spinach') }}
-    <label class="check" style="margin-bottom: var(--s-5)"><input type="checkbox" name="south_indian" value="yes" id="south" {{ 'checked' if profile.south_indian or profile.south_indian is not defined }}><span>Prefer South Indian foods</span></label>
+    {{ ui.field('ingredients_have', 'Ingredients you have at home', (profile.ingredients_have or [])|join(', '), type='text', help='For example: rice, moong, tomato') }}
+    {% set region_now = profile.region or ('south' if profile.south_indian or profile.south_indian is not defined else 'any') %}
+    <div class="field"><label for="region">Regional food preference</label>
+      <select name="region" id="region">{% for k, v in dm.REGIONS.items() %}<option value="{{ k }}" {{ 'selected' if region_now == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="cook_time">Cooking time</label>
+      <select name="cook_time" id="cook_time">{% for k, v in dm.COOK_TIMES.items() %}<option value="{{ k }}" {{ 'selected' if (profile.cook_time or 'any') == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="food_budget">Food budget</label>
+      <select name="food_budget" id="food_budget">{% for k, v in dm.FOOD_BUDGETS.items() %}<option value="{{ k }}" {{ 'selected' if (profile.food_budget or 'premium') == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="meal_style">Meal preference</label>
+      <select name="meal_style" id="meal_style">{% for k, v in dm.MEAL_STYLES.items() %}<option value="{{ k }}" {{ 'selected' if (profile.meal_style or 'none') == k }}>{{ v }}</option>{% endfor %}</select></div>
     <div class="field">
       <label for="diet_goal">Dietary goal (optional)</label>
       <select name="diet_goal" id="diet_goal">
@@ -31,6 +40,7 @@
       {{ ui.empty_state('Your meal plan will appear here', 'Enter your age and diet preference, then save.') }}
       {{ ui.photo('food-greens.webp', 'Leafy greens and vegetables piled high at an Indian market stall', 'Fresh greens at an Indian market') }}
     {% else %}
+      {% for w in plan.warnings %}<div class="note note-warn small" role="alert">{% if w.count == 0 %}{{ t('No safe food was found for this meal with your answers:') }} {{ t(w.meal|title) }}.{% else %}{{ t('Only a few safe foods were found for this meal:') }} {{ t(w.meal|title) }} ({{ w.count }}).{% endif %} {{ t('Nothing unsafe was added to fill the gap. You can remove a dislike or allergy only if it is not real, or ask a dietitian.') }}</div>{% endfor %}
       {% for note in plan.notes %}<div class="note note-warn small">{{ note }}</div>{% endfor %}
       <div class="day-tabs" data-tabs role="group" aria-label="Choose a day">
         {% for d in plan.days %}<button class="region-chip" type="button" data-tab="d{{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" style="--dot: transparent">{{ d.day[:3] }}</button>{% endfor %}
@@ -60,7 +70,7 @@
       {% endfor %}
 
       <div class="grid-2" style="margin-top: var(--s-6)">
-        <div><h3>Other options</h3>
+        <div><h3>Other options</h3><p class="small muted">{{ t('Safe foods for you that are not already in this week.') }}</p>
           {% for meal, names in plan.alternatives.items() %}{% if names %}<p class="small"><strong>{{ meal|title }}:</strong> {{ names|join(', ') }}</p>{% endif %}{% endfor %}</div>
         <div><h3>Hydration and balance</h3>
           <ul class="rule-list small">{% for item in plan.hydration %}<li>{{ item }}</li>{% endfor %}</ul>

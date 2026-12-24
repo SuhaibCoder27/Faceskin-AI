@@ -19,6 +19,22 @@ CHOICES = {
 }
 
 
+# Wording used in the weekly-review form, reused by the PDF so both show the same sentences.
+QUESTIONS = {
+    "irritation": "Did any product irritate your skin?", "exercise": "How did the exercise feel?",
+    "meals": "How did you like the meals?", "consistency": "How regular were you with the plan?",
+    "time": "How much time did you have?", "skin": "Any change in your skin?",
+}
+LABELS = {
+    "irritation": {"none": "No irritation", "mild": "Mild stinging or redness", "significant": "Significant irritation"},
+    "exercise": {"too_easy": "Too easy", "right": "About right", "too_hard": "Too hard"},
+    "meals": {"liked": "Liked them", "mixed": "Mixed", "disliked": "Disliked many"},
+    "consistency": {"regular": "Most days", "some": "Some days", "rarely": "Rarely"},
+    "time": {"same": "Enough", "less": "Less than planned"},
+    "skin": {"better": "Looks better", "same": "About the same", "worse": "Looks worse", "unsure": "Not sure"},
+}
+
+
 def parse_feedback(form) -> dict:
     """Only known choices are kept; anything else is ignored."""
     out = {}

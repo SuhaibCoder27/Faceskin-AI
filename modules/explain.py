@@ -53,12 +53,28 @@ def inputs_used(profile: dict, routine: dict, packs: dict, diet_view, ex_plan) -
             if [w for w in profile["dislikes"] if w not in _EXPANDED]:
                 listed.append("Foods you typed")
             add("Foods you dislike", _list(listed), ["Diet"])
-        if profile.get("south_indian"):
-            add("Food preference", "South Indian", ["Diet"])
+        region = profile.get("region") or ("south" if profile.get("south_indian") else "any")
+        if region != "any":
+            add("Regional food preference", diet.REGIONS[region], ["Diet"])
+        if profile.get("likes"):
+            add("Favourite foods", "Foods you typed", ["Diet"])
+        if profile.get("ingredients_have"):
+            add("Ingredients at home", "Foods you typed", ["Diet"])
+        if profile.get("cook_time") in diet.COOK_TIMES and profile["cook_time"] != "any":
+            add("Cooking time", diet.COOK_TIMES[profile["cook_time"]], ["Diet"])
+        if profile.get("food_budget") in ("affordable", "moderate"):
+            add("Food budget", diet.FOOD_BUDGETS[profile["food_budget"]], ["Diet"])
+        if profile.get("meal_style") in diet.MEAL_STYLES and profile["meal_style"] != "none":
+            add("Meal preference", diet.MEAL_STYLES[profile["meal_style"]], ["Diet"])
     if ex_plan:
         add("Fitness level", ex_plan["level"].capitalize(), ["Exercise"])
         add("Fitness goal", ex_plan["goal"], ["Exercise"])
         add("Minutes per session", str(ex_plan["minutes"]), ["Exercise", "Daily timetable"])
+        if profile.get("preferred_activities"):
+            add("Activities you enjoy", _list(questionnaire.PREFERRED_ACTIVITIES.get(a, a)
+                                              for a in profile["preferred_activities"]), ["Exercise"])
+        if (profile.get("exercise_setting") or "either") != "either":
+            add("Where you exercise", questionnaire.EXERCISE_SETTINGS[profile["exercise_setting"]], ["Exercise"])
         if profile.get("limitations"):
             known = load_rules("exercise_rules.json")["limitations"]
             add("Limitations", _list(known[k]["label"] for k in profile["limitations"] if k in known), ["Exercise"])
@@ -101,8 +117,25 @@ def reasons(profile: dict, routine: dict, packs: dict, diet_view, ex_plan) -> di
         out["Diet"].append("Every food matches your diet type and contains nothing from your allergy answers.")
         if profile.get("diet_goal") == "low_sugar":
             out["Diet"].append("Foods lower in free sugar are listed first.")
-        if profile.get("south_indian"):
+        region = profile.get("region") or ("south" if profile.get("south_indian") else "any")
+        if region == "south":
             out["Diet"].append("South Indian dishes are listed first because you prefer them.")
+        elif region == "north":
+            out["Diet"].append("North Indian dishes are listed first because you prefer them.")
+        if profile.get("likes"):
+            out["Diet"].append("Foods you like are listed first when they are safe for you.")
+        if profile.get("ingredients_have"):
+            out["Diet"].append("Dishes that use ingredients you have at home are listed first.")
+        if profile.get("cook_time") in ("quick", "moderate"):
+            out["Diet"].append("Dishes that take less effort to cook are listed first.")
+        if profile.get("food_budget") in ("affordable", "moderate"):
+            out["Diet"].append("Foods in a higher relative cost group are left out while enough other foods remain.")
+        if profile.get("meal_style") == "light_dinner":
+            out["Diet"].append("Dinner dishes with fewer calories per serving are listed first.")
+        elif profile.get("meal_style") == "protein_focus":
+            out["Diet"].append("Dishes with more protein per serving are listed first.")
+        elif profile.get("meal_style") == "one_pot":
+            out["Diet"].append("One-pot meals are used for lunch and dinner where possible.")
         if profile.get("dislikes"):
             out["Diet"].append("Foods you dislike are left out.")
         out["Diet"].append("Meals change through the week so you do not eat the same main dish every day.")
@@ -118,6 +151,10 @@ def reasons(profile: dict, routine: dict, packs: dict, diet_view, ex_plan) -> di
             out["Exercise"].append("Because of a health limitation, sessions are kept short and gentle until a doctor agrees.")
         elif profile.get("limitations"):
             out["Exercise"].append("Activities that do not suit your limitation were replaced.")
+        if profile.get("preferred_activities"):
+            out["Exercise"].append("Gentle days use activities you enjoy. Strength and jogging days keep their place so the weekly targets are still met.")
+        if ex_plan["setting"] == "home":
+            out["Exercise"].append("You prefer to exercise at home, so walking is done indoors and jogging is not used.")
         out["Exercise"].append("Each session length matches the time you have, with a gentle cap while you are starting out.")
     out["Daily timetable"].append("Exercise is placed away from meals, and skincare follows your wake-up and bedtime.")
     return {k: v for k, v in out.items() if v}
@@ -126,8 +163,7 @@ def reasons(profile: dict, routine: dict, packs: dict, diet_view, ex_plan) -> di
 def not_used(profile: dict) -> list:
     """Honest list of things the plan does NOT use, so nobody thinks the photo decides everything."""
     items = ["Your photo is only used for skin type and acne when you accept the result; it never decides diet or exercise."]
-    if profile.get("budget") in ("medium", "flexible"):
-        items.append("Budget does not change the meals: the food data has no prices.")
+    items.append("Food budget uses relative cost groups, not prices, because the food data has no prices.")
     return items
 
 

@@ -278,7 +278,7 @@ def questions():
                            goal_options=[(k, v["label"]) for k, v in load_rules("exercise_rules.json")["goals"].items()],
                            fitness_selected={"low": "beginner", "moderate": "some", "high": "regular"}.get(
                                data["profile"].get("activity_level"), "beginner"),
-                           diet_types=diet.DIET_TYPES, schedule=wellness.schedule_of(data["profile"]))
+                           diet_types=diet.DIET_TYPES, dm=diet, schedule=wellness.schedule_of(data["profile"]))
 
 
 def remember_plan_for_account() -> None:
@@ -334,7 +334,12 @@ def diet_page():
             "other_allergies": words(form, "other_allergies"),
             "dislikes": words(form, "dislikes"),
             "likes": words(form, "likes"),
-            "south_indian": form.get("south_indian") == "yes",
+            "ingredients_have": words(form, "ingredients_have"),
+            "region": choice(form, "region", "Regional food preference", diet.REGIONS, required=False) or "any",
+            "south_indian": choice(form, "region", "Regional food preference", diet.REGIONS, required=False) == "south",
+            "cook_time": choice(form, "cook_time", "Cooking time", diet.COOK_TIMES, required=False) or "any",
+            "food_budget": choice(form, "food_budget", "Food budget", diet.FOOD_BUDGETS, required=False) or "premium",
+            "meal_style": choice(form, "meal_style", "Meal preference", diet.MEAL_STYLES, required=False) or "none",
             "diet_goal": choice(form, "diet_goal", "Dietary goal", diet.GOALS, required=False),
         }, "diet_page")
     data = current()
@@ -342,7 +347,7 @@ def diet_page():
     return render_template("diet.html", profile=profile,
                            plan=diet.build_plan(profile, data["analysis"]),
                            diet_types=diet.DIET_TYPES, allergens=diet.allergen_labels(),
-                           goals=diet.GOALS, data_ready=diet.data_available())
+                           goals=diet.GOALS, dm=diet, data_ready=diet.data_available())
 
 
 @app.route("/exercise", methods=["GET", "POST"])
@@ -358,11 +363,14 @@ def exercise_page():
             "minutes": number(form, "minutes", "Available time (minutes)", 10, 120, integer=True),
             "experience": choice(form, "experience", "Experience", exercise.EXPERIENCE),
             "limitations": choices(form, "limitations", rules["limitations"]),
+            "preferred_activities": choices(form, "preferred_activities", questionnaire.PREFERRED_ACTIVITIES),
+            "exercise_setting": choice(form, "exercise_setting", "Exercise setting",
+                                       questionnaire.EXERCISE_SETTINGS, required=False) or "either",
         }, "exercise_page")
     profile = current()["profile"]
     return render_template("exercise.html", profile=profile, plan=exercise.build_plan(profile),
                            rules=rules, levels=exercise.ACTIVITY_LEVELS,
-                           experience=exercise.EXPERIENCE)
+                           experience=exercise.EXPERIENCE, q=questionnaire)
 
 
 @app.route("/lifestyle", methods=["GET", "POST"])
@@ -421,7 +429,7 @@ def report_download():
         guidance=lifestyle.build_guidance(profile),
         bmi_result=bmi.calculate_bmi(height, weight, age) if height and weight and age else None,
         include_photo=request.form.get("include_photo") == "yes",
-        lang=g.lang,
+        lang=g.lang, profile=profile,
     )
     name = f"FaceSkin_Report_{datetime.date.today():%Y-%m-%d}.pdf"
     return send_file(pdf, mimetype="application/pdf", as_attachment=True, download_name=name)
@@ -502,6 +510,24 @@ def send_test_email_command(to, confirm):
         print("Not sent:", error)
         raise SystemExit(1)
     print("Test e-mail handed to the mail server.")
+
+
+@app.cli.command("send-day7-test")
+@click.option("--to", required=True, help="The test recipient you approved.")
+@click.option("--lang", default="en", help="en, ta, hi or te.")
+@click.option("--confirm", is_flag=True, help="Required. Without it nothing is sent.")
+def send_day7_test_command(to, lang, confirm):
+    """Send ONE real Day-7 reminder as a marked test. No plan, reminder job or date is changed."""
+    from modules import i18n, mailer
+    if not confirm:
+        print("Nothing sent. Add --confirm once you have approved the sender and this recipient.")
+        return
+    try:
+        subject = mailer.send_day7_test(to, i18n.normalise(lang))
+    except mailer.MailError as error:
+        print("Not sent:", error)
+        raise SystemExit(1)
+    print("Day-7 test e-mail handed to the mail server. Subject:", subject)
 
 
 def ensure_schema() -> None:

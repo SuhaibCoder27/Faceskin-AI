@@ -177,6 +177,32 @@ def status() -> dict:
             "MAIL_FROM": config.MAIL_FROM}
 
 
+def send_day7_test(to: str, lang: str = "en") -> str:
+    """Send ONE real Day-7 reminder (the real template) as a clearly marked test. Touches no plan, job or user date.
+
+    Only `flask send-day7-test --confirm` calls this. It refuses in preview mode. Returns the subject sent."""
+    if not smtp_ready():
+        raise MailError("MAIL_MODE is not 'smtp' or SMTP_HOST/MAIL_FROM is empty, so nothing was sent.")
+    subject, text, html = render("day7", lang, name="there", link=f"{config.APP_BASE_URL}/account",
+                                 unsubscribe=f"{config.APP_BASE_URL}/account/profile")
+    subject = "[TEST] " + subject
+    msg = EmailMessage()
+    msg["Subject"], msg["From"], msg["To"] = subject, config.MAIL_FROM, to
+    msg["Date"], msg["Message-ID"] = formatdate(localtime=False), make_msgid(domain="faceskin.local")
+    msg.set_content("This is a test of the Day-7 reminder. No plan was changed.\n\n" + text)
+    msg.add_alternative(html, subtype="html")
+    try:
+        with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as server:
+            if config.SMTP_USE_TLS:
+                server.starttls(context=ssl.create_default_context())
+            if config.SMTP_USERNAME:
+                server.login(config.SMTP_USERNAME, config.SMTP_PASSWORD)
+            server.send_message(msg)
+    except Exception as error:
+        raise MailError(type(error).__name__ + ": " + re.sub(r"\S*@\S*", "<address>", str(error))[:200])
+    return subject
+
+
 def send_test(to: str) -> None:
     """Send one plain test message over SMTP. Only `flask send-test-email --confirm` calls this."""
     if not smtp_ready():

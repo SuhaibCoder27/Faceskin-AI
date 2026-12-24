@@ -25,13 +25,13 @@ def report():
 
 
 # ---------------------------------------------------------------- 120 synthetic profiles
-def test_120_profiles_break_no_safety_rule(report):
+def test_synthetic_profiles_break_no_safety_rule(report):
     assert report["profiles"] >= 100
     assert report["violations"] == {}, report["violations"]
 
 
 def test_identical_profiles_get_identical_plans(report):
-    assert report["reproducible_first_20"] is True
+    assert report["reproducible_all_profiles"] is True
     a, b = audit.make_profile(audit.BASE_FORM), audit.make_profile(audit.BASE_FORM)
     assert audit.signature(a) == audit.signature(b)
 

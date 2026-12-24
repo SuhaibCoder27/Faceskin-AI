@@ -79,13 +79,13 @@
       r.master.gain.cancelScheduledValues(t);
       r.master.gain.setValueAtTime(r.master.gain.value, t);
       r.master.gain.linearRampToValueAtTime(0, t + 0.15);
-      [[659.25, 0.16], [880, 0.36]].forEach(([hz, at]) => {                            // two soft notes: E5 then A5
+      [[659.25, 0.02], [880, 0.15]].forEach(([hz, at]) => {                            // two soft notes: E5 then A5
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = "sine"; o.frequency.value = hz;
         g.gain.setValueAtTime(0, t + at);
         g.gain.linearRampToValueAtTime(0.1, t + at + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + at + 0.32);
-        o.connect(g); g.connect(ctx.destination); o.start(t + at); o.stop(t + at + 0.36);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + at + 0.2);
+        o.connect(g); g.connect(ctx.destination); o.start(t + at); o.stop(t + at + 0.22);
         r.nodes.push(g, o);
       });
     } catch (e) { /* ignore */ }
